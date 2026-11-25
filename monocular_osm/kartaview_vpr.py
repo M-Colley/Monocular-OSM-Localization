@@ -145,6 +145,50 @@ def _spatial_dedup_dict(listed: dict[str, list], center_lat: float,
     return {ks: [float(la), float(lo)] for ks, (la, lo) in zip(kept_ids, kept_ll)}
 
 
+def _hierarchical_spatial_subsample(
+    union: dict[str, list],
+    center_lat: float,
+    cap: int,
+    *,
+    base_cell_m: float = 25.0,
+) -> list[str]:
+    """Coarse-first spatial pyramid subsample of ``{id: [lat, lon]}`` down to ``cap``.
+
+    Uniform SHA-1 subsampling of a 400k-cell metropolitan pool down to 24k keeps
+    only ~6 % of cells, turning single-traverse suburban arterials into disconnected
+    400-800 m islands beyond Viterbi's transition free radius while spending 80 %+
+    of the budget on dense 2D downtown grids. Building from coarse cells (500 m ->
+    300 m -> 175 m -> 100 m -> 60 m -> ``base_cell_m``) guarantees every covered
+    road across the metro receives continuous <= 200-300 m stepping stones before
+    densifying high-coverage districts, while remaining 100 % deterministic.
+    """
+    if len(union) <= cap:
+        return sorted(union.keys())
+    keys = [str(k) for k in union.keys()]
+    ll = np.asarray(list(union.values()), dtype=np.float64).reshape(-1, 2)
+    tiers = [t for t in (500.0, 300.0, 175.0, 100.0, 60.0, 35.0) if t > float(base_cell_m) + 1.0]
+    tiers.append(float(base_cell_m))
+    chosen: list[str] = []
+    chosen_set: set[str] = set()
+    for cell_m in tiers:
+        dlat, dlon = _spatial_cell_steps_deg(center_lat, cell_m)
+        _, tier_ids, _ = _spatial_dedup_arrays(keys, ll, dlat, dlon)
+        fresh = [i for i in tier_ids if i not in chosen_set]
+        if not fresh:
+            continue
+        rem = cap - len(chosen)
+        if len(fresh) <= rem:
+            chosen.extend(fresh)
+            chosen_set.update(fresh)
+        else:
+            picked = heapq.nsmallest(rem, fresh, key=lambda i: hashlib.sha1(i.encode()).hexdigest())
+            chosen.extend(picked)
+            chosen_set.update(picked)
+        if len(chosen) >= cap:
+            break
+    return sorted(chosen)
+
+
 def _refs_fingerprint(refs) -> str:
     """Content hash of a refs list — ties ref_imgs.npz / embeddings to the
     exact metadata they were built from (audit kartaview:124)."""
@@ -236,20 +280,51 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
     grid = [(la, lo) for la in np.arange(clat - dlat, clat + dlat, step_lat)
             for lo in np.arange(clon - dlon, clon + dlon, step_lon)]
 
+    kv_v1_failed = False
+
     def query(cell):
+        nonlocal kv_v1_failed
         la, lo = cell
+        if not kv_v1_failed and hasattr(sess, "post"):
+            try:
+                r = sess.post("https://api.openstreetcam.org/1.0/list/nearby-photos/",
+                              data={"lat": la, "lng": lo, "radius": kv_qrad}, timeout=15)
+                if getattr(r, "status_code", 200) == 200:
+                    payload = r.json()
+                    if isinstance(payload, dict) and "currentPageItems" in payload:
+                        return payload.get("currentPageItems", [])
+                kv_v1_failed = True
+            except AssertionError:
+                raise
+            except Exception:
+                kv_v1_failed = True
         try:
-            r = sess.post("https://api.openstreetcam.org/1.0/list/nearby-photos/",
-                          data={"lat": la, "lng": lo, "radius": kv_qrad}, timeout=30)
-            return r.json().get("currentPageItems", [])
+            r2 = sess.get(
+                "https://api.kartaview.org/2.0/photo/",
+                params={"lat": la, "lng": lo, "radius": min(kv_qrad, 500), "itemsPerPage": 100},
+                timeout=20,
+            )
+            if getattr(r2, "status_code", 0) == 200:
+                payload2 = r2.json()
+                if isinstance(payload2, dict):
+                    return (payload2.get("result") or {}).get("data") or []
+        except AssertionError:
+            raise
         except Exception:
             return []
+        return []
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         for items in ex.map(query, grid):
             for it in items:
+                direct_url = it.get("imageProcUrl") or it.get("imageLthUrl")
+                if not direct_url:
+                    lth = it.get("lth_name") or it.get("name")
+                    if not lth:
+                        continue
+                    direct_url = _cdn_url(lth)
                 refs[it["id"]] = {"lat": float(it["lat"]), "lon": float(it["lng"]),
-                                  "url": _cdn_url(it.get("lth_name") or it["name"])}
+                                  "url": direct_url}
     if spatial_dedup_m is not None and float(spatial_dedup_m) > 0 and refs:
         dedup_coords = _spatial_dedup_dict(
             {str(k): [v["lat"], v["lon"]] for k, v in refs.items()}, clat, float(spatial_dedup_m))
@@ -430,7 +505,12 @@ def _fetch_refs_mapillary(center, radius_m, cache_dir, cap=1500, token=None,
     # served set converges to a fixed point.
     ids = list(union.keys())
     if len(ids) > cap:
-        ids = heapq.nsmallest(cap, ids, key=lambda i: hashlib.sha1(i.encode()).hexdigest())
+        if spatial_dedup_m is not None and float(spatial_dedup_m) > 0:
+            ids = _hierarchical_spatial_subsample(
+                union, center[0], cap, base_cell_m=float(spatial_dedup_m)
+            )
+        else:
+            ids = heapq.nsmallest(cap, ids, key=lambda i: hashlib.sha1(i.encode()).hexdigest())
     ids = sorted(ids)   # id order -> stable fingerprint
     # Coverage tiles carry no thumbnail URLs: look them up for the kept ids
     # only (this also gives url-less store ids from earlier listings a URL).
@@ -859,12 +939,36 @@ def _aspect_query_size(bgr) -> tuple[int, int]:
     return max(14, round(w * scale / 14) * 14), max(14, round(h * scale / 14) * 14)
 
 
+def _horizon_query_crop(bgr, view: int):
+    """One of four sky/hood-stripped horizon and roadside sub-views.
+
+    Wide-angle dashcams devote 35-45 % of pixels to featureless sky and the
+    vehicle's own dashboard/hood, diluting global descriptors on desert or
+    suburban roads. Stripping sky + hood and taking max-over-views recovers
+    roadside structures, signage, and horizon geometry.
+    """
+    h, w = bgr.shape[:2]
+    if h < 16 or w < 16:
+        return bgr
+    if view == 0:
+        out = bgr[int(0.12 * h):int(0.74 * h), int(0.05 * w):int(0.95 * w)]
+    elif view == 1:
+        out = bgr[int(0.20 * h):int(0.70 * h), int(0.25 * w):int(0.75 * w)]
+    elif view == 2:
+        out = bgr[int(0.15 * h):int(0.70 * h), 0:int(0.52 * w)]
+    elif view == 3:
+        out = bgr[int(0.15 * h):int(0.70 * h), int(0.48 * w):w]
+    else:
+        raise ValueError("horizon view index must be 0, 1, 2 or 3")
+    return out if out.size > 0 else bgr
+
+
 class _QueryViews:
     """Lazy BGR views: large source frames are held only for one model batch."""
 
     def __init__(self, frames, indices, mode):
         self.frames, self.indices, self.mode = frames, indices, mode
-        self.n_views = 3 if mode == "crops" else 1
+        self.n_views = 4 if mode == "horizon" else (3 if mode == "crops" else 1)
 
     def __len__(self):
         return len(self.indices) * self.n_views
@@ -873,7 +977,11 @@ class _QueryViews:
         if isinstance(index, slice):
             return [self[i] for i in range(*index.indices(len(self)))]
         frame = self.frames[int(self.indices[index // self.n_views])]
-        return _square_query_crop(frame, index % 3) if self.mode == "crops" else frame
+        if self.mode == "crops":
+            return _square_query_crop(frame, index % 3)
+        if self.mode == "horizon":
+            return _horizon_query_crop(frame, index % 4)
+        return frame
 
 
 def _query_cache_key(frames, indices, device, mode, model_name):
@@ -963,7 +1071,7 @@ def _audit_query(audit, frames, indices, descriptors, mode):
     try:
         import torch
 
-        expected_rows = len(indices) * (3 if mode == "crops" else 1)
+        expected_rows = len(indices) * (4 if mode == "horizon" else (3 if mode == "crops" else 1))
         if (descriptors.ndim != 2 or descriptors.shape[0] != expected_rows
                 or not bool(torch.isfinite(descriptors).all())
                 or not bool(torch.allclose(descriptors.norm(dim=1),
@@ -982,11 +1090,13 @@ def _query_similarities(frames, indices, ref_emb, device, *, mode="warp", batch_
     """Score the same references with fixed query views; no geographic inputs.
 
     ``warp`` is the unchanged control. ``crops`` takes the maximum cosine per
-    reference over three square views. ``aspect`` keeps the native aspect
-    ratio at roughly the control's pixel budget. Reference embeddings and
-    preprocessing stay unchanged, and sequence decoding happens afterwards.
+    reference over three square views. ``horizon`` strips featureless sky and
+    hood bands across four roadside/horizon sub-views. ``aspect`` keeps the
+    native aspect ratio at roughly the control's pixel budget. Reference
+    embeddings and preprocessing stay unchanged, and sequence decoding happens
+    afterwards.
     """
-    if mode not in {"warp", "crops", "aspect"}:
+    if mode not in {"warp", "crops", "aspect", "horizon"}:
         raise ValueError(f"unknown VPR query mode: {mode}")
     if batch_size is not None and batch_size <= 0:
         raise ValueError("VPR query batch size must be positive")
@@ -1010,7 +1120,7 @@ def _query_similarities(frames, indices, ref_emb, device, *, mode="warp", batch_
     if audit is not None:
         _audit_query(audit, frames, indices, q_emb, mode)
     scores = (q_emb @ ref_emb.T).numpy()
-    n_views = 3 if mode == "crops" else 1
+    n_views = 4 if mode == "horizon" else (3 if mode == "crops" else 1)
     return scores if n_views == 1 else scores.reshape(len(indices), n_views, -1).max(axis=1)
 
 

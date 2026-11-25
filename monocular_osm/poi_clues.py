@@ -45,7 +45,7 @@ def fetch_city_retail(city, directory, *, offline=False, endpoint_override=None,
     import osmnx as ox
     import requests
     from osmnx._http import _config_dns, _get_http_headers
-    from monocular_osm.net import prefer_reachable_host, transient_retry
+    from monocular_osm.net import OVERPASS_MIRRORS, is_transient, prefer_reachable_host, transient_retry
 
     boundary = ox.geocode_to_gdf(city)
     west, south, east, north = map(float, boundary.total_bounds)
@@ -54,32 +54,47 @@ def fetch_city_retail(city, directory, *, offline=False, endpoint_override=None,
     bbox = f"{south:.7f},{west:.7f},{north:.7f},{east:.7f}"
     query = (f'[out:json][timeout:90];(nwr["shop"]({bbox});'
              f'nwr["amenity"~"^({RETAIL_AMENITIES})$"]({bbox}););out center tags;')
-    endpoint = endpoint_override or ox.settings.overpass_url.rstrip("/") + "/interpreter"
+    primary_ep = endpoint_override or ox.settings.overpass_url.rstrip("/") + "/interpreter"
+    endpoints = [primary_ep]
+    if endpoint_override is None and "overpass-api.de" in primary_ep:
+        endpoints.extend(
+            f"{m.rstrip('/')}/interpreter"
+            for m in OVERPASS_MIRRORS
+            if f"{m.rstrip('/')}/interpreter" != primary_ep
+        )
+    used_endpoint = primary_ep
 
     # Same patience as the road-graph fetch (osm_data): a busy Overpass
     # (502/504) usually recovers within minutes; two quick tries lost the
     # whole OCR cue on runs that otherwise completed.
     @transient_retry()
     def request():
-        original_dns = socket.getaddrinfo
-        try:
-            with prefer_reachable_host(endpoint):
-                _config_dns(endpoint)
-                kwargs = {"params" if transport == "get" else "data": {"data": query}}
-                response = getattr(requests, transport)(
-                    endpoint, headers=_get_http_headers(), timeout=(8, 110), **kwargs)
-        finally:
-            socket.getaddrinfo = original_dns
-        response.raise_for_status()
-        payload = response.json()
-        if payload.get("remark"):
-            raise RuntimeError(f"Overpass returned an incomplete response: {payload['remark']}")
-        if len(payload.get("elements", [])) > 100_000:
-            raise ValueError("Retail response exceeded the bounded inventory limit")
-        return response.content, payload
+        nonlocal used_endpoint
+        for ep_i, ep in enumerate(endpoints):
+            original_dns = socket.getaddrinfo
+            try:
+                with prefer_reachable_host(ep):
+                    _config_dns(ep)
+                    kwargs = {"params" if transport == "get" else "data": {"data": query}}
+                    response = getattr(requests, transport)(
+                        ep, headers=_get_http_headers(), timeout=(8, 110), **kwargs)
+                response.raise_for_status()
+                payload = response.json()
+                if payload.get("remark"):
+                    raise RuntimeError(f"Overpass returned an incomplete response: {payload['remark']}")
+                if len(payload.get("elements", [])) > 100_000:
+                    raise ValueError("Retail response exceeded the bounded inventory limit")
+                used_endpoint = ep
+                return response.content, payload
+            except Exception as exc:
+                if not is_transient(exc) or ep_i == len(endpoints) - 1:
+                    raise
+            finally:
+                socket.getaddrinfo = original_dns
 
     print(f"Fetching city-wide retail inventory: {city}", flush=True)
     content, payload = request()
+    endpoint = used_endpoint
     pois = []
     allowed = {"name", "brand", "operator", "short_name", "alt_name", "shop", "amenity",
                "branch", "addr:street", "addr:housenumber"}

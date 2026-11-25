@@ -26,7 +26,9 @@ import numpy as np
 # Time separators are OCR-tolerant ([:.\s] — a dashcam ':' is often read as '.').
 _DT_PATTERNS = [
     re.compile(r"(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\D{1,3}(\d{1,2})[:.\s](\d{2})[:.\s](\d{2})"),
+    re.compile(r"(20\d{2})[-/.](\d{1,2})[-/.](\d{2})(\d{2})[:.](\d{2})[:.](\d{2})"),
     re.compile(r"(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\D{1,3}(\d{1,2})[:.\s](\d{2})[:.\s](\d{2})"),
+    re.compile(r"(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})(\d{2})[:.](\d{2})[:.](\d{2})"),
 ]
 
 
@@ -62,7 +64,7 @@ def _parse_clock(text):
         if not m:
             continue
         g = list(map(int, m.groups()))
-        if i == 0:
+        if i in (0, 1):
             y, mo, da, hh, mm, ss = g
         else:
             # NN/NN/YYYY is ambiguous between EU day-first and US month-first;

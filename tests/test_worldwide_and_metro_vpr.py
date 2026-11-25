@@ -473,3 +473,239 @@ def test_low_cosine_night_drive_recovers_corroborated_seed(tmp_path, monkeypatch
     assert diag.get("seed_recovery", {}).get("accepted") is True
     assert abs(float(np.median(tr[1][:, 0])) - good_ocr_seed[0]) < 0.02
 
+
+def test_kartaview_v2_ssl_fallback_and_hierarchical_spatial_pyramid(tmp_path, monkeypatch):
+    import sys as _sys
+
+    class _FakeSessV2:
+        def post(self, url, data=None, timeout=None):
+            raise OSError("SSLCertVerificationError: openstreetcam hostname mismatch")
+
+        def get(self, url, params=None, timeout=None):
+            class _R:
+                status_code = 200
+
+                def json(self):
+                    return {
+                        "result": {
+                            "data": [
+                                {
+                                    "id": "kv2_101",
+                                    "lat": "13.7525",
+                                    "lng": "100.4935",
+                                    "imageProcUrl": "https://cdn.kartaview.org/v2/101.jpg",
+                                }
+                            ]
+                        }
+                    }
+
+            return _R()
+
+    class _FakeReqMod:
+        def Session(self):
+            return _FakeSessV2()
+
+    monkeypatch.setitem(_sys.modules, "requests", _FakeReqMod())
+    got = kv._fetch_refs((13.7525, 100.4935), 400.0, str(tmp_path / "kv2"), cap=100, spatial_dedup_m=25.0)
+    assert len(got) == 1
+    assert got[0]["id"] == "kv2_101"
+    assert got[0]["url"] == "https://cdn.kartaview.org/v2/101.jpg"
+
+    # Coarse-first pyramid preserves all 12 sparse arterial stepping stones (~600 m apart)
+    # even when 500 dense downtown 25 m cells compete for a cap of 40!
+    union = {}
+    for i in range(500):
+        union[f"dt_{i:03d}"] = [29.7600 + (i // 25) * 0.0003, -95.3600 + (i % 25) * 0.0003]
+    for s in range(12):
+        union[f"art_{s:02d}"] = [29.7200, -95.5800 + s * 0.006]
+
+    sub_ids = kv._hierarchical_spatial_subsample(union, 29.75, cap=40, base_cell_m=25.0)
+    assert len(sub_ids) == 40
+    kept_arterial = [k for k in sub_ids if k.startswith("art_")]
+    assert len(kept_arterial) == 12
+
+
+def test_horizon_query_mode_and_nonpolygon_nominatim_and_corridor_helpers(monkeypatch):
+    # 1. Horizon 4-view query mode
+    frames = [np.zeros((80, 120, 3), dtype=np.uint8) for _ in range(3)]
+    monkeypatch.setattr(
+        kv,
+        "_embed",
+        lambda dev, views, **kw: torch.nn.functional.normalize(
+            torch.arange(len(views) * 4, dtype=torch.float32).reshape(len(views), 4) + 1.0,
+            dim=1,
+        ),
+    )
+    ref_emb = torch.eye(4, dtype=torch.float32)
+    sims_h = kv._query_similarities(frames, [0, 2], ref_emb, "cpu", mode="horizon", batch_size=4)
+    assert sims_h.shape == (2, 4)
+
+    # 2. Stopwords + non-polygon Nominatim fallback + highway suffix match
+    cands = location_prior.extract_place_candidates(
+        "ROVE Compilation Cloudy Bad Drivers Commute | Mississauga | Trayecto Calles",
+        None,
+    )
+    assert [c.lower() for c in cands] == ["mississauga"]
+
+    assert location_prior._is_place_match(
+        "Westpark",
+        {"name": "Westpark Tollway", "class": "highway", "type": "motorway", "place_rank": 26},
+        "Houston, Texas, USA",
+    )
+    assert location_prior._is_place_match(
+        "LaPortad",
+        {"name": "La Portada", "class": "highway", "type": "living_street", "place_rank": 26},
+        "Santiago, Chile",
+    )
+    assert not location_prior._is_place_match(
+        "Napoleon",
+        {"name": "Napoleonweg", "class": "highway", "type": "residential", "place_rank": 26},
+        "Ulm, Germany",
+    )
+
+    # 3. Frontier extension + noise-floor boundary clamp + Semi-Markov DAG + no-space clock
+    from monocular_osm import sun_heading
+
+    dt_parsed = sun_heading._parse_clock("2021-09-1714:09:22")
+    assert dt_parsed is not None and dt_parsed.hour == 14 and dt_parsed.minute == 9
+
+    # Track running from centre (48.00, 11.00) out to northern rim (48.024, 11.00) of a 3 km disc
+    rim_track = np.column_stack([np.linspace(48.000, 48.025, 40), np.full(40, 11.000)])
+    frontiers = metro_vpr._plan_frontier_discs(rim_track, [(48.000, 11.000)], 3000.0)
+    assert len(frontiers) >= 1 and frontiers[0][0] > 48.025
+
+    # Track locked at (19.40, -99.15) for frames 0..31 (sim 0.35), jumping 2 km on frames 32..39 (sim 0.11)
+    noisy_xy = np.vstack([
+        np.tile([19.4000, -99.1500], (32, 1)),
+        np.tile([19.4200, -99.1500], (8, 1)),
+    ])
+    noisy_sims = np.concatenate([np.full(32, 0.35), np.full(8, 0.11)])
+    clamped_xy, _, clamp_meta = metro_vpr._clamp_boundary_noise_excursions(noisy_xy, noisy_sims)
+    assert clamp_meta is not None and clamp_meta["clamped_tail_frames"] == 8
+    assert np.allclose(clamped_xy[-1], [19.4000, -99.1500])
+
+    # Semi-Markov DAG bridges a missing middle gap along a northbound road chain
+    ref_ll = np.vstack([
+        np.column_stack([np.linspace(35.080, 35.100, 20), np.full(20, -106.728)]),
+        np.column_stack([np.full(30, 35.150), np.linspace(-106.60, -106.55, 30)]),
+    ])
+    sm_sims = np.full((20, 50), 0.10, dtype=np.float32)
+    for q in range(20):
+        if q not in (8, 9, 10, 11):  # 4-frame coverage gap!
+            sm_sims[q, q] = 0.32
+    hyp = metro_vpr._semimarkov_horizon_hypothesis(sm_sims, ref_ll, np.arange(20) * 4.0)
+    assert hyp is not None
+    assert 35.080 <= hyp[1][0] <= 35.102
+
+
+def test_burst_corridor_velocity_frontier_title_desc_sep_and_kendall():
+    # 1. Title + description boundary must not concatenate end-of-title to start-of-description
+    cands_td = location_prior.extract_place_candidates(
+        "Rove Dashcam Footage Compilation: Greater Toronto Area/Mississauga",
+        "Relevant Blog: https://example.com/post",
+    )
+    assert "Mississauga" in cands_td
+    assert not any("Mississauga Relevant" in c for c in cands_td)
+
+    # 2. Sub-segment burst hypothesis finds a 10-frame mapped entry when 75% of clip is unmapped
+    rng = np.random.default_rng(7)
+    ref_ll = np.vstack([
+        np.column_stack([np.linspace(12.964, 12.966, 10), np.linspace(77.754, 77.760, 10)]),
+        rng.uniform([12.90, 77.55], [13.05, 77.70], size=(60, 2)),
+    ])
+    b_sims = rng.uniform(0.08, 0.13, size=(40, 70)).astype(np.float32)
+    for q in range(10):
+        b_sims[q, q] = 0.28
+    bh = metro_vpr._burst_corridor_hypothesis(b_sims, ref_ll)
+    assert bh is not None
+    assert abs(bh[1][0] - 12.965) < 0.003 and abs(bh[1][1] - 77.757) < 0.005
+
+    # 3. Velocity-extrapolated frontier when locked progression folds back inside disc on tail
+    prog_lats = np.concatenate([
+        np.linspace(45.582, 45.595, 30),  # 1.45 km north progression inside 3 km disc
+        np.linspace(45.594, 45.586, 10),  # folded back inward when coverage ran out!
+    ])
+    prog_track = np.column_stack([prog_lats, np.full(40, -73.642)])
+    prog_sims = np.concatenate([np.full(30, 0.34), np.full(10, 0.12)])
+    v_frontiers = metro_vpr._plan_frontier_discs(
+        prog_track, [(45.588, -73.642)], 3000.0, prog_sims
+    )
+    assert len(v_frontiers) >= 1 and v_frontiers[0][0] > 45.605
+
+    # 4. Scale-invariant Kendall Procrustes error is invariant to scale + rotation + translation
+    t = np.linspace(0.0, 1.0, 50)
+    curve = np.column_stack([t * 100.0, 25.0 * np.sin(3.0 * t)])
+    theta = 0.73
+    rot = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
+    scaled_curve = 37.5 * (curve @ rot.T) + np.array([1200.0, -450.0])
+    assert metro_vpr._kendall_procrustes_error(curve, scaled_curve) < 1e-6
+    wrong_curve = np.column_stack([t * 50.0, np.zeros_like(t)])
+    assert metro_vpr._kendall_procrustes_error(curve, wrong_curve) > 0.15
+
+
+def test_canyon_clamp_hud_filter_and_suburb_ocr_scoping(tmp_path, monkeypatch):
+    # 1. Deep noise-canyon tail clamp truncates disconnected < 0.192 tail jump,
+    #    but preserves genuine >= 0.205 landmark re-lock after an underpass.
+    main_ll = np.column_stack([np.linspace(19.440, 19.428, 64), np.full(64, -99.150)])
+    canyon_ll = np.column_stack([np.linspace(19.426, 19.418, 8), np.full(8, -99.160)])
+    fake_tail = np.tile([19.417, -99.169], (8, 1))
+    tr_ll = np.vstack([main_ll, canyon_ll, fake_tail])
+    tr_sims = np.concatenate([
+        np.full(64, 0.28),
+        np.full(8, 0.115),
+        np.full(8, 0.184),  # sub-threshold hubness spike (< 0.192)
+    ])
+    cl_ll, _, info = metro_vpr._clamp_boundary_noise_excursions(tr_ll, tr_sims)
+    assert info is not None and info["clamped_tail_frames"] == 16
+    assert np.allclose(cl_ll[-1], main_ll[-1])
+
+    # Genuine >= 0.21 re-lock after canyon must NOT be clamped
+    relock_sims = tr_sims.copy()
+    relock_sims[74:78] = 0.22
+    _, _, info_relock = metro_vpr._clamp_boundary_noise_excursions(tr_ll, relock_sims)
+    assert info_relock is None
+
+    # 2. Camera/HUD watermark filter
+    assert metro_vpr._is_hud_or_camera_text("VIOF0 A119")
+    assert metro_vpr._is_hud_or_camera_text("TSIGNAL")
+    assert metro_vpr._is_hud_or_camera_text("LEPT LANE")
+    assert not metro_vpr._is_hud_or_camera_text("STARBUCKS")
+    assert not metro_vpr._is_hud_or_camera_text("era Drive")
+    assert not metro_vpr._is_hud_or_camera_text("Crnat Wanke")
+
+    # 3. Suburb-scoped OCR street lookup resolves streets inside title-named suburb first
+    fake_vid = tmp_path / "vid.mp4"
+    fake_vid.write_bytes(b"fake")
+
+    class _FakeDet:
+        def __init__(self, text, confidence, t_sec=10.0):
+            self.text = text
+            self.confidence = confidence
+            self.t_sec = t_sec
+
+    import monocular_osm.scene_text as scene_text_mod
+    monkeypatch.setattr(scene_text_mod, "extract_scene_text", lambda *a, **kw: [_FakeDet("Metcalfe", 0.91)])
+    seen_cities = []
+
+    def fake_resolve(city_q, title, desc, **kw):
+        seen_cities.append(city_q)
+        if city_q.startswith("Mississauga"):
+            return [{"name": "Metcalfe", "center": [43.5553, -79.7064], "radius_m": 3000.0, "origin": "video_named"}]
+        return []
+
+    monkeypatch.setattr(location_prior, "resolve_retrieval_regions", fake_resolve)
+    monkeypatch.setattr(metro_vpr, "_photon_highway_prefix_clues", lambda *a, **kw: [])
+    ocr_out = metro_vpr._extract_ocr_corridor_regions(
+        "Toronto, Ontario, Canada",
+        (43.6535, -79.3839),
+        fake_vid,
+        tmp_path,
+        suburb_targets=[("Mississauga", (43.5885, -79.6437), 9500.0)],
+    )
+    assert len(ocr_out) == 1 and ocr_out[0][0] == "ocr:Metcalfe"
+    assert abs(ocr_out[0][1][0] - 43.5553) < 1e-4
+    assert seen_cities[0] == "Mississauga, Ontario, Canada"
+
+
+
+

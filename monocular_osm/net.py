@@ -35,6 +35,15 @@ _TRANSIENT_TEXT = (
     "connection", "temporarily", "try again", "reset by peer",
 )
 
+# Public Overpass API endpoints tried in order when the default endpoint returns
+# a transient 429/502/503/504 or times out.
+OVERPASS_MIRRORS: tuple[str, ...] = (
+    "https://overpass-api.de/api",
+    "https://overpass.private.coffee/api",
+    "https://overpass.kumi.systems/api",
+    "https://maps.mail.ru/osm/tools/overpass/api",
+)
+
 
 def is_transient(exc: BaseException) -> bool:
     """True for failures worth retrying: network-level errors, and HTTP
@@ -118,8 +127,13 @@ def prefer_reachable_host(url: str, probe_timeout: float = 4.0):
     def _gethostbyname(name):
         return addr if name == host else real(name)
 
+    import urllib3.util.connection as _uc
+
+    real_gai = _uc.allowed_gai_family
     socket.gethostbyname = _gethostbyname
+    _uc.allowed_gai_family = lambda: socket.AF_INET
     try:
         yield addr
     finally:
         socket.gethostbyname = real
+        _uc.allowed_gai_family = real_gai

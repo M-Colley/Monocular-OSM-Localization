@@ -115,8 +115,9 @@ def _frame_coarse_seed(video_path, frames, city: str, *, want_vlm: bool = False,
     try:                                       # 2) OCR place names -> geocode
         from ..location_prior import resolve_coarse_prior
         from ..scene_text import extract_scene_text
+        _st_cache = (Path(cache_dir) / "scene_text_cache.json") if cache_dir is not None else None
         st = extract_scene_text(video_path, start_sec=vo_start, end_sec=vo_end,
-                                engine=ocr_engine)
+                                cache_path=_st_cache, engine=ocr_engine)
         ocr_text = " , ".join(s.text for s in st if getattr(s, "text", None))
         # Scene text is noisy (plates, shop signs, direction signs naming
         # OTHER places), unlike an uploader's title. Accept only names inside
@@ -882,6 +883,10 @@ def vpr_coarse_prior(ctx: RunContext) -> None:
                     seed_around=ctx.osm_around,
                     video_title=getattr(cfg, "video_title", None),
                     video_description=getattr(cfg, "video_description", None),
+                    video_path=getattr(ctx, "video_path", None),
+                    vo_start_sec=float(getattr(cfg, "vo_start_sec", 0.0) or 0.0),
+                    vo_end_sec=getattr(cfg, "vo_end_sec", None),
+                    ocr_engine=str(getattr(cfg, "ocr_engine", "rapidocr") or "rapidocr"),
                     data_dir=cfg.data_dir,
                     shared_cache_root=_shared_root,
                     metro_radius_m=float(getattr(cfg, "vpr_metro_radius_m", 20000.0)),

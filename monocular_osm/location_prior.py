@@ -34,14 +34,16 @@ _SEP = re.compile(r"[,\|/·—–>\n\t;:]+|→|➜|»|\bto\b|\bvia\b|\bthen\b", 
 _GENERIC = {
     "best", "dashcam", "dashcams", "dash", "cam", "camera", "cameras", "lens",
     "viofo", "garmin", "nextbase", "blackvue", "vantrue", "70mai", "ddpai",
-    "thinkware", "gopro", "insta360", "sony", "starvis", "drive", "driving",
-    "driver", "ride", "virtual", "street", "streets", "road", "roads",
+    "thinkware", "gopro", "insta360", "sony", "starvis", "rove", "drive", "driving",
+    "driver", "drivers", "ride", "virtual", "street", "streets", "road", "roads",
     "avenue", "boulevard", "walk", "walking", "trip", "travel", "tour",
     "touring", "night", "day", "morning", "evening", "sunset", "rain", "rainy",
-    "snow", "winter", "summer", "autumn", "spring", "traffic", "highway",
-    "motorway", "autobahn", "freeway", "city", "downtown", "center", "centre",
-    "central", "old", "town", "pov", "hd", "hdr", "uhd", "4k", "8k", "60fps",
-    "1080p", "1440p", "2160p", "4k60", "fps", "gps", "asmr", "relaxing",
+    "cloudy", "sunny", "snow", "winter", "summer", "autumn", "spring", "traffic",
+    "commute", "highway", "motorway", "autobahn", "freeway", "city", "downtown",
+    "center", "centre", "central", "old", "town", "area", "greater", "pov",
+    "hd", "hdr", "uhd", "4k", "8k", "60fps", "1080p", "1440p", "2160p", "4k60",
+    "fps", "gps", "asmr", "relaxing", "compilation", "bad", "test", "minute",
+    "minutes", "one", "time", "fast", "resolution", "claimed", "trayecto", "calles",
     "no", "music", "talking", "silent", "ambient", "sound", "sounds",
     "scenic", "route", "part", "episode", "vol", "full", "video", "footage",
     "germany", "france", "spain", "italy", "usa", "canada", "uk", "england",
@@ -55,7 +57,7 @@ _GENERIC = {
 def extract_place_candidates(title: str | None, description: str | None,
                              *, max_candidates: int = 14) -> list[str]:
     """Ordered, de-duplicated place-name phrases from the title + description."""
-    text = " ".join(t for t in (title, description) if t)
+    text = " | ".join(t for t in (title, description) if t)
     if not text.strip():
         return []
     text = re.sub(r"https?://\S+", " ", text)      # drop URLs
@@ -101,19 +103,52 @@ def _default_geocode(query: str):
     """Nominatim's first result with what it matched, or ``None``.
 
     Returns ``{"lat", "lon", "name", "class", "type", "place_rank"}`` via
-    osmnx's public ``geocode_to_gdf`` (its cache and throttling), so
-    :func:`_is_place_match` can tell a district from a business that merely
-    shares a word with the query.
+    osmnx's public ``geocode_to_gdf`` (its cache and throttling), falling back
+    to Nominatim JSON search when the top OSM feature is a Point or LineString
+    (e.g. a named street, tollway, or motorway exit that ``geocode_to_gdf``
+    rejects because it requires a Polygon).
     """
+    import time
     import osmnx as ox
+    for attempt in range(2):
+        try:
+            row = ox.geocode_to_gdf(query, which_result=1).iloc[0]
+            return {"lat": float(row["lat"]), "lon": float(row["lon"]),
+                    "name": str(row.get("name") or ""), "class": str(row.get("class") or ""),
+                    "type": str(row.get("type") or ""),
+                    "place_rank": int(row.get("place_rank") or 30)}
+        except (TypeError, ValueError):
+            break
+        except Exception as exc:
+            if attempt == 0 and any(k in str(exc).lower() for k in ("429", "timeout", "timed out", "connection", "502", "503", "504")):
+                time.sleep(1.5)
+                continue
+            return None
     try:
-        row = ox.geocode_to_gdf(query, which_result=1).iloc[0]
-        return {"lat": float(row["lat"]), "lon": float(row["lon"]),
-                "name": str(row.get("name") or ""), "class": str(row.get("class") or ""),
-                "type": str(row.get("type") or ""),
-                "place_rank": int(row.get("place_rank") or 30)}
+        req_fn = getattr(getattr(ox, "_nominatim", None), "_nominatim_request", None)
+        if req_fn is None:
+            return None
+        items = req_fn(params={"q": query, "format": "jsonv2", "limit": 5},
+                       request_type="search") or []
+        for item in items:
+            cls = str(item.get("category") or item.get("class") or "")
+            typ = str(item.get("type") or "")
+            rank = int(item.get("place_rank") or 30)
+            if cls in _BUSINESS_CLASSES or (cls == "amenity" and typ in _BUSINESS_AMENITIES):
+                continue
+            if rank < _MIN_PLACE_RANK:
+                continue
+            return {
+                "lat": float(item["lat"]),
+                "lon": float(item["lon"]),
+                "name": str(item.get("name") or str(item.get("display_name", "")).split(",")[0]),
+                "class": cls,
+                "type": typ,
+                "place_rank": rank,
+            }
     except Exception:
         return None
+    return None
 
 
 def _latlon(hit) -> tuple[float, float] | None:
@@ -133,6 +168,15 @@ _BUSINESS_AMENITIES = {"cafe", "restaurant", "fast_food", "bar", "pub", "bank",
 _MIN_PLACE_RANK = 13
 #: rapidfuzz ratio (0-100) the matched object's name must reach.
 _MIN_NAME_RATIO = 90.0
+
+
+#: Generic road/commercial suffixes allowed when a >=6-char proper token names a
+#: corridor ("Westpark" -> "Westpark Tollway" / "Westpark Business Center").
+_CORRIDOR_SUFFIXES = {
+    "tollway", "freeway", "expressway", "parkway", "highway", "motorway",
+    "boulevard", "avenue", "street", "road", "drive", "business center",
+    "commercial center",
+}
 
 
 def _is_place_match(candidate: str, hit, city: str) -> bool:
@@ -156,7 +200,8 @@ def _is_place_match(candidate: str, hit, city: str) -> bool:
     def strip_city(text: str) -> str:
         return " ".join(w for w in text.casefold().split() if w not in city_words)
 
-    if not strip_city(candidate):
+    cand_clean = strip_city(candidate)
+    if not cand_clean:
         return False
     if hit.get("class") in _BUSINESS_CLASSES or (
             hit.get("class") == "amenity" and hit.get("type") in _BUSINESS_AMENITIES):
@@ -164,10 +209,21 @@ def _is_place_match(candidate: str, hit, city: str) -> bool:
     if int(hit.get("place_rank") or 30) < _MIN_PLACE_RANK:
         return False
     name = str(hit.get("name") or "")
+    name_clean = strip_city(name)
     # "Bloomsbury London" names "Bloomsbury"; "Ulm Minster" names "Ulm Minster".
     score = max(fuzz.ratio(candidate.casefold(), name.casefold()),
-                fuzz.ratio(strip_city(candidate), strip_city(name)))
-    return score >= _MIN_NAME_RATIO
+                fuzz.ratio(cand_clean, name_clean),
+                fuzz.ratio(cand_clean.replace(" ", ""), name_clean.replace(" ", "")))
+    min_ratio = 88.0 if hit.get("class") == "highway" and len(cand_clean) >= 7 else _MIN_NAME_RATIO
+    if score >= min_ratio:
+        return True
+    if (len(cand_clean) >= 6
+            and hit.get("class") in {"highway", "landuse", "place", "boundary"}
+            and name_clean.startswith(cand_clean + " ")):
+        rem = name_clean[len(cand_clean):].strip()
+        if rem in _CORRIDOR_SUFFIXES:
+            return True
+    return False
 
 
 def resolve_coarse_prior(

@@ -18,7 +18,7 @@ import numpy as np
 import osmnx as ox
 from shapely.geometry import LineString
 
-from .net import prefer_reachable_host, transient_retry
+from .net import OVERPASS_MIRRORS, is_transient, prefer_reachable_host, transient_retry
 
 
 @dataclass
@@ -70,20 +70,112 @@ def load_cached_graphml(path: Path | str) -> nx.MultiDiGraph | None:
         return None
 
 
-@transient_retry()
+def _download_graph_osm_api_v06(around: tuple[float, float, float], network_type: str):
+    """Tiled official OSM API v0.6 ``/map`` fallback when all Overpass mirrors are down."""
+    import tempfile
+    import requests
+    from .geo import degree_half_extent
+
+    clat, clon, radius_m = float(around[0]), float(around[1]), float(around[2])
+    if radius_m > 6000.0:
+        return None
+    with prefer_reachable_host("https://api.openstreetmap.org") as addr:
+        if addr is None:
+            return None
+        dlat, dlon = degree_half_extent(clat, clon, radius_m)
+        n_grid = 3 if radius_m > 1800.0 else 2
+        lats = [clat - dlat + i * (2.0 * dlat / n_grid) for i in range(n_grid + 1)]
+        lons = [clon - dlon + j * (2.0 * dlon / n_grid) for j in range(n_grid + 1)]
+        sess = requests.Session()
+        sess.headers["User-Agent"] = "MonocularOSMLocalization/1.0"
+        subgraphs = []
+        with tempfile.TemporaryDirectory(prefix="osm-v06-") as tmpdir:
+            for i in range(n_grid):
+                for j in range(n_grid):
+                    bbox = f"{lons[j]:.5f},{lats[i]:.5f},{lons[j + 1]:.5f},{lats[i + 1]:.5f}"
+                    resp = sess.get(
+                        f"https://api.openstreetmap.org/api/0.6/map?bbox={bbox}",
+                        timeout=25,
+                    )
+                    if resp.status_code != 200 or not resp.content:
+                        continue
+                    xml_p = Path(tmpdir) / f"tile_{i}_{j}.osm"
+                    xml_p.write_bytes(resp.content)
+                    try:
+                        subgraphs.append(ox.graph_from_xml(xml_p, simplify=False, retain_all=True))
+                    except Exception:
+                        continue
+        if not subgraphs:
+            return None
+        merged = ox.simplify_graph(nx.compose_all(subgraphs))
+        if network_type == "drive":
+            drive_hw = {
+                "motorway", "motorway_link", "trunk", "trunk_link",
+                "primary", "primary_link", "secondary", "secondary_link",
+                "tertiary", "tertiary_link", "unclassified", "residential",
+                "living_street",
+            }
+            keep_edges = [
+                (u, v, k)
+                for u, v, k, d in merged.edges(keys=True, data=True)
+                if (d.get("highway")[0] if isinstance(d.get("highway"), list) else d.get("highway"))
+                in drive_hw
+            ]
+            if keep_edges:
+                merged = merged.edge_subgraph(keep_edges).copy()
+        return merged
+
+
 def _download_graph(place: str, network_type: str,
                     around: tuple[float, float, float] | None):
     """The Overpass download, retried on transient network errors only (a
     geocode failure for a misspelt city is not transient and fails at once)."""
-    # Pin osmnx's single DNS resolution to a reachable Overpass machine (see
-    # net.prefer_reachable_host); re-probed on every retry attempt.
-    with prefer_reachable_host(ox.settings.overpass_url):
+    orig_url = ox.settings.overpass_url
+    orig_rate = ox.settings.overpass_rate_limit
+    orig_timeout = ox.settings.requests_timeout
+    orig_ua = ox.settings.http_user_agent
+    urls = [orig_url]
+    if "overpass-api.de" in orig_url:
+        urls.extend(u for u in OVERPASS_MIRRORS if u != orig_url.rstrip("/"))
+    attempt_idx = 0
+
+    @transient_retry(first_wait_s=2.0, max_wait_s=6.0)
+    def _download_graph():
+        nonlocal attempt_idx
+        url = urls[min(attempt_idx, len(urls) - 1)]
+        is_mirror = attempt_idx > 0
+        attempt_idx += 1
+        ox.settings.overpass_url = url
+        if is_mirror:
+            ox.settings.overpass_rate_limit = False
+            ox.settings.requests_timeout = min(int(orig_timeout), 25)
+            ox.settings.http_user_agent = "MonocularOSMLocalization/1.0"
+        try:
+            with prefer_reachable_host(url):
+                if around is not None:
+                    lat, lon, radius_m = around
+                    return ox.graph_from_point(
+                        (lat, lon), dist=float(radius_m), network_type=network_type,
+                    )
+                return ox.graph_from_place(place, network_type=network_type)
+        finally:
+            ox.settings.overpass_url = orig_url
+            ox.settings.overpass_rate_limit = orig_rate
+            ox.settings.requests_timeout = orig_timeout
+            ox.settings.http_user_agent = orig_ua
+
+    try:
+        return _download_graph()
+    except Exception as exc:
         if around is not None:
-            lat, lon, radius_m = around
-            return ox.graph_from_point(
-                (lat, lon), dist=float(radius_m), network_type=network_type,
-            )
-        return ox.graph_from_place(place, network_type=network_type)
+            try:
+                fb_g = _download_graph_osm_api_v06(around, network_type)
+                if fb_g is not None and len(fb_g.nodes) > 0:
+                    print("      -> Overpass unreachable; recovered road graph via official OSM API v0.6")
+                    return fb_g
+            except Exception:
+                pass
+        raise exc
 
 
 def fetch_city_graph(

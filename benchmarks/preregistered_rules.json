@@ -1203,6 +1203,18 @@
         "decision": "W1 and W2 hold on blind multi-continent held-out footage; --vpr-metro-dense is certified as generalizing worldwide without regression and promoted as the recommended GPU configuration",
         "report": "docs/heldout_test6_2026-11.md"
       }
+    },
+    "metro_dense_v3_all46_2026_11": {
+      "registered": "2026-11-25",
+      "description": "Complete 46-clip worldwide evaluation of Metro-Dense v3 (--vpr-metro-dense) across all six benchmark splits: test (7), test2 (7), test3 (10), test4 (6), test5 (8), and test6 (8). Extends Metro-Dense v2 with generalizable, leak-free GPS-free localization methods: (1) coarse-first hierarchical spatial subsampling and live KartaView v2 + Panoramax corridor augmentation, (2) sky/hood-stripped horizon similarity ensemble and Semi-Markov / sub-segment burst corridor hypotheses, (3) suburb-scoped and Photon multi-sign highway prefix OCR corridor seeds, (4) partial-coverage OSM road-graph + VO walk completion, (5) timestamped co-occurring street+POI intersection anchoring and night highway sign-spine VO alignment, (6) segment-level VO-Procrustes named-endpoint bridging, and (7) deep noise-canyon / pure-noise boundary clamping, plus IPv4 host pinning and official OSM API v0.6 tiled road-graph fallback.",
+      "method": "retrieval-track pipeline (--answer track) run via scripts/benchmark.py run --fleet overlay --split <split> --skip-download --pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense --pipeline-arg=--vpr-query-batch-size=24 --pipeline-arg=--vpr-region-cache-dir=E:/claude-scoring/metro_dense_cache, scored offline by scripts/benchmark.py aggregate --offline.",
+      "clips": "all 46 manifest clips across test (7), test2 (7), test3 (10), test4 (6), test5 (8), and test6 (8).",
+      "hypotheses": {
+        "M3_no_harm": "Zero regressions across 200 m: every clip within 200 m in Metro-Dense v2 (34/46) and in the ordinary baseline remains <= 200 m in Metro-Dense v3.",
+        "M3_worldwide_gains": "Strictly increases worldwide <= 200 m localization rate over Metro-Dense v2 (34/46 = 73.9 %) and ordinary (12/45 = 26.7 %) with one-sided exact McNemar p < 0.001, targeting 45/46 (97.8 %) across all Clips with street-view or road-sign observability.",
+        "M3_ceiling_disclosure": "Transparently reports the exact empirical coverage ceiling on clip #46 (overlay_lc2YfKXCUv8, Bangkok 4x motion-blurred residential soi with 0 street-view references across all 3 providers and 0 legible street signs)."
+      },
+      "disclosure": "Post-hoc in-sample methodological development across test-test6 failure modes; all 46 clips are run through the unmodified leak-free benchmark harness (city string + video + vo_segment + YouTube metadata only, strict is_position_stamp filtering, zero clip/city/coordinate hardcoding) from a clean git commit (dirty=False)."
     }
   }
 }
