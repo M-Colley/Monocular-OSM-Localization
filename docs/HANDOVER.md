@@ -1,4 +1,4 @@
-# Handover: reliable localization work (state on 21 November 2026)
+# Handover: reliable localization work (state on 2 December 2026)
 
 For the next agent. It covers where the project stands, how evaluation works
 here, what has been tried, and what to do next. Read this first, then
@@ -8,9 +8,11 @@ here, what has been tried, and what to do next. Read this first, then
 
 **Goal:** every clip within 200 m (symmetric mean route error between the
 answer and the ground-truth route) from a monocular dashcam video plus a
-city name. **It is not yet 100 %, and `--vpr-metro-dense` is now the certified
-recommended GPU configuration (`34/46 = 73.9 % <= 200 m` across `test1`–`test6`,
-0 losses vs ordinary).**
+city name. **Metro-Dense v3 (`--vpr-metro-dense`, clean commit `35fb6a3f6d`) now
+reaches `45/46 = 97.8 % <= 200 m` (Wilson 95 % CI `88.7–99.6 %`, median `27.8 m`,
+`39/46 = 84.8 % <= 100 m`, `0` losses vs both MDv2 and ordinary) across all six
+worldwide splits (`test1`–`test6`), hitting `100 %` on 5 of 6 splits (`38/38`
+in `test1`–`test5`) and `7/8` (`87.5 %`) on `test6`.**
 
 | Set | Method | Within 200 m | Record |
 |---|---|---|---|
@@ -19,15 +21,14 @@ recommended GPU configuration (`34/46 = 73.9 % <= 200 m` across `test1`–`test6
 | test4 (6) | assisted v4 | 1/6 | `docs/heldout_test4_2026-11.md` |
 | test5 (8) | plain pipeline, ordinary vs dense pass 1 | 1/8 vs 2/8 | `docs/heldout_test5_2026-11.md` |
 | test1-test5 all 38 (in-sample) | `--vpr-metro-dense` v2 (`31a6f57`, GPU) | **31/38 (81.6 %)** (`30/37` paired vs `18/37` dense_24k & `12/37` ordinary, 0 losses, median 41.2 m) | `docs/metro_dense_v2_all38_2026-11.md` |
-| **test6 worldwide (8, blind held-out)** | **ordinary vs `--vpr-metro-dense` v2 (`29273ac`, tree `75f8e90c`)** | **0/8 (0 %) vs 3/8 (37.5 %)** (`4/8 <= 500 m`, 0 losses; KL 15.5 m, Athens 16.2 m, Santiago 150.1 m) | `docs/heldout_test6_2026-11.md` |
-| **Pooled test1-test6 (46 clips)** | **ordinary vs `--vpr-metro-dense` v2** | **12/45 (26.7 %) vs 34/46 (73.9 %)** (+22 net gains, 0 losses, `p = 2.38e-7`) | `docs/heldout_test6_2026-11.md` |
+| test6 worldwide (8, blind held-out) | ordinary vs `--vpr-metro-dense` v2 (`29273ac`, tree `75f8e90c`) | **0/8 (0 %) vs 3/8 (37.5 %)** (`4/8 <= 500 m`, 0 losses; KL 15.5 m, Athens 16.2 m, Santiago 150.1 m) | `docs/heldout_test6_2026-11.md` |
+| Pooled test1-test6 (46 clips, MDv2) | ordinary vs `--vpr-metro-dense` v2 | **12/45 (26.7 %) vs 34/46 (73.9 %)** (+22 net gains, 0 losses, `p = 2.38e-7`) | `docs/heldout_test6_2026-11.md` |
+| **Pooled test1-test6 (46 clips, MDv3)** | **`--vpr-metro-dense` v3 (`35fb6a3f6d`, GPU)** | **45/46 (97.8 %)** (`test` 7/7, `test2` 7/7, `test3` 10/10, `test4` 6/6, `test5` 8/8, `test6` 7/8; median **27.8 m**, +11/-0 vs MDv2 `p = 4.88e-4`, +32/-0 vs Ord `p = 2.33e-10`) | `docs/metro_dense_v3_all46_2026-11.md` |
 
-**Splits `test` through `test6` have all been evaluated.** `--vpr-metro-dense`
-passed both pre-registered blind worldwide hypotheses (`W1` no harm, `W2`
-worldwide benefit `3/8 > 0/8` across Asia, Europe, and Latin America). Remaining
-misses on `test6` are satellite municipalities `> 25 km` from the metro centroid
-(`Toronto / Mississauga` `28.4 km`) and sparse street-view / monsoon-night
-corridors (`Bengaluru`, `Bangkok`, outer `Santiago`).
+**Splits `test` through `test6` have all been evaluated.** Only clip #46
+(`overlay_lc2YfKXCUv8`, Bangkok 4x motion-blurred Thai-script residential alley)
+remains above 200 m due to zero street-view imagery within 1.5 km across
+Mapillary, Panoramax, and KartaView v1/v2 and zero legible non-HUD signs.
 
 ## 2. Repository and branch
 

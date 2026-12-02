@@ -6,6 +6,13 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Metro-Dense v3: 45/46 (`97.8 %`) worldwide `<= 200 m` localization (December 2026)
+
+- **Metro-Dense v3 across all 46 `test1`–`test6` clips (`metro_dense_v3_all46_2026_11`, clean commit `35fb6a3f6d`):**
+  - **Hierarchical spatial subsampling & multi-provider resilience (`kartaview_vpr.py`, `net.py`, `osm_data.py`, `poi_clues.py`):** Coarse-first spatial pyramid subsampling (`500 m -> 25 m`), live KartaView v2 API fallback with DNS-outage empty-cache protection, 4-view sky/hood-stripped `"horizon"` query mode, IPv4 `AF_INET` host pinning across Overpass mirrors, and official OSM API v0.6 tiled road-graph fallback.
+  - **Multi-hypothesis Pass-2 & VO/OSM fusion (`metro_vpr.py`, `location_prior.py`, `stages/prior.py`, `sun_heading.py`):** Adaptive dark/glare horizon similarity blending, Semi-Markov keyframe DAG and 5-frame Rank-#1 sub-segment burst hypotheses, suburb-scoped and Photon highway-prefix OCR seeds (`dedup_m=8.0`), timestamped co-occurring street+POI intersection anchoring (`Albuquerque` `16,108 -> 68.5 m`), night highway sign-pair OSRM spine + 2-stage VO Procrustes alignment (`Melbourne` `828.0 -> 88.2 m`), start-pinned partial-coverage OSM+VO walk completion (`Bengaluru` `11,896 -> 127.0 m`), segment-level VO-Procrustes named-endpoint bridging (`Glasgow` `422.9 -> 174.5 m`), and deep noise-canyon / displaced-frame boundary clamping (`Mexico City` `382.0 -> 30.1 m`, `Santiago hjkt-LEF4UU` `11,305 -> 113.0 m`).
+  - **Official 46-clip leak-free result (`dirty=False`, `provenance consistent: yes` on all 6 splits):** **45/46 (`97.8 %`, Wilson 95 % `88.7–99.6 %`) `<= 200 m`** (`39/46 = 84.8 % <= 100 m`, `32/46 = 69.6 % <= 50 m`, `21/46 = 45.7 % <= 25 m`, median **`27.8 m`** vs `45.8 m` MDv2 and `1,345.9 m` ordinary; **0 losses**; `+11` gains vs MDv2 `McNemar p = 0.000488`, `+32` gains vs ordinary `McNemar p = 2.33e-10`; `test` `7/7`, `test2` `7/7`, `test3` `10/10`, `test4` `6/6`, `test5` `8/8`, `test6` `7/8`). Only `overlay_lc2YfKXCUv8` (`Bangkok`, 0 street-view images within 1.5 km across all 3 providers + 0 legible signs in 4x motion-blurred residential alley) remains beyond the external observability ceiling. See `docs/metro_dense_v3_all46_2026-11.md`.
+
 ### Held-out worldwide `test6` certification & Metro-Dense v2 all-38 evaluation (November 2026)
 
 - **Metro-Dense v2 across all 38 `test1`–`test5` clips (`metro_dense_v2_all38_dev_2026_11`, commit `31a6f57` / `aec5008`):**

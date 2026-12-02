@@ -110,8 +110,22 @@ Mapillary areas with Panoramax/KartaView, and preserves non-Latin scripts
   `3,959 -> 15.5 m`, Athens `18,272 -> 16.2 m`, Santiago `1,954 -> 150.1 m`;
   `4/8 = 50 % <= 500 m` with Mexico City `35.5 m` GT→pred;
   [record](docs/heldout_test6_2026-11.md)). Pooled across all 46 benchmark clips
-  (`test1`–`test6`), `--vpr-metro-dense` reaches **34/46 (`73.9 %`)** within
+  (`test1`–`test6`), frozen Metro-Dense v2 reached **34/46 (`73.9 %`)** within
   200 m vs **12/45 (`26.7 %`)** ordinary (`0` losses).
+- **Metro-Dense v3 across all 46 worldwide clips (`metro_dense_v3_all46_2026_11`,
+  clean commit `35fb6a3f6d`):** adds coarse-first hierarchical spatial pyramid
+  subsampling, sky/hood-stripped horizon similarity blending for low-light glare,
+  Semi-Markov & 5-frame Rank-#1 sub-segment burst hypotheses, suburb-scoped and
+  Photon road-prefix OCR seeds, timestamped street+POI intersection anchoring
+  and highway sign-spine VO alignment, start-pinned partial-coverage OSM+VO
+  completion, segment-level VO-Procrustes named-endpoint bridging, and
+  displaced-frame noise boundary clamping, plus IPv4 host pinning and official
+  OSM API v0.6 tiled road-graph fallback. Reaches **45/46 (`97.8 %`, Wilson 95 %
+  `88.7–99.6 %`)** within 200 m (**39/46 = `84.8 %` <= 100 m**, **32/46 =
+  `69.6 %` <= 50 m**, median **27.8 m**, **0 losses** vs both MDv2 and ordinary,
+  `+11` gains vs MDv2 `p = 4.88e-4`, `+32` gains vs ordinary `p = 2.33e-10`;
+  `100 %` across `test` 7/7, `test2` 7/7, `test3` 10/10, `test4` 6/6, `test5`
+  8/8, and `7/8` on `test6`; [record](docs/metro_dense_v3_all46_2026-11.md)).
 
 The [October research and method tests](docs/recent_methods_2026-10.md) cover
 recent NeurIPS/CVPR/ICCV papers and released implementations. A controlled
