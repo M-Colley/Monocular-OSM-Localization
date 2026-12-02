@@ -298,13 +298,17 @@ def _clamp_boundary_noise_excursions(
     clamped_tail = 0
 
     first_good = int(good_idx[0])
-    head_body = med3[:max(0, first_good - 1)]
+    d_head_all = (
+        geodesic_distance_m(ll[first_good, 0], ll[first_good, 1], ll[:first_good, 0], ll[:first_good, 1])
+        if first_good > 0 else np.empty(0)
+    )
+    head_disp = med3[:first_good][d_head_all >= 150.0] if first_good > 0 else np.empty(0)
     pure_noise_head = (
-        len(head_body) >= 4
+        len(head_disp) >= 4
         and first_good <= int(0.58 * n)
         and (n - first_good) >= 20
-        and float(np.median(head_body)) <= 0.135
-        and bool(np.all(head_body <= 0.155))
+        and float(np.median(head_disp)) <= 0.135
+        and bool(np.all(head_disp <= 0.155))
     )
     if pure_noise_head:
         anchor = ll[first_good]
@@ -340,12 +344,16 @@ def _clamp_boundary_noise_excursions(
             break
 
     tail_len = n - 1 - main_last
-    tail_body = med3[min(n, main_last + 2):]
+    d_tail_all = (
+        geodesic_distance_m(ll[main_last, 0], ll[main_last, 1], ll[main_last + 1:, 0], ll[main_last + 1:, 1])
+        if tail_len > 0 else np.empty(0)
+    )
+    tail_disp = med3[main_last + 1:][d_tail_all >= 150.0] if tail_len > 0 else np.empty(0)
     pure_noise_tail = (
-        len(tail_body) >= 4
+        len(tail_disp) >= 4
         and main_last >= 20
-        and float(np.median(tail_body)) <= 0.135
-        and bool(np.all(tail_body <= 0.155))
+        and float(np.median(tail_disp)) <= 0.135
+        and bool(np.all(tail_disp <= 0.155))
     )
     # Also catch a deep >=6-frame noise canyon immediately after main_last followed by a
     # sub-threshold (< 0.192) outlier tail >= 1.1 km away even when that tail is < anchor_sim_min.
@@ -476,7 +484,7 @@ def _burst_corridor_hypothesis(
     top_k: int = 8,
     cluster_r_m: float = 1200.0,
     window_q: int = 28,
-    min_frames: int = 6,
+    min_frames: int = 5,
 ) -> tuple[float, tuple[float, float], np.ndarray] | None:
     """Detect a spatially coherent sub-segment burst of global top-k visual matches.
 

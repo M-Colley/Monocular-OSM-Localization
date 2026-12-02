@@ -768,6 +768,21 @@ def test_kartaview_network_outage_does_not_poison_cache_and_photon_retries(tmp_p
     assert got is not None and len(got["features"]) == 1
     assert len(calls) == 2
 
+    # 3. Fade-out frames still at d=0 m from anchor do not block clamping a displaced pure-noise tail
+    fade_ll = np.vstack([
+        np.tile([-33.36355, -70.68006], (37, 1)),  # q=35..36 still sitting on anchor (d=0 m)
+        np.tile([-33.35576, -70.67713], (43, 1)),  # 900 m displaced pure-noise drift
+    ])
+    fade_sims = np.concatenate([
+        np.full(35, 0.23),
+        np.array([0.181, 0.159]),
+        np.full(43, 0.120),
+    ])
+    cl_fade, _, fade_info = metro_vpr._clamp_boundary_noise_excursions(fade_ll, fade_sims)
+    assert fade_info is not None and fade_info["clamped_tail_frames"] == 45
+    assert np.allclose(cl_fade[-1], [-33.36355, -70.68006])
+
+
 
 
 
