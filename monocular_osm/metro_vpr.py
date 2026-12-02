@@ -26,6 +26,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 import re
+import time
 
 import numpy as np
 
@@ -43,6 +44,31 @@ _MAJOR_HIGHWAYS = frozenset({
 def _coord_key(lat: float, lon: float) -> tuple[int, int]:
     """~0.11 m coordinate identity key to deduplicate overlapping pools."""
     return (int(round(float(lat) * 1_000_000)), int(round(float(lon) * 1_000_000)))
+
+
+def _photon_get_json(
+    sess,
+    url: str,
+    *,
+    params: dict,
+    timeout: float = 12.0,
+    retries: int = 3,
+) -> dict | None:
+    """Resilient JSON GET for photon.komoot.io with retry/backoff on 429/5xx/timeouts."""
+    for attempt in range(max(1, int(retries))):
+        try:
+            resp = sess.get(url, params=params, timeout=timeout)
+            code = int(getattr(resp, "status_code", 200) or 200)
+            if code == 200:
+                data = resp.json()
+                return data if isinstance(data, dict) else None
+            if code not in (408, 429, 500, 502, 503, 504):
+                return None
+        except Exception:
+            pass
+        if attempt + 1 < retries:
+            time.sleep(0.6 * (2 ** attempt))
+    return None
 
 
 def _dedup_pool(embs: list, xys: list[np.ndarray]):
@@ -537,6 +563,9 @@ def _photon_highway_prefix_clues(
     bbox = f"{clon - 0.24:.4f},{clat - 0.22:.4f},{clon + 0.24:.4f},{clat + 0.22:.4f}"
     hits_by_q: dict[str, list[tuple[float, float, str]]] = {}
 
+    def _photon_get_json_inner(sess, url: str, params: dict, timeout: float = 10.0) -> dict | None:
+        return _photon_get_json(sess, url, params=params, timeout=timeout)
+
     with prefer_reachable_host("https://photon.komoot.io") as addr:
         if addr is None:
             return []
@@ -544,17 +573,15 @@ def _photon_highway_prefix_clues(
         sess.headers["User-Agent"] = "MonocularOSMLocalization/1.0"
         for q in clean_queries[:6]:
             q_toks = [t.casefold() for t in q.split() if len(t) >= 4]
-            try:
-                resp = sess.get(
-                    "https://photon.komoot.io/api/",
-                    params={"q": q, "bbox": bbox, "osm_tag": "highway", "limit": 20},
-                    timeout=6,
-                )
-                if resp.status_code != 200:
-                    continue
-                feats = (resp.json() or {}).get("features") or []
-            except Exception:
+            payload = _photon_get_json_inner(
+                sess,
+                "https://photon.komoot.io/api/",
+                {"q": q, "bbox": bbox, "osm_tag": "highway", "limit": 20},
+                timeout=10.0,
+            )
+            if not payload:
                 continue
+            feats = payload.get("features") or []
             pts: list[tuple[float, float, str]] = []
             for f in feats:
                 nm = str((f.get("properties") or {}).get("name") or "").strip()
@@ -1283,15 +1310,16 @@ def _localize_timestamped_cooccurring_poi_street(
             if qk in seen_q:
                 continue
             seen_q.add(qk)
-            try:
-                r_poi = sess.get(
-                    "https://photon.komoot.io/api/",
-                    params={"q": poi_q, "bbox": bbox_str, "limit": 45},
-                    timeout=10,
-                ).json()
-            except Exception:
+            r_poi = _photon_get_json(
+                sess,
+                "https://photon.komoot.io/api/",
+                params={"q": poi_q, "bbox": bbox_str, "limit": 45},
+                timeout=12.0,
+            )
+            if not r_poi:
                 continue
             matches = []
+            seen_poi_pts: list[tuple[float, float]] = []
             for f in r_poi.get("features") or []:
                 coords = (f.get("geometry") or {}).get("coordinates") or []
                 if len(coords) < 2:
@@ -1299,13 +1327,16 @@ def _localize_timestamped_cooccurring_poi_street(
                 plon, plat = float(coords[0]), float(coords[1])
                 if geodesic_distance_m(clat, clon, plat, plon) > 25000.0:
                     continue
-                try:
-                    rev = sess.get(
-                        "https://photon.komoot.io/reverse",
-                        params={"lat": plat, "lon": plon, "radius": 0.4, "limit": 25, "osm_tag": "highway"},
-                        timeout=8,
-                    ).json()
-                except Exception:
+                if any(geodesic_distance_m(plat, plon, p0[0], p0[1]) < 80.0 for p0 in seen_poi_pts):
+                    continue
+                seen_poi_pts.append((plat, plon))
+                rev = _photon_get_json(
+                    sess,
+                    "https://photon.komoot.io/reverse",
+                    params={"lat": plat, "lon": plon, "radius": 0.4, "limit": 25, "osm_tag": "highway"},
+                    timeout=10.0,
+                )
+                if not rev:
                     continue
                 for rf in rev.get("features") or []:
                     hname = str((rf.get("properties") or {}).get("name") or "")
@@ -1499,13 +1530,13 @@ def _localize_timestamped_highway_spine(
             matched_pts = []
             hit_label = " ".join(words)
             for qi, q_str in enumerate(queries):
-                try:
-                    rj = sess.get(
-                        "https://photon.komoot.io/api/",
-                        params={"q": q_str, "bbox": bbox_str, "limit": 15},
-                        timeout=10,
-                    ).json()
-                except Exception:
+                rj = _photon_get_json(
+                    sess,
+                    "https://photon.komoot.io/api/",
+                    params={"q": q_str, "bbox": bbox_str, "limit": 15},
+                    timeout=12.0,
+                )
+                if not rj:
                     continue
                 cands_q = []
                 for f in rj.get("features") or []:
@@ -2541,13 +2572,25 @@ def run_metro_dense_vpr(
             print(f"      -> [metro-dense] timestamped POI+street VO skipped ({exc})")
 
     # Step 4: Partial-coverage OSM road-graph + VO completion when Pass 2 landed
-    # on a partially unmapped arterial (0.132 <= med_sim < 0.165 and max_sim >= 0.198).
+    # on a partially unmapped arterial (0.132 <= med_sim < 0.165, max_sim >= 0.198,
+    # and Pass-2 spatial span is truncated relative to the expected drive length).
+    from .stages.length_prior import _auto_estimated_length_m
+
+    est_clip_dur_s = max(
+        30.0,
+        float(vo_end_sec - float(vo_start_sec or 0.0))
+        if vo_end_sec is not None
+        else float(q_ts[-1] - q_ts[0]) if len(q_ts) >= 2 else 120.0,
+    )
+    est_clip_len_m = _auto_estimated_length_m(est_clip_dur_s)
     if (real_video_frames
             and not coanchor_applied
             and video_path is not None
             and kept_label in ("pass-2-corridor", "semimarkov-horizon-corridor", "burst-corridor")
             and 0.132 <= chosen["med_sim"] < 0.165
-            and chosen["max_sim"] >= 0.198):
+            and chosen["max_sim"] >= 0.198
+            and len(chosen["centres"]) <= 2
+            and chosen["span_m"] < 0.75 * est_clip_len_m):
         try:
             osm_comp = _complete_partial_corridor_with_osm_vo(
                 Path(video_path),

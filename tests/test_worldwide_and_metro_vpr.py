@@ -707,5 +707,68 @@ def test_canyon_clamp_hud_filter_and_suburb_ocr_scoping(tmp_path, monkeypatch):
     assert seen_cities[0] == "Mississauga, Ontario, Canada"
 
 
+def test_kartaview_network_outage_does_not_poison_cache_and_photon_retries(tmp_path, monkeypatch):
+    import requests
+
+    # 1. Complete DNS/network outage must NOT write an empty ref_meta*.json cache file
+    class _FailingSession:
+        def post(self, *a, **kw):
+            raise requests.ConnectionError("DNS outage")
+
+        def get(self, *a, **kw):
+            raise requests.ConnectionError("DNS outage")
+
+    monkeypatch.setattr(requests, "Session", _FailingSession)
+    outage_dir = tmp_path / "kv_outage"
+    refs = kv._fetch_refs((35.08, -106.65), 400.0, str(outage_dir), cap=100, spatial_dedup_m=8.0)
+    assert refs == []
+    assert not list(outage_dir.glob("ref_meta*.json")) if outage_dir.exists() else True
+
+    # Valid HTTP 200 empty response SHOULD still cache normally
+    class _EmptyOkResp:
+        status_code = 200
+
+        def json(self):
+            return {"currentPageItems": []}
+
+    class _EmptyOkSession:
+        def post(self, *a, **kw):
+            return _EmptyOkResp()
+
+        def get(self, *a, **kw):
+            return _EmptyOkResp()
+
+    monkeypatch.setattr(requests, "Session", _EmptyOkSession)
+    ok_dir = tmp_path / "kv_ok"
+    refs_ok = kv._fetch_refs((35.08, -106.65), 400.0, str(ok_dir), cap=100, spatial_dedup_m=8.0)
+    assert refs_ok == []
+    assert len(list(ok_dir.glob("ref_meta*.json"))) == 1
+
+    # 2. _photon_get_json retries transient 502/timeout and succeeds on attempt 2
+    monkeypatch.setattr(metro_vpr.time, "sleep", lambda *a, **kw: None)
+    calls = []
+
+    class _FlakyPhotonSession:
+        def get(self, url, params=None, timeout=10):
+            calls.append(url)
+            if len(calls) == 1:
+                class _R502:
+                    status_code = 502
+                return _R502()
+
+            class _R200:
+                status_code = 200
+
+                def json(self):
+                    return {"features": [{"properties": {"name": "Ladera Drive Northwest"}}]}
+
+            return _R200()
+
+    got = metro_vpr._photon_get_json(_FlakyPhotonSession(), "https://photon.komoot.io/api/", params={"q": "Ladera"})
+    assert got is not None and len(got["features"]) == 1
+    assert len(calls) == 2
+
+
+
 
 

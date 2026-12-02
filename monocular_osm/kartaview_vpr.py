@@ -281,9 +281,10 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
             for lo in np.arange(clon - dlon, clon + dlon, step_lon)]
 
     kv_v1_failed = False
+    any_http_ok = False
 
     def query(cell):
-        nonlocal kv_v1_failed
+        nonlocal kv_v1_failed, any_http_ok
         la, lo = cell
         if not kv_v1_failed and hasattr(sess, "post"):
             try:
@@ -292,6 +293,7 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
                 if getattr(r, "status_code", 200) == 200:
                     payload = r.json()
                     if isinstance(payload, dict) and "currentPageItems" in payload:
+                        any_http_ok = True
                         return payload.get("currentPageItems", [])
                 kv_v1_failed = True
             except AssertionError:
@@ -307,6 +309,7 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
             if getattr(r2, "status_code", 0) == 200:
                 payload2 = r2.json()
                 if isinstance(payload2, dict):
+                    any_http_ok = True
                     return (payload2.get("result") or {}).get("data") or []
         except AssertionError:
             raise
@@ -332,7 +335,7 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
     refs = [{"id": k, **v} for k, v in refs.items()]
     if len(refs) > cap:
         refs = [refs[i] for i in np.linspace(0, len(refs) - 1, cap).astype(int)]
-    if meta:
+    if meta and (refs or any_http_ok):
         os.makedirs(cache_dir, exist_ok=True)
         _atomic_write_json(meta, {"signature": sig, "refs": refs})
     return refs
