@@ -1178,7 +1178,11 @@ def _complete_partial_corridor_with_osm_vo(
     if best_item is None:
         return None
     comb, ndp, nhit, bcorr, maj_f, win_cd = best_item
-    if ndp < 0.175 or (bcorr < 0.30 and not (bcorr >= 0.15 and ndp >= 0.32)):
+    low_bcorr_ok = (
+        (bcorr >= 0.15 and ndp >= 0.32)
+        or (restrict_starts and bcorr >= 0.05 and ndp >= 0.50)
+    )
+    if ndp < 0.175 or (bcorr < 0.30 and not low_bcorr_ok):
         return None
 
     w_xy = np.asarray(win_cd.walk_xy, dtype=np.float64)
@@ -2598,7 +2602,7 @@ def run_metro_dense_vpr(
             and 0.132 <= chosen["med_sim"] < 0.165
             and chosen["max_sim"] >= 0.198
             and len(chosen["centres"]) <= 2
-            and chosen["span_m"] < 0.75 * est_clip_len_m):
+            and chosen["span_m"] < 0.48 * est_clip_len_m):
         try:
             osm_comp = _complete_partial_corridor_with_osm_vo(
                 Path(video_path),
