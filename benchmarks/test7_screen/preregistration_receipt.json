@@ -1,0 +1,6 @@
+{
+  "schema": "test7-preregistration-receipt-v1",
+  "frozen_utc": "2026-12-03T12:11:00+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "monocular_osm_tree_sha1": "18303e0cfe84f15ef89f8ffb195c98143e07eb88"
+}

@@ -76,6 +76,11 @@ SPLITS = {
              "benchmarks/test6_screen/selection_preregistration.json (Asia, Latin America, "
              "Middle East & Africa, Europe, North America, Oceania) for worldwide "
              "certification (rule test6_worldwide_2026_11). `run` requires explicit --split test6.",
+    "test7": "Blind 20-city worldwide unseen-city holdout split selected under "
+             "benchmarks/test7_screen/selection_preregistration.json after freezing "
+             "Metro-Dense v3 (monocular_osm tree 18303e0cfe84f15ef89f8ffb195c98143e07eb88, "
+             "rule test7_blind_holdout_2026_12) before any search, download, GT extraction, "
+             "or localization. `run` requires explicit --split test7.",
 }
 
 #: The core fleet. Strings only — no coordinates are maintained here; the
@@ -373,7 +378,7 @@ def _overlay_entries(root: Path, *, video_ids: set[str] | None = None) -> list[d
                             f"to edit cuts)."),
             "city": city,
             "city_basis": ("the fixed screen's title-named city (intercity titles may name other places)"
-                           if clip.split in ("test4", "test5", "test6") else "the first place the upload title names"),
+                           if clip.split in ("test4", "test5", "test6", "test7") else "the first place the upload title names"),
             "city_alternatives": alts, "city_alternatives_notes": notes,
             "legacy_city": c["city"],
             "available_locally": True,

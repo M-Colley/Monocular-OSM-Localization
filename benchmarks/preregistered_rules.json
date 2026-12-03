@@ -1285,6 +1285,18 @@
         "report": "docs/metro_dense_v3_all46_2026-11.md",
         "json": "docs/metro_dense_v3_all46_2026-11.json"
       }
+    },
+    "test7_blind_holdout_2026_12": {
+      "registered": "2026-12-03",
+      "description": "Strict single-shot blind unseen-city evaluation of frozen Metro-Dense v3 (--vpr-metro-dense, monocular_osm tree 18303e0cfe84f15ef89f8ffb195c98143e07eb88, identical to commit 35fb6a3f6d) paired against the ordinary baseline on 20 newly screened GPS-overlay clips across 20 distinct unseen cities spanning 6 global regions (benchmarks/test7_screen, selection_sha256 ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196), registered BEFORE any YouTube search, frame inspection, download, GT extraction, or localization.",
+      "data": "all clips passing QC under benchmarks/test7_screen/drive.py (split=test7, target=20, max_per_city=1, zero overlap with any city in dev or test1-test6, data_dir E:/claude-scoring/test7/data); every passing clip is added to benchmarks/manifest.json and evaluated once without exclusion or parameter tuning.",
+      "method": "frozen monocular_osm package tree 18303e0cfe84f15ef89f8ffb195c98143e07eb88 verified before execution. Two arms per clip on CUDA GPU via scripts/benchmark.py run --fleet overlay --split test7 --skip-download: ordinary (--pipeline-arg=--retrieval-only) and metro_dense_v3 (--pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense --pipeline-arg=--vpr-query-batch-size=24 --pipeline-arg=--vpr-region-cache-dir=E:/claude-scoring/metro_dense_cache).",
+      "comparison": "paired per clip on split=test7 (and pooled N=66 across test1-test7), scored offline by scripts/benchmark.py aggregate --offline (symmetric_mean_m on result['answer']).",
+      "hypotheses": {
+        "T7_no_harm": "At most 1 clip within 200 m in the ordinary arm moves above 200 m in Metro-Dense v3.",
+        "T7_blind_benefit": "Metro-Dense v3 achieves strictly higher <= 200 m recall than the ordinary arm on blind unseen cities with one-sided exact McNemar p < 0.01.",
+        "T7_generalization": "Descriptive blind <= 200 m, <= 100 m, <= 50 m, and <= 25 m recall with Wilson 95 % CIs, median symmetric route error, and transparent observability analysis of any blind miss."
+      }
     }
   }
 }
