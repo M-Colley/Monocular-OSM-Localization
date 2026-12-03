@@ -1,0 +1,110 @@
+{
+  "video_id": "uJKYDWyc5MI",
+  "video_url": "https://www.youtube.com/watch?v=uJKYDWyc5MI",
+  "city": "Johor Bahru, Malaysia",
+  "vo_segment": "5:595",
+  "description": "test7 blind unseen-city screen pass (asia): Johor Bahru, Malaysia query '\"Johor Bahru\" dashcam GPS' rank 1. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 119 OCR fixes over 5-595 s (11.17 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 5.0,
+      "lat": 1.4725,
+      "lon": 103.7252
+    },
+    {
+      "t_sec": 35.0,
+      "lat": 1.477,
+      "lon": 103.7241
+    },
+    {
+      "t_sec": 65.0,
+      "lat": 1.4798,
+      "lon": 103.7234
+    },
+    {
+      "t_sec": 100.0,
+      "lat": 1.4838,
+      "lon": 103.7199
+    },
+    {
+      "t_sec": 130.0,
+      "lat": 1.487,
+      "lon": 103.7172
+    },
+    {
+      "t_sec": 160.0,
+      "lat": 1.4883,
+      "lon": 103.7136
+    },
+    {
+      "t_sec": 190.0,
+      "lat": 1.4914,
+      "lon": 103.7091
+    },
+    {
+      "t_sec": 220.0,
+      "lat": 1.4954,
+      "lon": 103.7034
+    },
+    {
+      "t_sec": 255.0,
+      "lat": 1.4995,
+      "lon": 103.6974
+    },
+    {
+      "t_sec": 285.0,
+      "lat": 1.5027,
+      "lon": 103.6933
+    },
+    {
+      "t_sec": 315.0,
+      "lat": 1.5069,
+      "lon": 103.6901
+    },
+    {
+      "t_sec": 345.0,
+      "lat": 1.5112,
+      "lon": 103.6874
+    },
+    {
+      "t_sec": 380.0,
+      "lat": 1.5158,
+      "lon": 103.6842
+    },
+    {
+      "t_sec": 410.0,
+      "lat": 1.5207,
+      "lon": 103.6807
+    },
+    {
+      "t_sec": 440.0,
+      "lat": 1.5249,
+      "lon": 103.6774
+    },
+    {
+      "t_sec": 470.0,
+      "lat": 1.5271,
+      "lon": 103.6728
+    },
+    {
+      "t_sec": 500.0,
+      "lat": 1.5294,
+      "lon": 103.6689
+    },
+    {
+      "t_sec": 535.0,
+      "lat": 1.5345,
+      "lon": 103.6653
+    },
+    {
+      "t_sec": 565.0,
+      "lat": 1.5383,
+      "lon": 103.6619
+    },
+    {
+      "t_sec": 595.0,
+      "lat": 1.5423,
+      "lon": 103.6585
+    }
+  ]
+}

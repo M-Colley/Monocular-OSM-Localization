@@ -1,0 +1,110 @@
+{
+  "video_id": "4Kgamfy_ugg",
+  "video_url": "https://www.youtube.com/watch?v=4Kgamfy_ugg",
+  "city": "San Antonio, Texas, USA",
+  "vo_segment": "0:595",
+  "description": "test7 blind unseen-city screen pass (north_america): San Antonio, Texas, USA query '\"San Antonio\" dashcam GPS' rank 0. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 119 OCR fixes over 0-595 s (10.91 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 29.4818,
+      "lon": -98.27
+    },
+    {
+      "t_sec": 30.0,
+      "lat": 29.4824,
+      "lon": -98.2717
+    },
+    {
+      "t_sec": 60.0,
+      "lat": 29.487,
+      "lon": -98.2758
+    },
+    {
+      "t_sec": 95.0,
+      "lat": 29.489,
+      "lon": -98.2818
+    },
+    {
+      "t_sec": 125.0,
+      "lat": 29.4904,
+      "lon": -98.2875
+    },
+    {
+      "t_sec": 155.0,
+      "lat": 29.4934,
+      "lon": -98.2898
+    },
+    {
+      "t_sec": 185.0,
+      "lat": 29.498,
+      "lon": -98.289
+    },
+    {
+      "t_sec": 215.0,
+      "lat": 29.5027,
+      "lon": -98.2884
+    },
+    {
+      "t_sec": 250.0,
+      "lat": 29.5029,
+      "lon": -98.2883
+    },
+    {
+      "t_sec": 280.0,
+      "lat": 29.5046,
+      "lon": -98.2881
+    },
+    {
+      "t_sec": 310.0,
+      "lat": 29.5105,
+      "lon": -98.2873
+    },
+    {
+      "t_sec": 345.0,
+      "lat": 29.5144,
+      "lon": -98.2885
+    },
+    {
+      "t_sec": 380.0,
+      "lat": 29.5185,
+      "lon": -98.2912
+    },
+    {
+      "t_sec": 410.0,
+      "lat": 29.5215,
+      "lon": -98.2932
+    },
+    {
+      "t_sec": 440.0,
+      "lat": 29.5256,
+      "lon": -98.2959
+    },
+    {
+      "t_sec": 470.0,
+      "lat": 29.5321,
+      "lon": -98.3006
+    },
+    {
+      "t_sec": 500.0,
+      "lat": 29.5394,
+      "lon": -98.3058
+    },
+    {
+      "t_sec": 535.0,
+      "lat": 29.5457,
+      "lon": -98.3137
+    },
+    {
+      "t_sec": 565.0,
+      "lat": 29.5507,
+      "lon": -98.3206
+    },
+    {
+      "t_sec": 595.0,
+      "lat": 29.5565,
+      "lon": -98.3244
+    }
+  ]
+}

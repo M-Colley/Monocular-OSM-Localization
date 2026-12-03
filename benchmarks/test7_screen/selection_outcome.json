@@ -1,0 +1,322 @@
+{
+  "schema": "test7-blind-holdout-selection-outcome-v1",
+  "closed_utc": "2026-12-03T18:29:38.607836+00:00",
+  "target": 20,
+  "frozen_count": 20,
+  "target_met": true,
+  "unique_unseen_cities": 20,
+  "frozen_by_continent": {
+    "oceania": 2,
+    "latin_america": 2,
+    "europe": 5,
+    "north_america": 5,
+    "middle_east_africa": 2,
+    "asia": 4
+  },
+  "frozen_clips_in_pass_order": [
+    {
+      "id": "wSqv89xOGoM",
+      "city": "Auckland, New Zealand",
+      "continent_region": "oceania",
+      "video_path": "E:/claude-scoring/test7/data/wsqv89xogom-driving-new-zealand-auckland-s-southwestern-motorway/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_wSqv89xOGoM.json",
+      "vo_segment": "95:595",
+      "n_fixes": 101,
+      "span_km": 3.163,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "4jV1vZLJpNM",
+      "city": "São Paulo, Brazil",
+      "continent_region": "latin_america",
+      "video_path": "E:/claude-scoring/test7/data/4jv1vzljpnm-teste-camera-garmin-dash-cam-20-marginal-pinheiros-s-o-paulo-brasil/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_4jV1vZLJpNM.json",
+      "vo_segment": "5:400",
+      "n_fixes": 79,
+      "span_km": 2.08,
+      "download_duration_s": 402.9
+    },
+    {
+      "id": "UCsjtfM6v6o",
+      "city": "Christchurch, New Zealand",
+      "continent_region": "oceania",
+      "video_path": "E:/claude-scoring/test7/data/ucsjtfm6v6o-driving-new-zealand-christchurch-to-governors-bay-2k/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_UCsjtfM6v6o.json",
+      "vo_segment": "220:365",
+      "n_fixes": 21,
+      "span_km": 4.208,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "EzwZet8HPbk",
+      "city": "Madrid, Spain",
+      "continent_region": "europe",
+      "video_path": "E:/claude-scoring/test7/data/ezwzet8hpbk-rove-los-molinos-to-madrid-spain-2023k15c/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_EzwZet8HPbk.json",
+      "vo_segment": "5:335",
+      "n_fixes": 46,
+      "span_km": 1.924,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "m5v6wZ3AXQ4",
+      "city": "Austin, Texas, USA",
+      "continent_region": "north_america",
+      "video_path": "E:/claude-scoring/test7/data/m5v6wz3axq4-dashcam-viofo-a119-v3-austin-texas/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_m5v6wZ3AXQ4.json",
+      "vo_segment": "205:595",
+      "n_fixes": 79,
+      "span_km": 2.486,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "i982teof6Ws",
+      "city": "Milan, Italy",
+      "continent_region": "europe",
+      "video_path": "E:/claude-scoring/test7/data/i982teof6ws-rove-monza-to-milano-italy-sped-v-o-2022h13f/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_i982teof6Ws.json",
+      "vo_segment": "10:140",
+      "n_fixes": 23,
+      "span_km": 0.817,
+      "download_duration_s": 299.96666666666664
+    },
+    {
+      "id": "PrqZ8jHm3gM",
+      "city": "Abu Dhabi, UAE",
+      "continent_region": "middle_east_africa",
+      "video_path": "E:/claude-scoring/test7/data/prqz8jhm3gm-driving-to-new-york-university-abu-dhabi-via-salam-street-4k/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_PrqZ8jHm3gM.json",
+      "vo_segment": "60:595",
+      "n_fixes": 108,
+      "span_km": 16.043,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "4u-39w0TdYo",
+      "city": "Dallas, Texas, USA",
+      "continent_region": "north_america",
+      "video_path": "E:/claude-scoring/test7/data/4u-39w0tdyo-high-speed-chase-in-dallas-caught-on-my-dash-cam/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_4u-39w0TdYo.json",
+      "vo_segment": "0:597",
+      "n_fixes": 121,
+      "span_km": 15.299,
+      "download_duration_s": 600.0327666666667
+    },
+    {
+      "id": "5G9E68RTHw4",
+      "city": "Curitiba, Brazil",
+      "continent_region": "latin_america",
+      "video_path": "E:/claude-scoring/test7/data/5g9e68rthw4-dashcam-pov-curitiba-rush-hour-velocidade-gps-70mai-pro/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_5G9E68RTHw4.json",
+      "vo_segment": "20:595",
+      "n_fixes": 116,
+      "span_km": 2.902,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "q5nDXvi9E3M",
+      "city": "Istanbul, Turkey",
+      "continent_region": "middle_east_africa",
+      "video_path": "E:/claude-scoring/test7/data/q5ndxvi9e3m-relaxing-4k-istanbul-drive-from-belgrad-forest-to-beykoz-with-70mai/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_q5nDXvi9E3M.json",
+      "vo_segment": "0:597",
+      "n_fixes": 102,
+      "span_km": 5.189,
+      "download_duration_s": 600.0327666666667
+    },
+    {
+      "id": "8ZxgAunKE2g",
+      "city": "Nagoya, Japan",
+      "continent_region": "asia",
+      "video_path": "E:/claude-scoring/test7/data/8zxgaunke2g/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_8ZxgAunKE2g.json",
+      "vo_segment": "0:597",
+      "n_fixes": 101,
+      "span_km": 3.879,
+      "download_duration_s": 600.0327666666667
+    },
+    {
+      "id": "LZ1bvuAaXPM",
+      "city": "Boston, Massachusetts, USA",
+      "continent_region": "north_america",
+      "video_path": "E:/claude-scoring/test7/data/lz1bvuaaxpm-final-leg-of-the-coast-to-coast-road-trip-from-seattle-to-boston/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_LZ1bvuAaXPM.json",
+      "vo_segment": "5:395",
+      "n_fixes": 77,
+      "span_km": 8.188,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "Ou9a-lQwEBE",
+      "city": "Fukuoka, Japan",
+      "continent_region": "asia",
+      "video_path": "E:/claude-scoring/test7/data/ou9a-lqwebe-06-let-s-go-for-a-drive-by-isuzu-impulse-in-fukuoka-chapter-6/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_Ou9a-lQwEBE.json",
+      "vo_segment": "19:552",
+      "n_fixes": 107,
+      "span_km": 4.097,
+      "download_duration_s": 552.0181333333334
+    },
+    {
+      "id": "vcaeVXQILcc",
+      "city": "Helsinki, Finland",
+      "continent_region": "europe",
+      "video_path": "E:/claude-scoring/test7/data/vcaevxqilcc-garmin-dash-cam-57-footage-from-helsinki-garmin-57-kojelautakamerall/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_vcaeVXQILcc.json",
+      "vo_segment": "124:239",
+      "n_fixes": 24,
+      "span_km": 3.051,
+      "download_duration_s": 389.0219666666667
+    },
+    {
+      "id": "lcC7lRt9ARM",
+      "city": "Las Vegas, Nevada, USA",
+      "continent_region": "north_america",
+      "video_path": "E:/claude-scoring/test7/data/lcc7lrt9arm-viofo-dashcam-4k-video-at-las-vegas/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_lcC7lRt9ARM.json",
+      "vo_segment": "20:595",
+      "n_fixes": 115,
+      "span_km": 1.753,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "uJKYDWyc5MI",
+      "city": "Johor Bahru, Malaysia",
+      "continent_region": "asia",
+      "video_path": "E:/claude-scoring/test7/data/ujkydwyc5mi-drived-out-officially-from-johor-bahru-malaysia-kuala-lumpur-bound-d/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_uJKYDWyc5MI.json",
+      "vo_segment": "5:595",
+      "n_fixes": 119,
+      "span_km": 11.169,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "dvmaqXHH8QI",
+      "city": "Barcelona, Spain",
+      "continent_region": "europe",
+      "video_path": "E:/claude-scoring/test7/data/dvmaqxhh8qi-barcelona-to-montserrat-drive-4k-spain-winding-road-to-the-abbey/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_dvmaqXHH8QI.json",
+      "vo_segment": "24:597",
+      "n_fixes": 116,
+      "span_km": 9.346,
+      "download_duration_s": 600.0327666666667
+    },
+    {
+      "id": "keY8mFKQiXU",
+      "city": "Hyderabad, India",
+      "continent_region": "asia",
+      "video_path": "E:/claude-scoring/test7/data/key8mfkqixu-evening-drive-hyderabad-airport-road-youtubevideo-nexdigitron-dashca/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_keY8mFKQiXU.json",
+      "vo_segment": "0:55",
+      "n_fixes": 12,
+      "span_km": 0.999,
+      "download_duration_s": 600.0
+    },
+    {
+      "id": "-Adst03RLKA",
+      "city": "Rome, Italy",
+      "continent_region": "europe",
+      "video_path": "E:/claude-scoring/test7/data/adst03rlka-holidays-in-rome-i-rented-a-car-and-survived-italian-traffic-dashcam/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_-Adst03RLKA.json",
+      "vo_segment": "200:360",
+      "n_fixes": 33,
+      "span_km": 2.503,
+      "download_duration_s": 360.8
+    },
+    {
+      "id": "4Kgamfy_ugg",
+      "city": "San Antonio, Texas, USA",
+      "continent_region": "north_america",
+      "video_path": "E:/claude-scoring/test7/data/4kgamfy-ugg-break-in-redtiger-f7np-dashcam-in-san-antonio-texas-enjoy/input_0-600.mp4",
+      "gt_path": "ground_truth/overlay_4Kgamfy_ugg.json",
+      "vo_segment": "0:595",
+      "n_fixes": 119,
+      "span_km": 10.906,
+      "download_duration_s": 600.0
+    }
+  ],
+  "build_declined_or_qc_failed": [
+    {
+      "id": "-izkVDXezJ0",
+      "city": "Vienna, Austria",
+      "continent_region": "europe",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "0ctKgKKb2eE",
+      "city": "Miami, Florida, USA",
+      "continent_region": "north_america",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "4iGGO4iuwCw",
+      "city": "Minneapolis, Minnesota, USA",
+      "continent_region": "north_america",
+      "status": "GT_QC_FAILED"
+    },
+    {
+      "id": "669Spf1HEFU",
+      "city": "Prague, Czechia",
+      "continent_region": "europe",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "eNp58ucTjxU",
+      "city": "Madrid, Spain",
+      "continent_region": "europe",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "GlidrJ9DIkQ",
+      "city": "Minneapolis, Minnesota, USA",
+      "continent_region": "north_america",
+      "status": "UNVERIFIED_INFRASTRUCTURE"
+    },
+    {
+      "id": "GlidrJ9DIkQ",
+      "city": "Minneapolis, Minnesota, USA",
+      "continent_region": "north_america",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "l5Nv1FI_NSE",
+      "city": "Kraków, Poland",
+      "continent_region": "europe",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "lIJ3ClPNhjc",
+      "city": "Madrid, Spain",
+      "continent_region": "europe",
+      "status": "GT_QC_FAILED"
+    },
+    {
+      "id": "teupKDnxnJs",
+      "city": "Austin, Texas, USA",
+      "continent_region": "north_america",
+      "status": "UNVERIFIED_INFRASTRUCTURE"
+    },
+    {
+      "id": "teupKDnxnJs",
+      "city": "Austin, Texas, USA",
+      "continent_region": "north_america",
+      "status": "GT_BUILD_DECLINED"
+    },
+    {
+      "id": "ZIuCcsffbRQ",
+      "city": "Helsinki, Finland",
+      "continent_region": "europe",
+      "status": "GT_QC_FAILED"
+    }
+  ],
+  "screen_status_counts": {
+    "TITLE_OR_DURATION_INELIGIBLE": 2692,
+    "SCREEN_NOT_PASSED": 227,
+    "PASS": 30,
+    "FRAMES_UNREADABLE": 4
+  },
+  "amendments": [
+    "operational_amendment_01.json"
+  ],
+  "localization_executed": false
+}

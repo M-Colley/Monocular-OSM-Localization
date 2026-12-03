@@ -1,0 +1,20 @@
+{
+  "id": "teupKDnxnJs",
+  "pool_city": "Austin, Texas, USA",
+  "city": "Austin, Texas, USA",
+  "title": "Cut Off by a Bus – Austin Dashcam Chaos | The Better Driver Project Ep. 0",
+  "region": "bottom",
+  "query": "\"Austin\" VIOFO",
+  "rank": 2,
+  "continent_region": "north_america",
+  "split": "test7",
+  "attempt": 2,
+  "started_utc": "2026-12-03T14:04:15.156660+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-03T14:10:07.781000+00:00",
+  "qc_log_sha256": "51d3671c56800b93dc911e41697d420d6887fff3585d196cacf89ce071b98f8c"
+}

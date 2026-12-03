@@ -1,0 +1,20 @@
+{
+  "id": "0ctKgKKb2eE",
+  "pool_city": "Miami, Florida, USA",
+  "city": "Miami, Florida, USA",
+  "title": "Miami Morning Commute 🚗 | POV Rush Hour Drive Through the City",
+  "region": "bottom",
+  "query": "\"Miami\" Rove dashcam",
+  "rank": 8,
+  "continent_region": "north_america",
+  "split": "test7",
+  "attempt": 1,
+  "started_utc": "2026-12-03T15:29:52.491012+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-03T15:39:38.470048+00:00",
+  "qc_log_sha256": "f42967a748fa138fb72f876deb299faa5b629274d54be31d3e0bd8f190257705"
+}

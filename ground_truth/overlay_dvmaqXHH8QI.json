@@ -1,0 +1,110 @@
+{
+  "video_id": "dvmaqXHH8QI",
+  "video_url": "https://www.youtube.com/watch?v=dvmaqXHH8QI",
+  "city": "Barcelona, Spain",
+  "vo_segment": "24:596",
+  "description": "test7 blind unseen-city screen pass (europe): Barcelona, Spain query '\"Barcelona\" dashcam GPS' rank 9. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 116 OCR fixes over 25-597 s (9.35 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 24.9,
+      "lat": 41.379889,
+      "lon": 2.143444
+    },
+    {
+      "t_sec": 54.7,
+      "lat": 41.378056,
+      "lon": 2.145889
+    },
+    {
+      "t_sec": 84.5,
+      "lat": 41.376583,
+      "lon": 2.147806
+    },
+    {
+      "t_sec": 114.3,
+      "lat": 41.374528,
+      "lon": 2.148361
+    },
+    {
+      "t_sec": 144.2,
+      "lat": 41.372556,
+      "lon": 2.14575
+    },
+    {
+      "t_sec": 174.0,
+      "lat": 41.37025,
+      "lon": 2.142722
+    },
+    {
+      "t_sec": 203.8,
+      "lat": 41.368389,
+      "lon": 2.14025
+    },
+    {
+      "t_sec": 233.7,
+      "lat": 41.366333,
+      "lon": 2.1375
+    },
+    {
+      "t_sec": 263.5,
+      "lat": 41.363056,
+      "lon": 2.133111
+    },
+    {
+      "t_sec": 293.3,
+      "lat": 41.359111,
+      "lon": 2.128
+    },
+    {
+      "t_sec": 328.1,
+      "lat": 41.354722,
+      "lon": 2.122167
+    },
+    {
+      "t_sec": 358.0,
+      "lat": 41.350972,
+      "lon": 2.116944
+    },
+    {
+      "t_sec": 387.8,
+      "lat": 41.34725,
+      "lon": 2.111917
+    },
+    {
+      "t_sec": 417.6,
+      "lat": 41.343722,
+      "lon": 2.107111
+    },
+    {
+      "t_sec": 447.4,
+      "lat": 41.341194,
+      "lon": 2.101111
+    },
+    {
+      "t_sec": 477.3,
+      "lat": 41.343167,
+      "lon": 2.095306
+    },
+    {
+      "t_sec": 507.1,
+      "lat": 41.34525,
+      "lon": 2.088444
+    },
+    {
+      "t_sec": 536.9,
+      "lat": 41.345472,
+      "lon": 2.080944
+    },
+    {
+      "t_sec": 566.8,
+      "lat": 41.346306,
+      "lon": 2.073333
+    },
+    {
+      "t_sec": 596.6,
+      "lat": 41.348056,
+      "lon": 2.06575
+    }
+  ]
+}

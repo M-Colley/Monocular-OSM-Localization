@@ -1,0 +1,110 @@
+{
+  "video_id": "PrqZ8jHm3gM",
+  "video_url": "https://www.youtube.com/watch?v=PrqZ8jHm3gM",
+  "city": "Abu Dhabi, UAE",
+  "vo_segment": "60:595",
+  "description": "test7 blind unseen-city screen pass (middle_east_africa): Abu Dhabi, UAE query '\"Abu Dhabi\" 70mai' rank 7. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 108 OCR fixes over 60-595 s (16.04 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 60.0,
+      "lat": 24.4369,
+      "lon": 54.57
+    },
+    {
+      "t_sec": 90.0,
+      "lat": 24.4341,
+      "lon": 54.5601
+    },
+    {
+      "t_sec": 115.0,
+      "lat": 24.4317,
+      "lon": 54.5516
+    },
+    {
+      "t_sec": 145.0,
+      "lat": 24.4288,
+      "lon": 54.5415
+    },
+    {
+      "t_sec": 175.0,
+      "lat": 24.426,
+      "lon": 54.5314
+    },
+    {
+      "t_sec": 200.0,
+      "lat": 24.4238,
+      "lon": 54.5236
+    },
+    {
+      "t_sec": 230.0,
+      "lat": 24.4225,
+      "lon": 54.5147
+    },
+    {
+      "t_sec": 255.0,
+      "lat": 24.4226,
+      "lon": 54.507
+    },
+    {
+      "t_sec": 285.0,
+      "lat": 24.4227,
+      "lon": 54.4977
+    },
+    {
+      "t_sec": 315.0,
+      "lat": 24.4239,
+      "lon": 54.4888
+    },
+    {
+      "t_sec": 340.0,
+      "lat": 24.425,
+      "lon": 54.4812
+    },
+    {
+      "t_sec": 370.0,
+      "lat": 24.427,
+      "lon": 54.4734
+    },
+    {
+      "t_sec": 400.0,
+      "lat": 24.4314,
+      "lon": 54.4676
+    },
+    {
+      "t_sec": 425.0,
+      "lat": 24.4352,
+      "lon": 54.4627
+    },
+    {
+      "t_sec": 455.0,
+      "lat": 24.4392,
+      "lon": 54.4564
+    },
+    {
+      "t_sec": 480.0,
+      "lat": 24.4415,
+      "lon": 54.4507
+    },
+    {
+      "t_sec": 510.0,
+      "lat": 24.4435,
+      "lon": 54.4438
+    },
+    {
+      "t_sec": 540.0,
+      "lat": 24.4453,
+      "lon": 54.4358
+    },
+    {
+      "t_sec": 565.0,
+      "lat": 24.4444,
+      "lon": 54.4289
+    },
+    {
+      "t_sec": 595.0,
+      "lat": 24.444,
+      "lon": 54.4211
+    }
+  ]
+}

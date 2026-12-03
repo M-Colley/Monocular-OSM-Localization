@@ -1,0 +1,91 @@
+{
+  "id": "\"Tallinn\" Rove dashcam",
+  "title": "\"Tallinn\" Rove dashcam",
+  "_type": "playlist",
+  "entries": [
+    {
+      "_type": "url",
+      "ie_key": "Youtube",
+      "id": "8HWhlS-ExJE",
+      "url": "https://www.youtube.com/watch?v=8HWhlS-ExJE",
+      "title": "Auto pardakaamera AUKEY DR02 J 1440p (30fps)",
+      "description": "Katsetasin erinevaid resolutsioone ning jõudsin järeldusele, et parim variant on ikkagi 1440p, sest see on kõrgeim reso mille pilt ...",
+      "duration": 182,
+      "channel_id": "UCNbtj12qnGT9F_u8N6xxtvw",
+      "channel": "Margus Müür",
+      "channel_url": "https://www.youtube.com/channel/UCNbtj12qnGT9F_u8N6xxtvw",
+      "uploader": "Margus Müür",
+      "uploader_id": "@MargusMüür",
+      "uploader_url": "https://www.youtube.com/@MargusMüür",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/8HWhlS-ExJE/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAwSNAS4ahLI-dFXR_6Y3NZy3gdhg",
+          "height": 202,
+          "width": 360
+        },
+        {
+          "url": "https://i.ytimg.com/vi/8HWhlS-ExJE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLARzttWGBsV6JWe592_B3UTMw4RkA",
+          "height": 404,
+          "width": 720
+        }
+      ],
+      "timestamp": null,
+      "release_timestamp": null,
+      "availability": null,
+      "view_count": 127,
+      "live_status": null,
+      "channel_is_verified": null,
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "_type": "url",
+      "ie_key": "Youtube",
+      "id": "LM8P1KWTbRk",
+      "url": "https://www.youtube.com/watch?v=LM8P1KWTbRk",
+      "title": "Dashcam Motorcycle Accident",
+      "description": "BEST Car Crash Compilation In The UK! DashCam MUST See 2017 NEW HD. Thank for watching , sharing and comment .",
+      "duration": 61,
+      "channel_id": "UCEHRKOIZv2BaA079dUUmKKQ",
+      "channel": "Car Crash Nonce",
+      "channel_url": "https://www.youtube.com/channel/UCEHRKOIZv2BaA079dUUmKKQ",
+      "uploader": "Car Crash Nonce",
+      "uploader_id": "@carcrashnonce896",
+      "uploader_url": "https://www.youtube.com/@carcrashnonce896",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/LM8P1KWTbRk/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLATUwSV6TVkUvZPOp87Vsed_hLyCQ",
+          "height": 202,
+          "width": 360
+        },
+        {
+          "url": "https://i.ytimg.com/vi/LM8P1KWTbRk/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAE5jCNQh4QB5u0sHdYCI0cxshnug",
+          "height": 404,
+          "width": 720
+        }
+      ],
+      "timestamp": null,
+      "release_timestamp": null,
+      "availability": null,
+      "view_count": 122,
+      "live_status": null,
+      "channel_is_verified": null,
+      "__x_forwarded_for_ip": null
+    }
+  ],
+  "webpage_url": "ytsearch12:\"Tallinn\" Rove dashcam",
+  "original_url": "ytsearch12:\"Tallinn\" Rove dashcam",
+  "webpage_url_basename": "\"Tallinn\" Rove dashcam",
+  "webpage_url_domain": null,
+  "extractor": "youtube:search",
+  "extractor_key": "YoutubeSearch",
+  "release_year": null,
+  "playlist_count": 2,
+  "epoch": 1796321408,
+  "__files_to_move": {},
+  "_version": {
+    "version": "2026.10.26",
+    "current_git_head": null,
+    "release_git_head": "c91f8de0bfb3577894abad716eaaa01659e6bd14",
+    "repository": "yt-dlp/yt-dlp"
+  }
+}

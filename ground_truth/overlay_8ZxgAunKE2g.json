@@ -1,0 +1,110 @@
+{
+  "video_id": "8ZxgAunKE2g",
+  "video_url": "https://www.youtube.com/watch?v=8ZxgAunKE2g",
+  "city": "Nagoya, Japan",
+  "vo_segment": "0:596",
+  "description": "test7 blind unseen-city screen pass (asia): Nagoya, Japan query '\"名古屋\" ドラレコ GPS' rank 5. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 101 OCR fixes over 0-597 s (3.88 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 35.168185,
+      "lon": 136.880931
+    },
+    {
+      "t_sec": 39.8,
+      "lat": 35.170073,
+      "lon": 136.880541
+    },
+    {
+      "t_sec": 89.5,
+      "lat": 35.169027,
+      "lon": 136.880813
+    },
+    {
+      "t_sec": 114.3,
+      "lat": 35.168579,
+      "lon": 136.880987
+    },
+    {
+      "t_sec": 139.2,
+      "lat": 35.167481,
+      "lon": 136.882437
+    },
+    {
+      "t_sec": 169.0,
+      "lat": 35.167857,
+      "lon": 136.88487
+    },
+    {
+      "t_sec": 208.8,
+      "lat": 35.170596,
+      "lon": 136.884464
+    },
+    {
+      "t_sec": 233.7,
+      "lat": 35.170747,
+      "lon": 136.884441
+    },
+    {
+      "t_sec": 283.4,
+      "lat": 35.171232,
+      "lon": 136.884344
+    },
+    {
+      "t_sec": 313.2,
+      "lat": 35.171037,
+      "lon": 136.885077
+    },
+    {
+      "t_sec": 343.0,
+      "lat": 35.168576,
+      "lon": 136.885224
+    },
+    {
+      "t_sec": 372.9,
+      "lat": 35.167944,
+      "lon": 136.887583
+    },
+    {
+      "t_sec": 397.7,
+      "lat": 35.168232,
+      "lon": 136.889152
+    },
+    {
+      "t_sec": 422.6,
+      "lat": 35.167997,
+      "lon": 136.892365
+    },
+    {
+      "t_sec": 452.4,
+      "lat": 35.168262,
+      "lon": 136.89687
+    },
+    {
+      "t_sec": 477.3,
+      "lat": 35.168293,
+      "lon": 136.896887
+    },
+    {
+      "t_sec": 502.1,
+      "lat": 35.168512,
+      "lon": 136.900434
+    },
+    {
+      "t_sec": 536.9,
+      "lat": 35.168911,
+      "lon": 136.905989
+    },
+    {
+      "t_sec": 566.8,
+      "lat": 35.169004,
+      "lon": 136.906462
+    },
+    {
+      "t_sec": 596.6,
+      "lat": 35.167815,
+      "lon": 136.907071
+    }
+  ]
+}

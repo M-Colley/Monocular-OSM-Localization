@@ -1,0 +1,70 @@
+{
+  "video_id": "keY8mFKQiXU",
+  "video_url": "https://www.youtube.com/watch?v=keY8mFKQiXU",
+  "city": "Hyderabad, India",
+  "vo_segment": "0:55",
+  "description": "test7 blind unseen-city screen pass (asia): Hyderabad, India query '\"Hyderabad\" VIOFO' rank 8. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 12 OCR fixes over 0-55 s (1.00 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 17.313,
+      "lon": 78.37661
+    },
+    {
+      "t_sec": 5.0,
+      "lat": 17.314,
+      "lon": 78.37665
+    },
+    {
+      "t_sec": 10.0,
+      "lat": 17.315,
+      "lon": 78.37665
+    },
+    {
+      "t_sec": 15.0,
+      "lat": 17.316,
+      "lon": 78.37666
+    },
+    {
+      "t_sec": 20.0,
+      "lat": 17.316,
+      "lon": 78.37664
+    },
+    {
+      "t_sec": 25.0,
+      "lat": 17.317,
+      "lon": 78.37661
+    },
+    {
+      "t_sec": 30.0,
+      "lat": 17.318,
+      "lon": 78.37667
+    },
+    {
+      "t_sec": 35.0,
+      "lat": 17.319,
+      "lon": 78.3767
+    },
+    {
+      "t_sec": 40.0,
+      "lat": 17.32,
+      "lon": 78.37668
+    },
+    {
+      "t_sec": 45.0,
+      "lat": 17.321,
+      "lon": 78.37667
+    },
+    {
+      "t_sec": 50.0,
+      "lat": 17.321,
+      "lon": 78.37667
+    },
+    {
+      "t_sec": 55.0,
+      "lat": 17.322,
+      "lon": 78.37666
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "amendment": "test7 screen operational amendment 01",
+  "recorded_utc": "2026-12-03T12:41:30+00:00",
+  "before": "zero localization or scoring has been executed on any test7 clip (Vienna -izkVDXezJ0 declined at GT QC with 11 continuous fixes; Auckland wSqv89xOGoM in build)",
+  "problem": "When osmnx.geocode transiently timed out on 'São Paulo, Brazil', screen.py's Photon fallback queried /api/?q=São Paulo, Brazil&limit=1 without filtering for city/administrative place rank and cached [-1.2043218, -47.1583944] (a rural locality in Pará, 2,590 km north of São Paulo city [-23.5506507, -46.6333824]). As a result, São Paulo candidates 4jV1vZLJpNM (-23.5759, -46.6959; 6.9 km from São Paulo centre) and IiQuBLvLc9M (-23.4327, -46.7582; 18.2 km from São Paulo centre) both yielded 3/3 readable GPS stamps in private_screen_evidence but recorded n_near=0 against the Pará coordinates.",
+  "change": "1) Updated geocode_city() in screen.py to check data/geocode_cache.json and benchmarks/geocode_snapshot.json first, use Nominatim featuretype=city before Photon, and filter Photon results to osm_value in ('city', 'town', 'administrative', 'state') / type in ('city', 'district'), correcting the cached São Paulo centroid to [-23.5506507, -46.6333824]. 2) Added an operational_amendment_01 pass in screen.py that re-evaluates n_near from existing private_screen_evidence/<id>.json in exact recorded order for any city below max_per_city where n_sections_read >= 2 and n_near == 0."
+}

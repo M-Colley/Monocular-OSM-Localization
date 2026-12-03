@@ -1,0 +1,110 @@
+{
+  "video_id": "5G9E68RTHw4",
+  "video_url": "https://www.youtube.com/watch?v=5G9E68RTHw4",
+  "city": "Curitiba, Brazil",
+  "vo_segment": "20:595",
+  "description": "test7 blind unseen-city screen pass (latin_america): Curitiba, Brazil query '\"Curitiba\" dashcam GPS' rank 0. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 116 OCR fixes over 20-595 s (2.90 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 20.0,
+      "lat": -25.47,
+      "lon": -49.29
+    },
+    {
+      "t_sec": 50.0,
+      "lat": -25.4682,
+      "lon": -49.2897
+    },
+    {
+      "t_sec": 80.0,
+      "lat": -25.4655,
+      "lon": -49.2902
+    },
+    {
+      "t_sec": 110.0,
+      "lat": -25.46443,
+      "lon": -49.2897
+    },
+    {
+      "t_sec": 140.0,
+      "lat": -25.4619,
+      "lon": -49.2885
+    },
+    {
+      "t_sec": 170.0,
+      "lat": -25.4598,
+      "lon": -49.2875
+    },
+    {
+      "t_sec": 200.0,
+      "lat": -25.4575,
+      "lon": -49.2864
+    },
+    {
+      "t_sec": 230.0,
+      "lat": -25.455,
+      "lon": -49.2852
+    },
+    {
+      "t_sec": 260.0,
+      "lat": -25.454,
+      "lon": -49.2848
+    },
+    {
+      "t_sec": 290.0,
+      "lat": -25.4536,
+      "lon": -49.2846
+    },
+    {
+      "t_sec": 325.0,
+      "lat": -25.4512,
+      "lon": -49.2848
+    },
+    {
+      "t_sec": 355.0,
+      "lat": -25.4506,
+      "lon": -49.285
+    },
+    {
+      "t_sec": 385.0,
+      "lat": -25.4504,
+      "lon": -49.2851
+    },
+    {
+      "t_sec": 415.0,
+      "lat": -25.4504,
+      "lon": -49.2852
+    },
+    {
+      "t_sec": 445.0,
+      "lat": -25.4494,
+      "lon": -49.2856
+    },
+    {
+      "t_sec": 475.0,
+      "lat": -25.4487,
+      "lon": -49.2859
+    },
+    {
+      "t_sec": 505.0,
+      "lat": -25.4487,
+      "lon": -49.2859
+    },
+    {
+      "t_sec": 535.0,
+      "lat": -25.4479,
+      "lon": -49.2863
+    },
+    {
+      "t_sec": 565.0,
+      "lat": -25.4468,
+      "lon": -49.2862
+    },
+    {
+      "t_sec": 595.0,
+      "lat": -25.44661,
+      "lon": -49.2858
+    }
+  ]
+}

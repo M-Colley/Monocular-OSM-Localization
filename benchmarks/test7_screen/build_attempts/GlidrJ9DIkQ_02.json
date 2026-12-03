@@ -1,0 +1,20 @@
+{
+  "id": "GlidrJ9DIkQ",
+  "pool_city": "Minneapolis, Minnesota, USA",
+  "city": "Minneapolis, Minnesota, USA",
+  "title": "Skyline Drive at Night--Minneapolis/St. Paul Minnesota",
+  "region": "bottom",
+  "query": "\"Minneapolis\" Rove dashcam",
+  "rank": 2,
+  "continent_region": "north_america",
+  "split": "test7",
+  "attempt": 2,
+  "started_utc": "2026-12-03T16:54:20.954175+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-03T17:00:51.500689+00:00",
+  "qc_log_sha256": "8837f97018419f23e106594c0504775b752c547761cedb6942817018b06b7189"
+}

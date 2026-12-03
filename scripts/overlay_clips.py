@@ -451,6 +451,107 @@ CLIPS: tuple[OverlayClip, ...] = (
         city_override="Bengaluru, India", overlay="GPS coordinate stamp (bottom)",
         note="test6 worldwide screen pass (asia): Bengaluru, India query '\"Bengaluru\" dashcam' rank 6; GT QC passed before any localization.",
     ),
+    # Test7, 20-city blind unseen-city holdout selected under benchmarks/test7_screen before any localization (2026-12-03).
+    OverlayClip(
+        video_id="wSqv89xOGoM", region="bottom", window=_W, split="test7",
+        city_override="Auckland, New Zealand", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (oceania): Auckland, New Zealand query '\"Auckland\" VIOFO' rank 1; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="4jV1vZLJpNM", region="bottom", window=_W, split="test7",
+        city_override="São Paulo, Brazil", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (latin_america): São Paulo, Brazil query '\"São Paulo\" dashcam GPS' rank 10; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="UCsjtfM6v6o", region="bottom", window=_W, split="test7",
+        city_override="Christchurch, New Zealand", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (oceania): Christchurch, New Zealand query '\"Christchurch\" VIOFO' rank 0; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="EzwZet8HPbk", region="bottom", window=_W, split="test7",
+        city_override="Madrid, Spain", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (europe): Madrid, Spain query '\"Madrid\" Rove dashcam' rank 7; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="m5v6wZ3AXQ4", region="bottom", window=_W, split="test7",
+        city_override="Austin, Texas, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (north_america): Austin, Texas, USA query '\"Austin\" VIOFO' rank 5; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="i982teof6Ws", region="bottom", window=_W, split="test7",
+        city_override="Milan, Italy", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (europe): Milan, Italy query '\"Milan\" Rove dashcam' rank 1; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="PrqZ8jHm3gM", region="bottom", window=_W, split="test7",
+        city_override="Abu Dhabi, UAE", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (middle_east_africa): Abu Dhabi, UAE query '\"Abu Dhabi\" 70mai' rank 7; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="4u-39w0TdYo", region="bottom", window=_W, split="test7",
+        city_override="Dallas, Texas, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (north_america): Dallas, Texas, USA query '\"Dallas\" 70mai' rank 4; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="5G9E68RTHw4", region="bottom", window=_W, split="test7",
+        city_override="Curitiba, Brazil", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (latin_america): Curitiba, Brazil query '\"Curitiba\" dashcam GPS' rank 0; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="q5nDXvi9E3M", region="bottom", window=_W, split="test7",
+        city_override="Istanbul, Turkey", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (middle_east_africa): Istanbul, Turkey query '\"Istanbul\" 70mai' rank 3; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="8ZxgAunKE2g", region="bottom", window=_W, split="test7",
+        city_override="Nagoya, Japan", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (asia): Nagoya, Japan query '\"名古屋\" ドラレコ GPS' rank 5; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="LZ1bvuAaXPM", region="bottom", window=_W, split="test7",
+        city_override="Boston, Massachusetts, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (north_america): Boston, Massachusetts, USA query '\"Boston\" VIOFO' rank 2; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="Ou9a-lQwEBE", region="bottom", window=_W, split="test7",
+        city_override="Fukuoka, Japan", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (asia): Fukuoka, Japan query '\"Fukuoka\" VIOFO' rank 5; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="vcaeVXQILcc", region="bottom", window=_W, split="test7",
+        city_override="Helsinki, Finland", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (europe): Helsinki, Finland query '\"Helsinki\" 70mai' rank 7; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="lcC7lRt9ARM", region="bottom", window=_W, split="test7",
+        city_override="Las Vegas, Nevada, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (north_america): Las Vegas, Nevada, USA query '\"Las Vegas\" VIOFO' rank 2; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="uJKYDWyc5MI", region="bottom", window=_W, split="test7",
+        city_override="Johor Bahru, Malaysia", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (asia): Johor Bahru, Malaysia query '\"Johor Bahru\" dashcam GPS' rank 1; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="dvmaqXHH8QI", region="bottom", window=_W, split="test7",
+        city_override="Barcelona, Spain", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (europe): Barcelona, Spain query '\"Barcelona\" dashcam GPS' rank 9; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="keY8mFKQiXU", region="bottom", window=_W, split="test7",
+        city_override="Hyderabad, India", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (asia): Hyderabad, India query '\"Hyderabad\" VIOFO' rank 8; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="-Adst03RLKA", region="bottom", window=_W, split="test7",
+        city_override="Rome, Italy", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (europe): Rome, Italy query '\"Rome\" VIOFO' rank 0; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="4Kgamfy_ugg", region="bottom", window=_W, split="test7",
+        city_override="San Antonio, Texas, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test7 blind unseen-city screen pass (north_america): San Antonio, Texas, USA query '\"San Antonio\" dashcam GPS' rank 0; GT QC passed before any localization.",
+    ),
 )
 
 BY_ID = {c.video_id: c for c in CLIPS}

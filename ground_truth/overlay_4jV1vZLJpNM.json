@@ -1,0 +1,110 @@
+{
+  "video_id": "4jV1vZLJpNM",
+  "video_url": "https://www.youtube.com/watch?v=4jV1vZLJpNM",
+  "city": "São Paulo, Brazil",
+  "vo_segment": "5:400",
+  "description": "test7 blind unseen-city screen pass (latin_america): São Paulo, Brazil query '\"São Paulo\" dashcam GPS' rank 10. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 79 OCR fixes over 5-400 s (2.08 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 5.0,
+      "lat": -23.57806,
+      "lon": -46.6945
+    },
+    {
+      "t_sec": 25.0,
+      "lat": -23.57746,
+      "lon": -46.69488
+    },
+    {
+      "t_sec": 50.0,
+      "lat": -23.57711,
+      "lon": -46.69506
+    },
+    {
+      "t_sec": 70.0,
+      "lat": -23.57676,
+      "lon": -46.69527
+    },
+    {
+      "t_sec": 90.0,
+      "lat": -23.57609,
+      "lon": -46.69568
+    },
+    {
+      "t_sec": 115.0,
+      "lat": -23.575863,
+      "lon": -46.69584
+    },
+    {
+      "t_sec": 135.0,
+      "lat": -23.57552,
+      "lon": -46.69608
+    },
+    {
+      "t_sec": 155.0,
+      "lat": -23.57497,
+      "lon": -46.69654
+    },
+    {
+      "t_sec": 175.0,
+      "lat": -23.57449,
+      "lon": -46.69705
+    },
+    {
+      "t_sec": 195.0,
+      "lat": -23.57418,
+      "lon": -46.69737
+    },
+    {
+      "t_sec": 215.0,
+      "lat": -23.57378,
+      "lon": -46.69786
+    },
+    {
+      "t_sec": 235.0,
+      "lat": -23.57298,
+      "lon": -46.69903
+    },
+    {
+      "t_sec": 255.0,
+      "lat": -23.57244,
+      "lon": -46.69997
+    },
+    {
+      "t_sec": 275.0,
+      "lat": -23.57111,
+      "lon": -46.70082
+    },
+    {
+      "t_sec": 295.0,
+      "lat": -23.568752,
+      "lon": -46.70168
+    },
+    {
+      "t_sec": 320.0,
+      "lat": -23.56808,
+      "lon": -46.70068
+    },
+    {
+      "t_sec": 340.0,
+      "lat": -23.568053,
+      "lon": -46.70059
+    },
+    {
+      "t_sec": 360.0,
+      "lat": -23.5695,
+      "lon": -46.70024
+    },
+    {
+      "t_sec": 380.0,
+      "lat": -23.57137,
+      "lon": -46.69985
+    },
+    {
+      "t_sec": 400.0,
+      "lat": -23.57058,
+      "lon": -46.69829
+    }
+  ]
+}

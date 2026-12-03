@@ -294,6 +294,27 @@ OVERLAY_TITLE_CITY: dict[str, str] = {
     "hjkt-LEF4UU": "Santiago, Chile",
     "nlQdg-FiNns": "Mexico City, Mexico",
     "MR4dqJcW4Ao": "Bengaluru, India",
+    # Test7 blind unseen-city holdout, fixed before localization (2026-12-03).
+    "wSqv89xOGoM": "Auckland, New Zealand",
+    "4jV1vZLJpNM": "São Paulo, Brazil",
+    "UCsjtfM6v6o": "Christchurch, New Zealand",
+    "EzwZet8HPbk": "Madrid, Spain",
+    "m5v6wZ3AXQ4": "Austin, Texas, USA",
+    "i982teof6Ws": "Milan, Italy",
+    "PrqZ8jHm3gM": "Abu Dhabi, UAE",
+    "4u-39w0TdYo": "Dallas, Texas, USA",
+    "5G9E68RTHw4": "Curitiba, Brazil",
+    "q5nDXvi9E3M": "Istanbul, Turkey",
+    "8ZxgAunKE2g": "Nagoya, Japan",
+    "LZ1bvuAaXPM": "Boston, Massachusetts, USA",
+    "Ou9a-lQwEBE": "Fukuoka, Japan",
+    "vcaeVXQILcc": "Helsinki, Finland",
+    "lcC7lRt9ARM": "Las Vegas, Nevada, USA",
+    "uJKYDWyc5MI": "Johor Bahru, Malaysia",
+    "dvmaqXHH8QI": "Barcelona, Spain",
+    "keY8mFKQiXU": "Hyderabad, India",
+    "-Adst03RLKA": "Rome, Italy",
+    "4Kgamfy_ugg": "San Antonio, Texas, USA",
 }
 
 

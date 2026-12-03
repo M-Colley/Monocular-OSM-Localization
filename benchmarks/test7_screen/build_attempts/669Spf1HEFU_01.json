@@ -1,0 +1,20 @@
+{
+  "id": "669Spf1HEFU",
+  "pool_city": "Prague, Czechia",
+  "city": "Prague, Czechia",
+  "title": "We DROVE To Prague And Back!",
+  "region": "bottom",
+  "query": "\"Praha\" dashcam GPS",
+  "rank": 9,
+  "continent_region": "europe",
+  "split": "test7",
+  "attempt": 1,
+  "started_utc": "2026-12-03T12:52:23.265154+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-03T12:57:55.919126+00:00",
+  "qc_log_sha256": "415060cfe7890fc428738e9464ee46a423ad17ad1b1511454f05b72cc0dc6dca"
+}

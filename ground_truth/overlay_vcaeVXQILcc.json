@@ -1,0 +1,110 @@
+{
+  "video_id": "vcaeVXQILcc",
+  "video_url": "https://www.youtube.com/watch?v=vcaeVXQILcc",
+  "city": "Helsinki, Finland",
+  "vo_segment": "124:238",
+  "description": "test7 blind unseen-city screen pass (europe): Helsinki, Finland query '\"Helsinki\" 70mai' rank 7. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 24 OCR fixes over 124-239 s (3.05 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 124.3,
+      "lat": 60.19385,
+      "lon": 24.930274
+    },
+    {
+      "t_sec": 129.3,
+      "lat": 60.19271,
+      "lon": 24.929442
+    },
+    {
+      "t_sec": 134.2,
+      "lat": 60.19183,
+      "lon": 24.926174
+    },
+    {
+      "t_sec": 144.2,
+      "lat": 60.19087,
+      "lon": 24.922772
+    },
+    {
+      "t_sec": 149.1,
+      "lat": 60.19011,
+      "lon": 24.92116
+    },
+    {
+      "t_sec": 154.1,
+      "lat": 60.19012,
+      "lon": 24.92116
+    },
+    {
+      "t_sec": 159.1,
+      "lat": 60.18914,
+      "lon": 24.919483
+    },
+    {
+      "t_sec": 164.1,
+      "lat": 60.18755,
+      "lon": 24.917974
+    },
+    {
+      "t_sec": 174.0,
+      "lat": 60.1855,
+      "lon": 24.916762
+    },
+    {
+      "t_sec": 179.0,
+      "lat": 60.18456,
+      "lon": 24.915963
+    },
+    {
+      "t_sec": 184.0,
+      "lat": 60.18341,
+      "lon": 24.915583
+    },
+    {
+      "t_sec": 188.9,
+      "lat": 60.18149,
+      "lon": 24.915514
+    },
+    {
+      "t_sec": 198.9,
+      "lat": 60.17789,
+      "lon": 24.916944
+    },
+    {
+      "t_sec": 203.8,
+      "lat": 60.17606,
+      "lon": 24.917814
+    },
+    {
+      "t_sec": 208.8,
+      "lat": 60.17452,
+      "lon": 24.918676
+    },
+    {
+      "t_sec": 213.8,
+      "lat": 60.17453,
+      "lon": 24.91869
+    },
+    {
+      "t_sec": 218.8,
+      "lat": 60.17355,
+      "lon": 24.919193
+    },
+    {
+      "t_sec": 228.7,
+      "lat": 60.17226,
+      "lon": 24.91987
+    },
+    {
+      "t_sec": 233.7,
+      "lat": 60.17168,
+      "lon": 24.920172
+    },
+    {
+      "t_sec": 238.6,
+      "lat": 60.16985,
+      "lon": 24.920714
+    }
+  ]
+}

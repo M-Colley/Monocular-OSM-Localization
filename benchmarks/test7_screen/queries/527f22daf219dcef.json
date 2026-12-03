@@ -1,0 +1,125 @@
+{
+  "id": "\"Vilnius\" Rove dashcam",
+  "title": "\"Vilnius\" Rove dashcam",
+  "_type": "playlist",
+  "entries": [
+    {
+      "title": "Best Car DVR Registrator Dash Digital Video Recorder Camcorder 1080P Night Version Novatek",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/WOEJ57ShHac/hq720.jpg?sqp=-oaymwEgCOgCEMoBSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC9xg=&rs=AOn4CLCitzuPbtHxkp03tK5HGuLt3W_NqQ",
+          "height": 202,
+          "width": 360
+        },
+        {
+          "url": "https://i.ytimg.com/vi/WOEJ57ShHac/hq720.jpg?sqp=-oaymwEgCNAFEJQDSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC9xg=&rs=AOn4CLBYZyGGl2qoQhGhDT96iWA1XBvmNw",
+          "height": 404,
+          "width": 720
+        }
+      ],
+      "duration": 182,
+      "view_count": null,
+      "timestamp": null,
+      "live_status": null,
+      "availability": null,
+      "channel_url": null,
+      "uploader_url": null,
+      "creators": null,
+      "ie_key": "Youtube",
+      "id": "WOEJ57ShHac",
+      "_type": "url",
+      "url": "https://www.youtube.com/watch?v=WOEJ57ShHac",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "My Movie DashCam Tuesday 19th February 2019... Mostly Plonkers - Chris Rea Edit",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/nIFI-ECufWw/hqdefault.jpg?sqp=-oaymwEgCOADEI4CSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC9xg=&rs=AOn4CLCKh4IMfp-cqDsWlqFBm7kMfrttPg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": 384,
+      "view_count": null,
+      "timestamp": null,
+      "live_status": null,
+      "availability": null,
+      "channel_url": null,
+      "uploader_url": null,
+      "creators": null,
+      "ie_key": "Youtube",
+      "id": "nIFI-ECufWw",
+      "_type": "url",
+      "url": "https://www.youtube.com/watch?v=nIFI-ECufWw",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Quand une simple manœuvre sur un parking se transforme en carnage",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/7qa1ceJnZak/hqdefault.jpg?sqp=-oaymwEgCOADEI4CSFXyq4qpAxIIARUAAIhCGAFwAcABBrgC9xg=&rs=AOn4CLBwsY5HCa45u4gddngW1sQnQt3ZiQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": 83,
+      "view_count": null,
+      "timestamp": null,
+      "live_status": null,
+      "availability": null,
+      "channel_url": null,
+      "uploader_url": null,
+      "creators": null,
+      "ie_key": "Youtube",
+      "id": "7qa1ceJnZak",
+      "_type": "url",
+      "url": "https://www.youtube.com/watch?v=7qa1ceJnZak",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Dubai Road are Beautiful #dubaidrive",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/zDi-H60FCE0/hq720.jpg?sqp=-oaymwE6COgCEMoBSFXyq4qpAywIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIGUoZTAPuAL3GA==&rs=AOn4CLBxo7mgTcijv4-6Lhq1rx2iW208cw",
+          "height": 202,
+          "width": 360
+        },
+        {
+          "url": "https://i.ytimg.com/vi/zDi-H60FCE0/hq720.jpg?sqp=-oaymwE6CNAFEJQDSFXyq4qpAywIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIGUoZTAPuAL3GA==&rs=AOn4CLDmS-YseQtpAPCaMsfD1mRMwjwgFw",
+          "height": 404,
+          "width": 720
+        }
+      ],
+      "duration": 2411,
+      "view_count": null,
+      "timestamp": null,
+      "live_status": null,
+      "availability": null,
+      "channel_url": null,
+      "uploader_url": null,
+      "creators": null,
+      "ie_key": "Youtube",
+      "id": "zDi-H60FCE0",
+      "_type": "url",
+      "url": "https://www.youtube.com/watch?v=zDi-H60FCE0",
+      "__x_forwarded_for_ip": null
+    }
+  ],
+  "webpage_url": "ytsearch12:\"Vilnius\" Rove dashcam",
+  "original_url": "ytsearch12:\"Vilnius\" Rove dashcam",
+  "webpage_url_basename": "\"Vilnius\" Rove dashcam",
+  "webpage_url_domain": null,
+  "extractor": "youtube:search",
+  "extractor_key": "YoutubeSearch",
+  "release_year": null,
+  "playlist_count": 4,
+  "epoch": 1796321079,
+  "__files_to_move": {},
+  "_version": {
+    "version": "2026.10.26",
+    "current_git_head": null,
+    "release_git_head": "c91f8de0bfb3577894abad716eaaa01659e6bd14",
+    "repository": "yt-dlp/yt-dlp"
+  }
+}

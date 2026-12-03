@@ -1,0 +1,110 @@
+{
+  "video_id": "4u-39w0TdYo",
+  "video_url": "https://www.youtube.com/watch?v=4u-39w0TdYo",
+  "city": "Dallas, Texas, USA",
+  "vo_segment": "0:596",
+  "description": "test7 blind unseen-city screen pass (north_america): Dallas, Texas, USA query '\"Dallas\" 70mai' rank 4. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 121 OCR fixes over 0-597 s (15.30 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 32.49331,
+      "lon": -96.663846
+    },
+    {
+      "t_sec": 29.8,
+      "lat": 32.50088,
+      "lon": -96.663647
+    },
+    {
+      "t_sec": 64.6,
+      "lat": 32.50989,
+      "lon": -96.663236
+    },
+    {
+      "t_sec": 94.5,
+      "lat": 32.51756,
+      "lon": -96.662666
+    },
+    {
+      "t_sec": 124.3,
+      "lat": 32.52471,
+      "lon": -96.659986
+    },
+    {
+      "t_sec": 159.1,
+      "lat": 32.53355,
+      "lon": -96.658936
+    },
+    {
+      "t_sec": 188.9,
+      "lat": 32.54106,
+      "lon": -96.658726
+    },
+    {
+      "t_sec": 218.8,
+      "lat": 32.54867,
+      "lon": -96.660096
+    },
+    {
+      "t_sec": 253.6,
+      "lat": 32.55737,
+      "lon": -96.663286
+    },
+    {
+      "t_sec": 283.4,
+      "lat": 32.56464,
+      "lon": -96.666076
+    },
+    {
+      "t_sec": 313.2,
+      "lat": 32.57171,
+      "lon": -96.669476
+    },
+    {
+      "t_sec": 343.0,
+      "lat": 32.57865,
+      "lon": -96.672836
+    },
+    {
+      "t_sec": 377.8,
+      "lat": 32.58692,
+      "lon": -96.676796
+    },
+    {
+      "t_sec": 407.7,
+      "lat": 32.5938,
+      "lon": -96.680375
+    },
+    {
+      "t_sec": 437.5,
+      "lat": 32.60011,
+      "lon": -96.683736
+    },
+    {
+      "t_sec": 472.3,
+      "lat": 32.60781,
+      "lon": -96.687586
+    },
+    {
+      "t_sec": 502.1,
+      "lat": 32.61492,
+      "lon": -96.690876
+    },
+    {
+      "t_sec": 532.0,
+      "lat": 32.62142,
+      "lon": -96.693924
+    },
+    {
+      "t_sec": 566.8,
+      "lat": 32.62276,
+      "lon": -96.6945
+    },
+    {
+      "t_sec": 596.6,
+      "lat": 32.62475,
+      "lon": -96.695433
+    }
+  ]
+}

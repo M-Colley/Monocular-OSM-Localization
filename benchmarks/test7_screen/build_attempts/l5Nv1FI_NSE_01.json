@@ -1,0 +1,20 @@
+{
+  "id": "l5Nv1FI_NSE",
+  "pool_city": "Kraków, Poland",
+  "city": "Kraków, Poland",
+  "title": "#Rove Kwaczała to Kraków, Poland 2023G15F",
+  "region": "bottom",
+  "query": "\"Kraków\" Rove dashcam",
+  "rank": 1,
+  "continent_region": "europe",
+  "split": "test7",
+  "attempt": 1,
+  "started_utc": "2026-12-03T17:45:57.800553+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-03T17:56:10.161743+00:00",
+  "qc_log_sha256": "b0ec808277030dfc16daa0923c23e6754da35d2ceda6296c85f5a1dba6e9be71"
+}

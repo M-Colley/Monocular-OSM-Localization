@@ -1,0 +1,110 @@
+{
+  "video_id": "i982teof6Ws",
+  "video_url": "https://www.youtube.com/watch?v=i982teof6Ws",
+  "city": "Milan, Italy",
+  "vo_segment": "10:140",
+  "description": "test7 blind unseen-city screen pass (europe): Milan, Italy query '\"Milan\" Rove dashcam' rank 1. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 23 OCR fixes over 10-140 s (0.82 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 10.0,
+      "lat": 45.624594,
+      "lon": 9.280131
+    },
+    {
+      "t_sec": 20.0,
+      "lat": 45.624486,
+      "lon": 9.280111
+    },
+    {
+      "t_sec": 25.0,
+      "lat": 45.624486,
+      "lon": 9.280117
+    },
+    {
+      "t_sec": 30.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 40.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 45.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 50.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 55.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 60.0,
+      "lat": 45.624503,
+      "lon": 9.280111
+    },
+    {
+      "t_sec": 65.0,
+      "lat": 45.624503,
+      "lon": 9.280111
+    },
+    {
+      "t_sec": 75.0,
+      "lat": 45.624503,
+      "lon": 9.280111
+    },
+    {
+      "t_sec": 80.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 85.0,
+      "lat": 45.624503,
+      "lon": 9.280114
+    },
+    {
+      "t_sec": 90.0,
+      "lat": 45.624486,
+      "lon": 9.280133
+    },
+    {
+      "t_sec": 95.0,
+      "lat": 45.624486,
+      "lon": 9.280219
+    },
+    {
+      "t_sec": 105.0,
+      "lat": 45.623633,
+      "lon": 9.280408
+    },
+    {
+      "t_sec": 115.0,
+      "lat": 45.622983,
+      "lon": 9.279836
+    },
+    {
+      "t_sec": 120.0,
+      "lat": 45.622983,
+      "lon": 9.279836
+    },
+    {
+      "t_sec": 125.0,
+      "lat": 45.622972,
+      "lon": 9.279844
+    },
+    {
+      "t_sec": 140.0,
+      "lat": 45.619044,
+      "lon": 9.274405
+    }
+  ]
+}

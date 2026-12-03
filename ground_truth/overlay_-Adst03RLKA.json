@@ -1,0 +1,110 @@
+{
+  "video_id": "-Adst03RLKA",
+  "video_url": "https://www.youtube.com/watch?v=-Adst03RLKA",
+  "city": "Rome, Italy",
+  "vo_segment": "200:360",
+  "description": "test7 blind unseen-city screen pass (europe): Rome, Italy query '\"Rome\" VIOFO' rank 0. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 33 OCR fixes over 200-360 s (2.50 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 200.0,
+      "lat": 41.828451,
+      "lon": 12.461184
+    },
+    {
+      "t_sec": 210.0,
+      "lat": 41.828613,
+      "lon": 12.462752
+    },
+    {
+      "t_sec": 215.0,
+      "lat": 41.828442,
+      "lon": 12.463639
+    },
+    {
+      "t_sec": 225.0,
+      "lat": 41.827767,
+      "lon": 12.464366
+    },
+    {
+      "t_sec": 235.0,
+      "lat": 41.827425,
+      "lon": 12.465491
+    },
+    {
+      "t_sec": 240.0,
+      "lat": 41.827148,
+      "lon": 12.465692
+    },
+    {
+      "t_sec": 250.0,
+      "lat": 41.826221,
+      "lon": 12.465224
+    },
+    {
+      "t_sec": 260.0,
+      "lat": 41.82487,
+      "lon": 12.464557
+    },
+    {
+      "t_sec": 265.0,
+      "lat": 41.824194,
+      "lon": 12.464382
+    },
+    {
+      "t_sec": 275.0,
+      "lat": 41.822876,
+      "lon": 12.465015
+    },
+    {
+      "t_sec": 285.0,
+      "lat": 41.821549,
+      "lon": 12.464622
+    },
+    {
+      "t_sec": 295.0,
+      "lat": 41.820044,
+      "lon": 12.463826
+    },
+    {
+      "t_sec": 300.0,
+      "lat": 41.819124,
+      "lon": 12.463346
+    },
+    {
+      "t_sec": 310.0,
+      "lat": 41.817342,
+      "lon": 12.462406
+    },
+    {
+      "t_sec": 320.0,
+      "lat": 41.815975,
+      "lon": 12.461694
+    },
+    {
+      "t_sec": 325.0,
+      "lat": 41.815218,
+      "lon": 12.461296
+    },
+    {
+      "t_sec": 335.0,
+      "lat": 41.813517,
+      "lon": 12.460325
+    },
+    {
+      "t_sec": 345.0,
+      "lat": 41.81215,
+      "lon": 12.45929
+    },
+    {
+      "t_sec": 350.0,
+      "lat": 41.811507,
+      "lon": 12.458608
+    },
+    {
+      "t_sec": 360.0,
+      "lat": 41.810376,
+      "lon": 12.457082
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "video_id": "m5v6wZ3AXQ4",
+  "video_url": "https://www.youtube.com/watch?v=m5v6wZ3AXQ4",
+  "city": "Austin, Texas, USA",
+  "vo_segment": "205:595",
+  "description": "test7 blind unseen-city screen pass (north_america): Austin, Texas, USA query '\"Austin\" VIOFO' rank 5. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 79 OCR fixes over 205-595 s (2.49 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 205.0,
+      "lat": 30.254993,
+      "lon": -97.76193
+    },
+    {
+      "t_sec": 225.0,
+      "lat": 30.255957,
+      "lon": -97.76154
+    },
+    {
+      "t_sec": 245.0,
+      "lat": 30.255904,
+      "lon": -97.761458
+    },
+    {
+      "t_sec": 265.0,
+      "lat": 30.255904,
+      "lon": -97.761458
+    },
+    {
+      "t_sec": 285.0,
+      "lat": 30.257581,
+      "lon": -97.760042
+    },
+    {
+      "t_sec": 310.0,
+      "lat": 30.260197,
+      "lon": -97.758724
+    },
+    {
+      "t_sec": 330.0,
+      "lat": 30.260445,
+      "lon": -97.758626
+    },
+    {
+      "t_sec": 350.0,
+      "lat": 30.262301,
+      "lon": -97.757894
+    },
+    {
+      "t_sec": 370.0,
+      "lat": 30.264319,
+      "lon": -97.757031
+    },
+    {
+      "t_sec": 390.0,
+      "lat": 30.263977,
+      "lon": -97.755648
+    },
+    {
+      "t_sec": 410.0,
+      "lat": 30.2632,
+      "lon": -97.753678
+    },
+    {
+      "t_sec": 430.0,
+      "lat": 30.262215,
+      "lon": -97.751888
+    },
+    {
+      "t_sec": 450.0,
+      "lat": 30.261275,
+      "lon": -97.750651
+    },
+    {
+      "t_sec": 470.0,
+      "lat": 30.260075,
+      "lon": -97.749577
+    },
+    {
+      "t_sec": 490.0,
+      "lat": 30.260067,
+      "lon": -97.749561
+    },
+    {
+      "t_sec": 515.0,
+      "lat": 30.258952,
+      "lon": -97.748779
+    },
+    {
+      "t_sec": 535.0,
+      "lat": 30.258976,
+      "lon": -97.748779
+    },
+    {
+      "t_sec": 555.0,
+      "lat": 30.257943,
+      "lon": -97.747786
+    },
+    {
+      "t_sec": 575.0,
+      "lat": 30.257385,
+      "lon": -97.747087
+    },
+    {
+      "t_sec": 595.0,
+      "lat": 30.257381,
+      "lon": -97.747087
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "\"Taichung\" Rove dashcam",
+  "title": "\"Taichung\" Rove dashcam",
+  "_type": "playlist",
+  "entries": [],
+  "webpage_url": "ytsearch12:\"Taichung\" Rove dashcam",
+  "original_url": "ytsearch12:\"Taichung\" Rove dashcam",
+  "webpage_url_basename": "\"Taichung\" Rove dashcam",
+  "webpage_url_domain": null,
+  "extractor": "youtube:search",
+  "extractor_key": "YoutubeSearch",
+  "release_year": null,
+  "playlist_count": 0,
+  "epoch": 1796308494,
+  "__files_to_move": {},
+  "_version": {
+    "version": "2026.10.26",
+    "current_git_head": null,
+    "release_git_head": "c91f8de0bfb3577894abad716eaaa01659e6bd14",
+    "repository": "yt-dlp/yt-dlp"
+  }
+}

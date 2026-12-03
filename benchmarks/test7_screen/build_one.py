@@ -13,7 +13,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 for _t in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
-    os.environ[_t] = "2"
+    os.environ[_t] = "8"
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 HERE = Path(__file__).resolve().parent
@@ -37,15 +37,15 @@ def main(vid: str) -> int:
     from monocular_osm.scene_text import RapidOcrReader
 
     socket.setdefaulttimeout(60)
-    cv2.setNumThreads(2)
+    cv2.setNumThreads(4)
     cpu_reader = RapidOcrReader(params={
-        "EngineConfig.onnxruntime.intra_op_num_threads": 2,
-        "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+        "EngineConfig.onnxruntime.intra_op_num_threads": 8,
+        "EngineConfig.onnxruntime.inter_op_num_threads": 2,
     })
     b.extract_gps_track = partial(b.extract_gps_track, ocr_reader=cpu_reader)
 
     receipt = json.loads((HERE / "preregistration_receipt.json").read_text(encoding="utf-8"))
-    assert hashlib.sha256((HERE / "selection_preregistration.json").read_bytes()).hexdigest() == receipt["selection_sha256"]
+    assert hashlib.sha256((HERE / "selection_preregistration.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest() == receipt["selection_sha256"]
 
     row = screen_pass(vid)
     clip = OverlayClip(

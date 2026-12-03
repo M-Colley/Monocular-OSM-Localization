@@ -1,0 +1,20 @@
+{
+  "id": "eNp58ucTjxU",
+  "pool_city": "Madrid, Spain",
+  "city": "Madrid, Spain",
+  "title": "#Rove Comunidad de Madrid, Spain 2023K16D",
+  "region": "bottom",
+  "query": "\"Madrid\" Rove dashcam",
+  "rank": 2,
+  "continent_region": "europe",
+  "split": "test7",
+  "attempt": 1,
+  "started_utc": "2026-12-03T13:32:00.566265+00:00",
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-03T13:42:06.172208+00:00",
+  "qc_log_sha256": "110a74a98434117048e06973f0f546ab012e4fe18a5b53aefa0c33adf7f37a2b"
+}

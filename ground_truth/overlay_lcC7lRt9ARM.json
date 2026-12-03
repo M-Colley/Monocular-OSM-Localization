@@ -1,0 +1,110 @@
+{
+  "video_id": "lcC7lRt9ARM",
+  "video_url": "https://www.youtube.com/watch?v=lcC7lRt9ARM",
+  "city": "Las Vegas, Nevada, USA",
+  "vo_segment": "20:595",
+  "description": "test7 blind unseen-city screen pass (north_america): Las Vegas, Nevada, USA query '\"Las Vegas\" VIOFO' rank 2. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 115 OCR fixes over 20-595 s (1.75 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 20.0,
+      "lat": 36.1397,
+      "lon": -115.1668
+    },
+    {
+      "t_sec": 50.0,
+      "lat": 36.1397,
+      "lon": -115.1668
+    },
+    {
+      "t_sec": 80.0,
+      "lat": 36.1398,
+      "lon": -115.1666
+    },
+    {
+      "t_sec": 115.0,
+      "lat": 36.139,
+      "lon": -115.1659
+    },
+    {
+      "t_sec": 145.0,
+      "lat": 36.1383,
+      "lon": -115.1653
+    },
+    {
+      "t_sec": 175.0,
+      "lat": 36.137,
+      "lon": -115.1621
+    },
+    {
+      "t_sec": 205.0,
+      "lat": 36.1367,
+      "lon": -115.162
+    },
+    {
+      "t_sec": 235.0,
+      "lat": 36.136,
+      "lon": -115.1625
+    },
+    {
+      "t_sec": 265.0,
+      "lat": 36.1352,
+      "lon": -115.163
+    },
+    {
+      "t_sec": 295.0,
+      "lat": 36.1342,
+      "lon": -115.1637
+    },
+    {
+      "t_sec": 325.0,
+      "lat": 36.132,
+      "lon": -115.1652
+    },
+    {
+      "t_sec": 355.0,
+      "lat": 36.1306,
+      "lon": -115.1661
+    },
+    {
+      "t_sec": 385.0,
+      "lat": 36.1297,
+      "lon": -115.1666
+    },
+    {
+      "t_sec": 415.0,
+      "lat": 36.1295,
+      "lon": -115.1667
+    },
+    {
+      "t_sec": 445.0,
+      "lat": 36.1295,
+      "lon": -115.1667
+    },
+    {
+      "t_sec": 475.0,
+      "lat": 36.1295,
+      "lon": -115.1667
+    },
+    {
+      "t_sec": 505.0,
+      "lat": 36.1294,
+      "lon": -115.1668
+    },
+    {
+      "t_sec": 535.0,
+      "lat": 36.1286,
+      "lon": -115.1673
+    },
+    {
+      "t_sec": 565.0,
+      "lat": 36.1281,
+      "lon": -115.1677
+    },
+    {
+      "t_sec": 595.0,
+      "lat": 36.1281,
+      "lon": -115.1677
+    }
+  ]
+}
