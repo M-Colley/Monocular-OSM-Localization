@@ -15,7 +15,13 @@ Reference clip used in the demo:
 [Driving in Ulm, Germany](https://www.youtube.com/watch?v=ULl8s4qydrk).
 
 For the current code map, active work, and evaluation constraints, see
-[project code knowledge](docs/code_knowledge.md).
+[project code knowledge](docs/code_knowledge.md) and the full publication
+manuscript [PAPER_METRO_DENSE_V3.md](docs/PAPER_METRO_DENSE_V3.md).
+
+**Recommended GPU configuration (`Metro-Dense v3`, `--retrieval-only --vpr-metro-dense`):**
+- **Across `test1`–`test6` (`46` clips, `37` cities):** **45/46 (`97.8 %`) within `<= 200 m`** (`39/46 = 84.8 % <= 100 m`, **`27.8 m` median symmetric error**, `0` losses vs `12/45 = 26.7 %` ordinary baseline, McNemar `p = 2.33e-10`; [record](docs/metro_dense_v3_all46_2026-11.md)).
+- **Pre-registered blind unseen-city holdout (`test7`, `20` newly screened clips across `20` unseen cities on `6` global regions, frozen `monocular_osm` tree `18303e0c`):** **12/20 (`60.0 %`) within `<= 200 m`**, **10/20 (`50.0 %`) `<= 25 m`**, **16/20 (`80.0 %`) `<= 1 km`**, and **`34.5 m` median error** vs **2/20 (`10.0 %`, `3,766.2 m` median)** paired ordinary baseline (`+10 / -0`, exact McNemar `p = 0.000977`; selective confidence `tau = 0.162` achieves **`AUROC = 1.000`**; [record](docs/heldout_test7_2026-12.md)).
+- **Pooled worldwide total (`test1`–`test7`, `66` clips across `57` cities):** **57/66 (`86.4 %`) `<= 200 m`**, **61/66 (`92.4 %`) `<= 1 km`**, **`27.8 m` median error** (`+42 / -0` vs ordinary, `p = 2.27e-13`; [pooled record](docs/metro_dense_v3_all66_2026-12.md), [leave-one-out ablations](docs/ablation_mdv3_all66_2026-12.md), [external baselines](docs/baselines_comparison_all66_2026-12.md)).
 
 **Current measured baseline:** `reliable_cold_dev` at clean source `2b95f12`,
 one cold repetition on all 15 available **development** clips, gives

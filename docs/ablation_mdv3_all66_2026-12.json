@@ -1,0 +1,7031 @@
+{
+  "splits": [
+    "test",
+    "test2",
+    "test3",
+    "test4",
+    "test5",
+    "test6",
+    "test7"
+  ],
+  "n_clips": 66,
+  "ablation_summary": {
+    "full_mdv3": {
+      "label": "Metro-Dense v3 (Full)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 31,
+      "le_25_pct": 47.0,
+      "le_50": 43,
+      "le_50_pct": 65.2,
+      "le_100": 50,
+      "le_100_pct": 75.8,
+      "le_200": 57,
+      "le_200_pct": 86.4,
+      "wilson_95_le_200": [
+        76.1,
+        92.7
+      ],
+      "median_m": 27.8,
+      "iqr_m": [
+        16.5,
+        91.5
+      ],
+      "p90_m": 541.8
+    },
+    "no_open_suburb": {
+      "label": "w/o Multi-Provider Open Aug & Suburb Seeds (Idea 1)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 17,
+      "le_25_pct": 25.8,
+      "le_50": 30,
+      "le_50_pct": 45.5,
+      "le_100": 37,
+      "le_100_pct": 56.1,
+      "le_200": 44,
+      "le_200_pct": 66.7,
+      "wilson_95_le_200": [
+        54.7,
+        76.8
+      ],
+      "median_m": 64.1,
+      "iqr_m": [
+        25.0,
+        506.9
+      ],
+      "p90_m": 19906.1,
+      "full_gains_over_variant_200m": 13,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.000122
+    },
+    "no_horizon_blend": {
+      "label": "w/o Sky/Hood-Stripped Horizon Blend (Idea 2)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 30,
+      "le_25_pct": 45.5,
+      "le_50": 42,
+      "le_50_pct": 63.6,
+      "le_100": 48,
+      "le_100_pct": 72.7,
+      "le_200": 56,
+      "le_200_pct": 84.8,
+      "wilson_95_le_200": [
+        74.3,
+        91.6
+      ],
+      "median_m": 28.9,
+      "iqr_m": [
+        17.6,
+        101.1
+      ],
+      "p90_m": 560.3,
+      "full_gains_over_variant_200m": 1,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.5
+    },
+    "no_semimarkov": {
+      "label": "w/o Semi-Markov Horizon Corridor (Idea 2b)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 30,
+      "le_25_pct": 45.5,
+      "le_50": 42,
+      "le_50_pct": 63.6,
+      "le_100": 48,
+      "le_100_pct": 72.7,
+      "le_200": 55,
+      "le_200_pct": 83.3,
+      "wilson_95_le_200": [
+        72.6,
+        90.4
+      ],
+      "median_m": 28.9,
+      "iqr_m": [
+        17.6,
+        101.1
+      ],
+      "p90_m": 667.8,
+      "full_gains_over_variant_200m": 2,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.25
+    },
+    "no_ocr_clues": {
+      "label": "w/o Suburb-Scoped & Corroborated OCR Clues (Idea 3)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 26,
+      "le_25_pct": 39.4,
+      "le_50": 38,
+      "le_50_pct": 57.6,
+      "le_100": 45,
+      "le_100_pct": 68.2,
+      "le_200": 50,
+      "le_200_pct": 75.8,
+      "wilson_95_le_200": [
+        64.2,
+        84.5
+      ],
+      "median_m": 39.1,
+      "iqr_m": [
+        18.4,
+        185.6
+      ],
+      "p90_m": 9834.6,
+      "full_gains_over_variant_200m": 7,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.007812
+    },
+    "no_highway_spine": {
+      "label": "w/o Highway Sign-Pair OSRM Spine + VO (Idea 4)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 31,
+      "le_25_pct": 47.0,
+      "le_50": 43,
+      "le_50_pct": 65.2,
+      "le_100": 49,
+      "le_100_pct": 74.2,
+      "le_200": 56,
+      "le_200_pct": 84.8,
+      "wilson_95_le_200": [
+        74.3,
+        91.6
+      ],
+      "median_m": 27.8,
+      "iqr_m": [
+        16.5,
+        100.3
+      ],
+      "p90_m": 560.3,
+      "full_gains_over_variant_200m": 1,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.5
+    },
+    "no_poi_street_vo": {
+      "label": "w/o Co-Occurring Street+POI Graph Walk (Idea 5)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 31,
+      "le_25_pct": 47.0,
+      "le_50": 43,
+      "le_50_pct": 65.2,
+      "le_100": 49,
+      "le_100_pct": 74.2,
+      "le_200": 56,
+      "le_200_pct": 84.8,
+      "wilson_95_le_200": [
+        74.3,
+        91.6
+      ],
+      "median_m": 27.8,
+      "iqr_m": [
+        16.5,
+        100.3
+      ],
+      "p90_m": 560.3,
+      "full_gains_over_variant_200m": 1,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.5
+    },
+    "no_vo_completion_bridge": {
+      "label": "w/o Burst + OSM VO Completion & Endpoint Bridge (Idea 6)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 31,
+      "le_25_pct": 47.0,
+      "le_50": 43,
+      "le_50_pct": 65.2,
+      "le_100": 50,
+      "le_100_pct": 75.8,
+      "le_200": 55,
+      "le_200_pct": 83.3,
+      "wilson_95_le_200": [
+        72.6,
+        90.4
+      ],
+      "median_m": 27.8,
+      "iqr_m": [
+        16.5,
+        91.5
+      ],
+      "p90_m": 560.3,
+      "full_gains_over_variant_200m": 2,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.25
+    },
+    "no_boundary_clamp": {
+      "label": "w/o Displaced-Frame Boundary & Canyon Clamp (Idea 7)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 31,
+      "le_25_pct": 47.0,
+      "le_50": 43,
+      "le_50_pct": 65.2,
+      "le_100": 50,
+      "le_100_pct": 75.8,
+      "le_200": 56,
+      "le_200_pct": 84.8,
+      "wilson_95_le_200": [
+        74.3,
+        91.6
+      ],
+      "median_m": 27.8,
+      "iqr_m": [
+        16.5,
+        91.5
+      ],
+      "p90_m": 541.8,
+      "full_gains_over_variant_200m": 1,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.5
+    },
+    "no_frontier_ext": {
+      "label": "w/o Pass-2 Corridor Frontier Extension",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 28,
+      "le_25_pct": 42.4,
+      "le_50": 38,
+      "le_50_pct": 57.6,
+      "le_100": 47,
+      "le_100_pct": 71.2,
+      "le_200": 55,
+      "le_200_pct": 83.3,
+      "wilson_95_le_200": [
+        72.6,
+        90.4
+      ],
+      "median_m": 36.2,
+      "iqr_m": [
+        17.9,
+        110.0
+      ],
+      "p90_m": 657.5,
+      "full_gains_over_variant_200m": 2,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.25
+    },
+    "pass1_only": {
+      "label": "Pass-1 Metro Viterbi Only (w/o Pass-2 Coarse-to-Fine)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 6,
+      "le_25_pct": 9.1,
+      "le_50": 20,
+      "le_50_pct": 30.3,
+      "le_100": 34,
+      "le_100_pct": 51.5,
+      "le_200": 38,
+      "le_200_pct": 57.6,
+      "wilson_95_le_200": [
+        45.6,
+        68.8
+      ],
+      "median_m": 88.0,
+      "iqr_m": [
+        43.3,
+        1016.5
+      ],
+      "p90_m": 27542.6,
+      "full_gains_over_variant_200m": 19,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 2e-06
+    }
+  },
+  "per_clip": [
+    {
+      "id": "overlay_nsONSyk9wtc",
+      "split": "test",
+      "city": "NYC, New York, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 26.14
+        },
+        "no_open_suburb": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.05
+        },
+        "no_horizon_blend": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.48
+        },
+        "no_semimarkov": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.55
+        },
+        "no_ocr_clues": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.47
+        },
+        "no_highway_spine": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.27
+        },
+        "no_poi_street_vo": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.7
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.97
+        },
+        "no_boundary_clamp": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.91
+        },
+        "no_frontier_ext": {
+          "sym_m": 63.02,
+          "start_m": 140.93,
+          "gt_to_pred_m": 50.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.01
+        },
+        "pass1_only": {
+          "sym_m": 74.38,
+          "start_m": 76.04,
+          "gt_to_pred_m": 46.25,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.62
+        },
+        "megaloc_top1_point": {
+          "sym_m": 405.32,
+          "start_m": 865.83,
+          "gt_to_pred_m": 776.89,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.58
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 288.08,
+          "start_m": 856.54,
+          "gt_to_pred_m": 60.3,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.15
+        }
+      },
+      "city_centroid_m": 3329.2,
+      "orienternet_city_canvas_bound_m": 3211.0,
+      "ordinary_m": 51.4,
+      "mdv2_m": 53.7
+    },
+    {
+      "id": "overlay_bF5IfC2ZHjQ",
+      "split": "test",
+      "city": "Ottawa, Canada",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 38.05
+        },
+        "no_open_suburb": {
+          "sym_m": 158.45,
+          "start_m": 374.33,
+          "gt_to_pred_m": 285.01,
+          "kept": "pass-2-corridor",
+          "dt_s": 74.74
+        },
+        "no_horizon_blend": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.5
+        },
+        "no_semimarkov": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.44
+        },
+        "no_ocr_clues": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.43
+        },
+        "no_highway_spine": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.49
+        },
+        "no_poi_street_vo": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.7
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.78
+        },
+        "no_boundary_clamp": {
+          "sym_m": 174.63,
+          "start_m": 639.33,
+          "gt_to_pred_m": 306.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.72
+        },
+        "no_frontier_ext": {
+          "sym_m": 173.82,
+          "start_m": 639.33,
+          "gt_to_pred_m": 298.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.29
+        },
+        "pass1_only": {
+          "sym_m": 45.18,
+          "start_m": 259.86,
+          "gt_to_pred_m": 37.09,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.46
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1543.85,
+          "start_m": 938.18,
+          "gt_to_pred_m": 2441.9,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.2
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2053.03,
+          "start_m": 2155.23,
+          "gt_to_pred_m": 80.82,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.08
+        }
+      },
+      "city_centroid_m": 6476.3,
+      "orienternet_city_canvas_bound_m": 6340.7,
+      "ordinary_m": 1418.8,
+      "mdv2_m": 41.7
+    },
+    {
+      "id": "overlay_5b-tgjtwb2U",
+      "split": "test",
+      "city": "Manchester, UK",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.99
+        },
+        "no_open_suburb": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 66.47
+        },
+        "no_horizon_blend": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.29
+        },
+        "no_semimarkov": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.32
+        },
+        "no_ocr_clues": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.91
+        },
+        "no_highway_spine": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.36
+        },
+        "no_poi_street_vo": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.35
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.4
+        },
+        "no_boundary_clamp": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.32
+        },
+        "no_frontier_ext": {
+          "sym_m": 12.65,
+          "start_m": 72.62,
+          "gt_to_pred_m": 15.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.32
+        },
+        "pass1_only": {
+          "sym_m": 22.35,
+          "start_m": 94.98,
+          "gt_to_pred_m": 23.43,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.23
+        },
+        "megaloc_top1_point": {
+          "sym_m": 595.27,
+          "start_m": 2907.4,
+          "gt_to_pred_m": 1179.96,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.15
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1332.12,
+          "start_m": 3960.4,
+          "gt_to_pred_m": 47.85,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.11
+        }
+      },
+      "city_centroid_m": 1162.4,
+      "orienternet_city_canvas_bound_m": 1050.3,
+      "ordinary_m": 54.9,
+      "mdv2_m": 11.7
+    },
+    {
+      "id": "overlay_zt8rHvHKBUU",
+      "split": "test",
+      "city": "Bern, Switzerland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.43
+        },
+        "no_open_suburb": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.93
+        },
+        "no_horizon_blend": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.82
+        },
+        "no_semimarkov": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.54
+        },
+        "no_ocr_clues": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.51
+        },
+        "no_highway_spine": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.46
+        },
+        "no_poi_street_vo": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.59
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.78
+        },
+        "no_boundary_clamp": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.99
+        },
+        "no_frontier_ext": {
+          "sym_m": 13.65,
+          "start_m": 85.96,
+          "gt_to_pred_m": 11.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.97
+        },
+        "pass1_only": {
+          "sym_m": 17.87,
+          "start_m": 85.95,
+          "gt_to_pred_m": 15.16,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.21
+        },
+        "megaloc_top1_point": {
+          "sym_m": 674.49,
+          "start_m": 2489.83,
+          "gt_to_pred_m": 1325.9,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.72
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 173.44,
+          "start_m": 85.95,
+          "gt_to_pred_m": 18.22,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.23
+        }
+      },
+      "city_centroid_m": 1608.0,
+      "orienternet_city_canvas_bound_m": 1501.0,
+      "ordinary_m": 168.2,
+      "mdv2_m": 16.1
+    },
+    {
+      "id": "overlay_4LvkBo69jZo",
+      "split": "test",
+      "city": "Strasbourg, France",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 19.09
+        },
+        "no_open_suburb": {
+          "sym_m": 16.32,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 86.9
+        },
+        "no_horizon_blend": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.5
+        },
+        "no_semimarkov": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.72
+        },
+        "no_ocr_clues": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.43
+        },
+        "no_highway_spine": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.75
+        },
+        "no_poi_street_vo": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.58
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.56
+        },
+        "no_boundary_clamp": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.63
+        },
+        "no_frontier_ext": {
+          "sym_m": 16.35,
+          "start_m": 60.02,
+          "gt_to_pred_m": 11.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.65
+        },
+        "pass1_only": {
+          "sym_m": 14.79,
+          "start_m": 59.67,
+          "gt_to_pred_m": 14.47,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.48
+        },
+        "megaloc_top1_point": {
+          "sym_m": 921.46,
+          "start_m": 3964.89,
+          "gt_to_pred_m": 1759.46,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.81
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 833.08,
+          "start_m": 59.67,
+          "gt_to_pred_m": 60.16,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.65
+        }
+      },
+      "city_centroid_m": 1757.3,
+      "orienternet_city_canvas_bound_m": 1639.9,
+      "ordinary_m": 43.4,
+      "mdv2_m": 10.9
+    },
+    {
+      "id": "overlay_iJ2JvNk4Rmk",
+      "split": "test",
+      "city": "Frankfurt am Main, Germany",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 26.65
+        },
+        "no_open_suburb": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 112.71
+        },
+        "no_horizon_blend": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.56
+        },
+        "no_semimarkov": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.33
+        },
+        "no_ocr_clues": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.74
+        },
+        "no_highway_spine": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.7
+        },
+        "no_poi_street_vo": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.63
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.57
+        },
+        "no_boundary_clamp": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.64
+        },
+        "no_frontier_ext": {
+          "sym_m": 16.18,
+          "start_m": 11.15,
+          "gt_to_pred_m": 13.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.64
+        },
+        "pass1_only": {
+          "sym_m": 15.82,
+          "start_m": 11.15,
+          "gt_to_pred_m": 12.94,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 281.64
+        },
+        "megaloc_top1_point": {
+          "sym_m": 209.76,
+          "start_m": 1045.11,
+          "gt_to_pred_m": 368.13,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.63
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1016.05,
+          "start_m": 124.66,
+          "gt_to_pred_m": 51.77,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.55
+        }
+      },
+      "city_centroid_m": 605.5,
+      "orienternet_city_canvas_bound_m": 496.7,
+      "ordinary_m": 325.2,
+      "mdv2_m": 19.3
+    },
+    {
+      "id": "overlay_-1xwoetuoOg",
+      "split": "test",
+      "city": "Sydney, Australia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 43.05
+        },
+        "no_open_suburb": {
+          "sym_m": 23.82,
+          "start_m": 16.71,
+          "gt_to_pred_m": 16.8,
+          "kept": "pass-2-corridor",
+          "dt_s": 50.83
+        },
+        "no_horizon_blend": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.45
+        },
+        "no_semimarkov": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.17
+        },
+        "no_ocr_clues": {
+          "sym_m": 31.18,
+          "start_m": 103.48,
+          "gt_to_pred_m": 27.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 26.78
+        },
+        "no_highway_spine": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.46
+        },
+        "no_poi_street_vo": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.71
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.84
+        },
+        "no_boundary_clamp": {
+          "sym_m": 16.03,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.91
+        },
+        "no_frontier_ext": {
+          "sym_m": 15.99,
+          "start_m": 16.71,
+          "gt_to_pred_m": 17.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 26.42
+        },
+        "pass1_only": {
+          "sym_m": 50.61,
+          "start_m": 118.3,
+          "gt_to_pred_m": 28.37,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 11.33
+        },
+        "megaloc_top1_point": {
+          "sym_m": 374.09,
+          "start_m": 1421.82,
+          "gt_to_pred_m": 729.98,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.6
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2569.75,
+          "start_m": 8644.8,
+          "gt_to_pred_m": 54.44,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.87
+        }
+      },
+      "city_centroid_m": 5485.6,
+      "orienternet_city_canvas_bound_m": 5352.6,
+      "ordinary_m": 183.6,
+      "mdv2_m": 56.6
+    },
+    {
+      "id": "overlay_2sS6glBBm8g",
+      "split": "test2",
+      "city": "Amsterdam, Netherlands",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.31
+        },
+        "no_open_suburb": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.59
+        },
+        "no_horizon_blend": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.19
+        },
+        "no_semimarkov": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.69
+        },
+        "no_ocr_clues": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.07
+        },
+        "no_highway_spine": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.19
+        },
+        "no_poi_street_vo": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.57
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.63
+        },
+        "no_boundary_clamp": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.61
+        },
+        "no_frontier_ext": {
+          "sym_m": 101.16,
+          "start_m": 733.29,
+          "gt_to_pred_m": 121.78,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.18
+        },
+        "pass1_only": {
+          "sym_m": 114.48,
+          "start_m": 733.29,
+          "gt_to_pred_m": 120.57,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.09
+        },
+        "megaloc_top1_point": {
+          "sym_m": 357.45,
+          "start_m": 1720.11,
+          "gt_to_pred_m": 714.56,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.1
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 195.11,
+          "start_m": 2971.03,
+          "gt_to_pred_m": 107.4,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.09
+        }
+      },
+      "city_centroid_m": 571.1,
+      "orienternet_city_canvas_bound_m": 485.7,
+      "ordinary_m": 177.5,
+      "mdv2_m": 76.5
+    },
+    {
+      "id": "overlay_GnXsgpVPvww",
+      "split": "test2",
+      "city": "Warsaw, Poland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.46
+        },
+        "no_open_suburb": {
+          "sym_m": 41.59,
+          "start_m": 183.39,
+          "gt_to_pred_m": 31.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 123.9
+        },
+        "no_horizon_blend": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.23
+        },
+        "no_semimarkov": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.35
+        },
+        "no_ocr_clues": {
+          "sym_m": 41.59,
+          "start_m": 183.39,
+          "gt_to_pred_m": 31.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.14
+        },
+        "no_highway_spine": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.53
+        },
+        "no_poi_street_vo": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.51
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.54
+        },
+        "no_boundary_clamp": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.58
+        },
+        "no_frontier_ext": {
+          "sym_m": 27.48,
+          "start_m": 183.39,
+          "gt_to_pred_m": 33.1,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.6
+        },
+        "pass1_only": {
+          "sym_m": 51.82,
+          "start_m": 186.31,
+          "gt_to_pred_m": 46.69,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.44
+        },
+        "megaloc_top1_point": {
+          "sym_m": 443.28,
+          "start_m": 2427.38,
+          "gt_to_pred_m": 837.89,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.09
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 816.37,
+          "start_m": 2682.48,
+          "gt_to_pred_m": 119.85,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.08
+        }
+      },
+      "city_centroid_m": 4772.7,
+      "orienternet_city_canvas_bound_m": 4670.9,
+      "ordinary_m": 89.5,
+      "mdv2_m": 30.8
+    },
+    {
+      "id": "overlay_lCm2a3kOEmE",
+      "split": "test2",
+      "city": "Warsaw, Poland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.2
+        },
+        "no_open_suburb": {
+          "sym_m": 65.3,
+          "start_m": 347.91,
+          "gt_to_pred_m": 56.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 143.42
+        },
+        "no_horizon_blend": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.73
+        },
+        "no_semimarkov": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.59
+        },
+        "no_ocr_clues": {
+          "sym_m": 22.9,
+          "start_m": 421.2,
+          "gt_to_pred_m": 33.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 23.87
+        },
+        "no_highway_spine": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.39
+        },
+        "no_poi_street_vo": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.95
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.04
+        },
+        "no_boundary_clamp": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.09
+        },
+        "no_frontier_ext": {
+          "sym_m": 14.08,
+          "start_m": 164.49,
+          "gt_to_pred_m": 17.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.73
+        },
+        "pass1_only": {
+          "sym_m": 65.3,
+          "start_m": 347.91,
+          "gt_to_pred_m": 56.92,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 13.88
+        },
+        "megaloc_top1_point": {
+          "sym_m": 878.98,
+          "start_m": 3199.63,
+          "gt_to_pred_m": 1757.83,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.6
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 767.34,
+          "start_m": 3089.73,
+          "gt_to_pred_m": 106.91,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.74
+        }
+      },
+      "city_centroid_m": 5286.3,
+      "orienternet_city_canvas_bound_m": 5162.8,
+      "ordinary_m": 334.7,
+      "mdv2_m": 16.1
+    },
+    {
+      "id": "overlay_0jJbdTcDseI",
+      "split": "test2",
+      "city": "Montreal, Canada",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 43.17
+        },
+        "no_open_suburb": {
+          "sym_m": 317.93,
+          "start_m": 155.91,
+          "gt_to_pred_m": 390.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 27.69
+        },
+        "no_horizon_blend": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.0
+        },
+        "no_semimarkov": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.86
+        },
+        "no_ocr_clues": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.34
+        },
+        "no_highway_spine": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.6
+        },
+        "no_poi_street_vo": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.68
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.02
+        },
+        "no_boundary_clamp": {
+          "sym_m": 189.22,
+          "start_m": 182.95,
+          "gt_to_pred_m": 329.37,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.04
+        },
+        "no_frontier_ext": {
+          "sym_m": 518.42,
+          "start_m": 1203.41,
+          "gt_to_pred_m": 503.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.3
+        },
+        "pass1_only": {
+          "sym_m": 456.31,
+          "start_m": 1238.04,
+          "gt_to_pred_m": 459.18,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.34
+        },
+        "megaloc_top1_point": {
+          "sym_m": 7544.22,
+          "start_m": 6851.15,
+          "gt_to_pred_m": 8237.29,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.18
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 4047.53,
+          "start_m": 1238.04,
+          "gt_to_pred_m": 515.68,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.21
+        }
+      },
+      "city_centroid_m": 11049.9,
+      "orienternet_city_canvas_bound_m": 10918.4,
+      "ordinary_m": 3457.6,
+      "mdv2_m": 392.4
+    },
+    {
+      "id": "overlay_HpBfjRA60ws",
+      "split": "test2",
+      "city": "Paris, France",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 69.69
+        },
+        "no_open_suburb": {
+          "sym_m": 1990.62,
+          "start_m": 432.62,
+          "gt_to_pred_m": 3746.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 43.41
+        },
+        "no_horizon_blend": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.09
+        },
+        "no_semimarkov": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.96
+        },
+        "no_ocr_clues": {
+          "sym_m": 2777.18,
+          "start_m": 272.46,
+          "gt_to_pred_m": 4970.99,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 178.59
+        },
+        "no_highway_spine": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 21.34
+        },
+        "no_poi_street_vo": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 21.9
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 22.26
+        },
+        "no_boundary_clamp": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 21.79
+        },
+        "no_frontier_ext": {
+          "sym_m": 21.84,
+          "start_m": 432.62,
+          "gt_to_pred_m": 29.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 22.78
+        },
+        "pass1_only": {
+          "sym_m": 1326.24,
+          "start_m": 432.62,
+          "gt_to_pred_m": 2616.32,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.76
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1978.81,
+          "start_m": 6558.75,
+          "gt_to_pred_m": 3943.58,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.63
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 4266.91,
+          "start_m": 2791.76,
+          "gt_to_pred_m": 337.57,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.47
+        }
+      },
+      "city_centroid_m": 15258.8,
+      "orienternet_city_canvas_bound_m": 15126.9,
+      "ordinary_m": 24363.8,
+      "mdv2_m": 370.8
+    },
+    {
+      "id": "overlay_1bGf8OD9Fqo",
+      "split": "test2",
+      "city": "Budapest, Hungary",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 21.14
+        },
+        "no_open_suburb": {
+          "sym_m": 61.56,
+          "start_m": 13.0,
+          "gt_to_pred_m": 72.19,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.15
+        },
+        "no_horizon_blend": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.61
+        },
+        "no_semimarkov": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.9
+        },
+        "no_ocr_clues": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.29
+        },
+        "no_highway_spine": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.12
+        },
+        "no_poi_street_vo": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.15
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.84
+        },
+        "no_boundary_clamp": {
+          "sym_m": 47.92,
+          "start_m": 13.0,
+          "gt_to_pred_m": 47.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.75
+        },
+        "no_frontier_ext": {
+          "sym_m": 62.46,
+          "start_m": 13.0,
+          "gt_to_pred_m": 73.32,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.7
+        },
+        "pass1_only": {
+          "sym_m": 94.13,
+          "start_m": 312.38,
+          "gt_to_pred_m": 107.38,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.03
+        },
+        "megaloc_top1_point": {
+          "sym_m": 823.97,
+          "start_m": 3840.24,
+          "gt_to_pred_m": 1646.83,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.03
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 326.01,
+          "start_m": 312.38,
+          "gt_to_pred_m": 70.07,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.07
+        }
+      },
+      "city_centroid_m": 793.8,
+      "orienternet_city_canvas_bound_m": 722.2,
+      "ordinary_m": 157.3,
+      "mdv2_m": 99.1
+    },
+    {
+      "id": "overlay_XO6H3mGMKYg",
+      "split": "test2",
+      "city": "Munich, Germany",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 43.51
+        },
+        "no_open_suburb": {
+          "sym_m": 232.81,
+          "start_m": 1438.74,
+          "gt_to_pred_m": 434.05,
+          "kept": "pass-2-corridor",
+          "dt_s": 113.51
+        },
+        "no_horizon_blend": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.48
+        },
+        "no_semimarkov": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.77
+        },
+        "no_ocr_clues": {
+          "sym_m": 284.55,
+          "start_m": 1438.74,
+          "gt_to_pred_m": 538.71,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 67.79
+        },
+        "no_highway_spine": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.21
+        },
+        "no_poi_street_vo": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.33
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.43
+        },
+        "no_boundary_clamp": {
+          "sym_m": 12.88,
+          "start_m": 25.09,
+          "gt_to_pred_m": 12.86,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.49
+        },
+        "no_frontier_ext": {
+          "sym_m": 11.07,
+          "start_m": 13.57,
+          "gt_to_pred_m": 10.07,
+          "kept": "pass-2-corridor",
+          "dt_s": 135.43
+        },
+        "pass1_only": {
+          "sym_m": 232.81,
+          "start_m": 1438.74,
+          "gt_to_pred_m": 434.05,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 14.74
+        },
+        "megaloc_top1_point": {
+          "sym_m": 2787.88,
+          "start_m": 2843.04,
+          "gt_to_pred_m": 2873.77,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.73
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 4970.36,
+          "start_m": 19980.55,
+          "gt_to_pred_m": 196.26,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.43
+        }
+      },
+      "city_centroid_m": 12061.2,
+      "orienternet_city_canvas_bound_m": 11951.3,
+      "ordinary_m": 8130.3,
+      "mdv2_m": 12.7
+    },
+    {
+      "id": "overlay_8BUtb7TKUFA",
+      "split": "test3",
+      "city": "D\u00fcsseldorf, Germany",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 34.8
+        },
+        "no_open_suburb": {
+          "sym_m": 36.16,
+          "start_m": 339.04,
+          "gt_to_pred_m": 18.82,
+          "kept": "pass-2-corridor",
+          "dt_s": 26.46
+        },
+        "no_horizon_blend": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.43
+        },
+        "no_semimarkov": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.18
+        },
+        "no_ocr_clues": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 15.45
+        },
+        "no_highway_spine": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.1
+        },
+        "no_poi_street_vo": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.9
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.07
+        },
+        "no_boundary_clamp": {
+          "sym_m": 28.06,
+          "start_m": 339.04,
+          "gt_to_pred_m": 11.69,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.47
+        },
+        "no_frontier_ext": {
+          "sym_m": 35.55,
+          "start_m": 109.87,
+          "gt_to_pred_m": 31.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 429.0
+        },
+        "pass1_only": {
+          "sym_m": 38.14,
+          "start_m": 109.87,
+          "gt_to_pred_m": 30.83,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.14
+        },
+        "megaloc_top1_point": {
+          "sym_m": 303.0,
+          "start_m": 1253.93,
+          "gt_to_pred_m": 603.73,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.02
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1238.22,
+          "start_m": 7930.09,
+          "gt_to_pred_m": 31.43,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.03
+        }
+      },
+      "city_centroid_m": 2608.0,
+      "orienternet_city_canvas_bound_m": 2492.6,
+      "ordinary_m": 260.3,
+      "mdv2_m": 75.9
+    },
+    {
+      "id": "overlay_HfK2LuXQtfA",
+      "split": "test3",
+      "city": "D\u00fcsseldorf, Germany",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 23.63
+        },
+        "no_open_suburb": {
+          "sym_m": 29.85,
+          "start_m": 274.25,
+          "gt_to_pred_m": 25.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 87.56
+        },
+        "no_horizon_blend": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.07
+        },
+        "no_semimarkov": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.11
+        },
+        "no_ocr_clues": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.81
+        },
+        "no_highway_spine": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.12
+        },
+        "no_poi_street_vo": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.1
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.07
+        },
+        "no_boundary_clamp": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.11
+        },
+        "no_frontier_ext": {
+          "sym_m": 12.45,
+          "start_m": 87.49,
+          "gt_to_pred_m": 15.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.11
+        },
+        "pass1_only": {
+          "sym_m": 29.85,
+          "start_m": 274.25,
+          "gt_to_pred_m": 25.97,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.22
+        },
+        "megaloc_top1_point": {
+          "sym_m": 225.51,
+          "start_m": 399.51,
+          "gt_to_pred_m": 437.49,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.11
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2897.78,
+          "start_m": 522.78,
+          "gt_to_pred_m": 39.31,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.07
+        }
+      },
+      "city_centroid_m": 3287.1,
+      "orienternet_city_canvas_bound_m": 3154.4,
+      "ordinary_m": 4126.8,
+      "mdv2_m": 11.1
+    },
+    {
+      "id": "overlay_6GciDYJ1FUc",
+      "split": "test3",
+      "city": "Eindhoven, Netherlands",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 74.77
+        },
+        "no_open_suburb": {
+          "sym_m": 21.82,
+          "start_m": 25.33,
+          "gt_to_pred_m": 22.34,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.27
+        },
+        "no_horizon_blend": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.23
+        },
+        "no_semimarkov": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.2
+        },
+        "no_ocr_clues": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.54
+        },
+        "no_highway_spine": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.66
+        },
+        "no_poi_street_vo": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.24
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.22
+        },
+        "no_boundary_clamp": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.96
+        },
+        "no_frontier_ext": {
+          "sym_m": 21.12,
+          "start_m": 25.33,
+          "gt_to_pred_m": 21.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.35
+        },
+        "pass1_only": {
+          "sym_m": 42.72,
+          "start_m": 25.33,
+          "gt_to_pred_m": 33.5,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.26
+        },
+        "megaloc_top1_point": {
+          "sym_m": 542.97,
+          "start_m": 1526.32,
+          "gt_to_pred_m": 984.08,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.76
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 823.83,
+          "start_m": 25.33,
+          "gt_to_pred_m": 78.7,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.51
+        }
+      },
+      "city_centroid_m": 856.5,
+      "orienternet_city_canvas_bound_m": 776.2,
+      "ordinary_m": 21.0,
+      "mdv2_m": 27.1
+    },
+    {
+      "id": "overlay_G6bUX4GvSbE",
+      "split": "test3",
+      "city": "Bristol, UK",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 38.46
+        },
+        "no_open_suburb": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 17.69
+        },
+        "no_horizon_blend": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.48
+        },
+        "no_semimarkov": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.2
+        },
+        "no_ocr_clues": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.8
+        },
+        "no_highway_spine": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.08
+        },
+        "no_poi_street_vo": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.16
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.66
+        },
+        "no_boundary_clamp": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.58
+        },
+        "no_frontier_ext": {
+          "sym_m": 38.68,
+          "start_m": 27.57,
+          "gt_to_pred_m": 26.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.91
+        },
+        "pass1_only": {
+          "sym_m": 125.59,
+          "start_m": 64.08,
+          "gt_to_pred_m": 225.87,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 6.59
+        },
+        "megaloc_top1_point": {
+          "sym_m": 154.72,
+          "start_m": 140.53,
+          "gt_to_pred_m": 272.65,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.69
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2392.84,
+          "start_m": 9273.55,
+          "gt_to_pred_m": 28.54,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.22
+        }
+      },
+      "city_centroid_m": 7771.2,
+      "orienternet_city_canvas_bound_m": 7672.0,
+      "ordinary_m": 6322.4,
+      "mdv2_m": 43.1
+    },
+    {
+      "id": "overlay_vp_D8mxgEkA",
+      "split": "test3",
+      "city": "Cork, Ireland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.09
+        },
+        "no_open_suburb": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.29
+        },
+        "no_horizon_blend": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.21
+        },
+        "no_semimarkov": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.17
+        },
+        "no_ocr_clues": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.29
+        },
+        "no_highway_spine": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.27
+        },
+        "no_poi_street_vo": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.34
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.37
+        },
+        "no_boundary_clamp": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.46
+        },
+        "no_frontier_ext": {
+          "sym_m": 65.13,
+          "start_m": 773.6,
+          "gt_to_pred_m": 96.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.95
+        },
+        "pass1_only": {
+          "sym_m": 63.84,
+          "start_m": 773.6,
+          "gt_to_pred_m": 98.15,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.12
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1174.26,
+          "start_m": 4590.21,
+          "gt_to_pred_m": 2310.24,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.12
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1633.64,
+          "start_m": 1850.02,
+          "gt_to_pred_m": 88.35,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.11
+        }
+      },
+      "city_centroid_m": 2756.5,
+      "orienternet_city_canvas_bound_m": 2677.9,
+      "ordinary_m": 4679.0,
+      "mdv2_m": 63.2
+    },
+    {
+      "id": "overlay_K_54XHyzRn8",
+      "split": "test3",
+      "city": "Riga, Latvia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 22.73
+        },
+        "no_open_suburb": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.66
+        },
+        "no_horizon_blend": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.14
+        },
+        "no_semimarkov": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.31
+        },
+        "no_ocr_clues": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.52
+        },
+        "no_highway_spine": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.61
+        },
+        "no_poi_street_vo": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.52
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.53
+        },
+        "no_boundary_clamp": {
+          "sym_m": 19.77,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.83,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.68
+        },
+        "no_frontier_ext": {
+          "sym_m": 19.73,
+          "start_m": 229.53,
+          "gt_to_pred_m": 15.66,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.69
+        },
+        "pass1_only": {
+          "sym_m": 33.51,
+          "start_m": 253.08,
+          "gt_to_pred_m": 22.7,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.21
+        },
+        "megaloc_top1_point": {
+          "sym_m": 398.16,
+          "start_m": 864.3,
+          "gt_to_pred_m": 767.17,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.15
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1866.7,
+          "start_m": 15481.29,
+          "gt_to_pred_m": 107.17,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.03
+        }
+      },
+      "city_centroid_m": 4115.6,
+      "orienternet_city_canvas_bound_m": 3981.9,
+      "ordinary_m": 31.0,
+      "mdv2_m": 15.3
+    },
+    {
+      "id": "overlay_5koGsNdaVvE",
+      "split": "test3",
+      "city": "Bratislava, Slovakia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 15.01
+        },
+        "no_open_suburb": {
+          "sym_m": 16.73,
+          "start_m": 192.6,
+          "gt_to_pred_m": 20.77,
+          "kept": "pass-1 (corridor sim lower)",
+          "dt_s": 14.14
+        },
+        "no_horizon_blend": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.05
+        },
+        "no_semimarkov": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.99
+        },
+        "no_ocr_clues": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.45
+        },
+        "no_highway_spine": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.93
+        },
+        "no_poi_street_vo": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.01
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.97
+        },
+        "no_boundary_clamp": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.05
+        },
+        "no_frontier_ext": {
+          "sym_m": 17.45,
+          "start_m": 192.6,
+          "gt_to_pred_m": 21.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.88
+        },
+        "pass1_only": {
+          "sym_m": 16.73,
+          "start_m": 192.6,
+          "gt_to_pred_m": 20.77,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.33
+        },
+        "megaloc_top1_point": {
+          "sym_m": 550.8,
+          "start_m": 1659.37,
+          "gt_to_pred_m": 1085.4,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.13
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 90.98,
+          "start_m": 192.6,
+          "gt_to_pred_m": 31.92,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.16
+        }
+      },
+      "city_centroid_m": 1685.3,
+      "orienternet_city_canvas_bound_m": 1577.2,
+      "ordinary_m": 24.2,
+      "mdv2_m": 16.3
+    },
+    {
+      "id": "overlay_MMKAehhi-tA",
+      "split": "test3",
+      "city": "Katowice, Poland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 22.96
+        },
+        "no_open_suburb": {
+          "sym_m": 44641.97,
+          "start_m": 49844.27,
+          "gt_to_pred_m": 46576.46,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 82.63
+        },
+        "no_horizon_blend": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.11
+        },
+        "no_semimarkov": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.99
+        },
+        "no_ocr_clues": {
+          "sym_m": 44641.97,
+          "start_m": 49844.27,
+          "gt_to_pred_m": 46576.46,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 10.76
+        },
+        "no_highway_spine": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.39
+        },
+        "no_poi_street_vo": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.72
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.02
+        },
+        "no_boundary_clamp": {
+          "sym_m": 70.27,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.53
+        },
+        "no_frontier_ext": {
+          "sym_m": 70.16,
+          "start_m": 624.94,
+          "gt_to_pred_m": 122.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.16
+        },
+        "pass1_only": {
+          "sym_m": 45889.2,
+          "start_m": 50843.7,
+          "gt_to_pred_m": 48034.55,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.84
+        },
+        "megaloc_top1_point": {
+          "sym_m": 44490.93,
+          "start_m": 49271.84,
+          "gt_to_pred_m": 46914.19,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.52
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 30690.58,
+          "start_m": 44472.71,
+          "gt_to_pred_m": 25033.35,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.59
+        }
+      },
+      "city_centroid_m": 42105.0,
+      "orienternet_city_canvas_bound_m": 41971.0,
+      "ordinary_m": 37762.5,
+      "mdv2_m": 70.1
+    },
+    {
+      "id": "overlay_5ewPAw_gIeI",
+      "split": "test3",
+      "city": "Katowice, Poland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 97.05
+        },
+        "no_open_suburb": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 20.45
+        },
+        "no_horizon_blend": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.66
+        },
+        "no_semimarkov": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.11
+        },
+        "no_ocr_clues": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.42
+        },
+        "no_highway_spine": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.16
+        },
+        "no_poi_street_vo": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.18
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.25
+        },
+        "no_boundary_clamp": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.5
+        },
+        "no_frontier_ext": {
+          "sym_m": 17.9,
+          "start_m": 22.94,
+          "gt_to_pred_m": 14.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.74
+        },
+        "pass1_only": {
+          "sym_m": 25.57,
+          "start_m": 216.75,
+          "gt_to_pred_m": 26.74,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.0
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1437.76,
+          "start_m": 2988.67,
+          "gt_to_pred_m": 2868.54,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.06
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1302.94,
+          "start_m": 8745.24,
+          "gt_to_pred_m": 119.9,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.12
+        }
+      },
+      "city_centroid_m": 6178.3,
+      "orienternet_city_canvas_bound_m": 6070.9,
+      "ordinary_m": 2686.9,
+      "mdv2_m": 21.2
+    },
+    {
+      "id": "overlay_7n4XQUBEH5Y",
+      "split": "test3",
+      "city": "Zagreb, Croatia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 41.79
+        },
+        "no_open_suburb": {
+          "sym_m": 30.47,
+          "start_m": 130.33,
+          "gt_to_pred_m": 26.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 47.07
+        },
+        "no_horizon_blend": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.83
+        },
+        "no_semimarkov": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.18
+        },
+        "no_ocr_clues": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.18
+        },
+        "no_highway_spine": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.26
+        },
+        "no_poi_street_vo": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.25
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.52
+        },
+        "no_boundary_clamp": {
+          "sym_m": 22.26,
+          "start_m": 130.33,
+          "gt_to_pred_m": 21.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.13
+        },
+        "no_frontier_ext": {
+          "sym_m": 23.13,
+          "start_m": 130.33,
+          "gt_to_pred_m": 22.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.72
+        },
+        "pass1_only": {
+          "sym_m": 52.89,
+          "start_m": 831.35,
+          "gt_to_pred_m": 75.37,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.45
+        },
+        "megaloc_top1_point": {
+          "sym_m": 674.09,
+          "start_m": 2458.98,
+          "gt_to_pred_m": 1329.74,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.21
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 770.91,
+          "start_m": 9165.51,
+          "gt_to_pred_m": 75.45,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.16
+        }
+      },
+      "city_centroid_m": 998.8,
+      "orienternet_city_canvas_bound_m": 913.3,
+      "ordinary_m": 271.8,
+      "mdv2_m": 16.8
+    },
+    {
+      "id": "overlay_tK7bHJXAJX8",
+      "split": "test4",
+      "city": "Bucharest, Romania",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 24.44
+        },
+        "no_open_suburb": {
+          "sym_m": 39.82,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.3,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.76
+        },
+        "no_horizon_blend": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.64
+        },
+        "no_semimarkov": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.6
+        },
+        "no_ocr_clues": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.72
+        },
+        "no_highway_spine": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.81
+        },
+        "no_poi_street_vo": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.84
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.78
+        },
+        "no_boundary_clamp": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.76
+        },
+        "no_frontier_ext": {
+          "sym_m": 39.57,
+          "start_m": 294.59,
+          "gt_to_pred_m": 38.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.81
+        },
+        "pass1_only": {
+          "sym_m": 81.86,
+          "start_m": 847.93,
+          "gt_to_pred_m": 68.97,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.33
+        },
+        "megaloc_top1_point": {
+          "sym_m": 661.82,
+          "start_m": 2696.36,
+          "gt_to_pred_m": 1266.6,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.28
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 687.32,
+          "start_m": 8244.73,
+          "gt_to_pred_m": 86.6,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.23
+        }
+      },
+      "city_centroid_m": 992.0,
+      "orienternet_city_canvas_bound_m": 881.8,
+      "ordinary_m": 410.4,
+      "mdv2_m": 49.8
+    },
+    {
+      "id": "overlay_yd5g7jsWiEM",
+      "split": "test4",
+      "city": "Bucharest, Romania",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 34.1
+        },
+        "no_open_suburb": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.48
+        },
+        "no_horizon_blend": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.28
+        },
+        "no_semimarkov": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.3
+        },
+        "no_ocr_clues": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.39
+        },
+        "no_highway_spine": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.47
+        },
+        "no_poi_street_vo": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.58
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.14
+        },
+        "no_boundary_clamp": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.44
+        },
+        "no_frontier_ext": {
+          "sym_m": 9.85,
+          "start_m": 70.71,
+          "gt_to_pred_m": 5.31,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.34
+        },
+        "pass1_only": {
+          "sym_m": 39.5,
+          "start_m": 70.71,
+          "gt_to_pred_m": 62.17,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.56
+        },
+        "megaloc_top1_point": {
+          "sym_m": 193.57,
+          "start_m": 290.95,
+          "gt_to_pred_m": 380.39,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.87
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1986.43,
+          "start_m": 70.71,
+          "gt_to_pred_m": 58.09,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.08
+        }
+      },
+      "city_centroid_m": 4201.5,
+      "orienternet_city_canvas_bound_m": 4066.3,
+      "ordinary_m": null,
+      "mdv2_m": 10.5
+    },
+    {
+      "id": "overlay_jkkl1QgsPSo",
+      "split": "test4",
+      "city": "Sofia, Bulgaria",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 23.72
+        },
+        "no_open_suburb": {
+          "sym_m": 21.53,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.28,
+          "kept": "pass-2-corridor",
+          "dt_s": 87.4
+        },
+        "no_horizon_blend": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.16
+        },
+        "no_semimarkov": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.01
+        },
+        "no_ocr_clues": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.57
+        },
+        "no_highway_spine": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.29
+        },
+        "no_poi_street_vo": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.15
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.81
+        },
+        "no_boundary_clamp": {
+          "sym_m": 21.94,
+          "start_m": 193.63,
+          "gt_to_pred_m": 29.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.87
+        },
+        "no_frontier_ext": {
+          "sym_m": 22.08,
+          "start_m": 193.63,
+          "gt_to_pred_m": 30.36,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.94
+        },
+        "pass1_only": {
+          "sym_m": 28.47,
+          "start_m": 193.2,
+          "gt_to_pred_m": 35.73,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 1.93
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1175.86,
+          "start_m": 3457.78,
+          "gt_to_pred_m": 2346.06,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.07
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 372.7,
+          "start_m": 341.2,
+          "gt_to_pred_m": 93.51,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 1.91
+        }
+      },
+      "city_centroid_m": 1935.7,
+      "orienternet_city_canvas_bound_m": 1825.8,
+      "ordinary_m": 945.4,
+      "mdv2_m": 21.6
+    },
+    {
+      "id": "overlay_ZLmQWroXthY",
+      "split": "test4",
+      "city": "Kansas City, Missouri, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 20.63
+        },
+        "no_open_suburb": {
+          "sym_m": 100.02,
+          "start_m": 779.58,
+          "gt_to_pred_m": 133.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 113.8
+        },
+        "no_horizon_blend": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.61
+        },
+        "no_semimarkov": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.64
+        },
+        "no_ocr_clues": {
+          "sym_m": 83.78,
+          "start_m": 768.54,
+          "gt_to_pred_m": 114.35,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.99
+        },
+        "no_highway_spine": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.55
+        },
+        "no_poi_street_vo": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.4
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.81
+        },
+        "no_boundary_clamp": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.25
+        },
+        "no_frontier_ext": {
+          "sym_m": 46.04,
+          "start_m": 217.61,
+          "gt_to_pred_m": 56.51,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.12
+        },
+        "pass1_only": {
+          "sym_m": 145.33,
+          "start_m": 779.58,
+          "gt_to_pred_m": 168.32,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.62
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1452.53,
+          "start_m": 3654.01,
+          "gt_to_pred_m": 2042.68,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.61
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 3939.2,
+          "start_m": 6189.92,
+          "gt_to_pred_m": 488.26,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.34
+        }
+      },
+      "city_centroid_m": 8981.5,
+      "orienternet_city_canvas_bound_m": 8856.1,
+      "ordinary_m": 511.3,
+      "mdv2_m": 56.3
+    },
+    {
+      "id": "overlay_jz6o-_Y6r2E",
+      "split": "test4",
+      "city": "Albuquerque, New Mexico, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "burst-corridor+timestamped-poi-street-vo",
+          "dt_s": 183.51
+        },
+        "no_open_suburb": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "pass-2-corridor+timestamped-poi-street-vo",
+          "dt_s": 86.04
+        },
+        "no_horizon_blend": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "pass-2-corridor+timestamped-poi-street-vo",
+          "dt_s": 11.07
+        },
+        "no_semimarkov": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "pass-2-corridor+timestamped-poi-street-vo",
+          "dt_s": 9.12
+        },
+        "no_ocr_clues": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "burst-corridor+timestamped-poi-street-vo",
+          "dt_s": 13.8
+        },
+        "no_highway_spine": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "burst-corridor+timestamped-poi-street-vo",
+          "dt_s": 13.74
+        },
+        "no_poi_street_vo": {
+          "sym_m": 9186.01,
+          "start_m": 9228.38,
+          "gt_to_pred_m": 9462.23,
+          "kept": "burst-corridor",
+          "dt_s": 13.86
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "semimarkov-horizon-corridor+timestamped-poi-street-vo",
+          "dt_s": 12.73
+        },
+        "no_boundary_clamp": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "burst-corridor+timestamped-poi-street-vo",
+          "dt_s": 12.92
+        },
+        "no_frontier_ext": {
+          "sym_m": 68.46,
+          "start_m": 483.23,
+          "gt_to_pred_m": 72.56,
+          "kept": "burst-corridor+timestamped-poi-street-vo",
+          "dt_s": 10.61
+        },
+        "pass1_only": {
+          "sym_m": 14635.49,
+          "start_m": 14015.64,
+          "gt_to_pred_m": 15124.27,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.06
+        },
+        "megaloc_top1_point": {
+          "sym_m": 10073.02,
+          "start_m": 9918.94,
+          "gt_to_pred_m": 10227.1,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.56
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 5796.57,
+          "start_m": 13900.76,
+          "gt_to_pred_m": 2457.18,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.09
+        }
+      },
+      "city_centroid_m": 6950.5,
+      "orienternet_city_canvas_bound_m": 6849.2,
+      "ordinary_m": 9670.8,
+      "mdv2_m": 16108.4
+    },
+    {
+      "id": "overlay_pFbUvfr8k-Q",
+      "split": "test4",
+      "city": "Trondheim, Norway",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 41.69
+        },
+        "no_open_suburb": {
+          "sym_m": 62.13,
+          "start_m": 842.28,
+          "gt_to_pred_m": 72.89,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.15
+        },
+        "no_horizon_blend": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.79
+        },
+        "no_semimarkov": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.67
+        },
+        "no_ocr_clues": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.75
+        },
+        "no_highway_spine": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.51
+        },
+        "no_poi_street_vo": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.37
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.55
+        },
+        "no_boundary_clamp": {
+          "sym_m": 21.5,
+          "start_m": 101.85,
+          "gt_to_pred_m": 20.59,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.25
+        },
+        "no_frontier_ext": {
+          "sym_m": 36.83,
+          "start_m": 101.85,
+          "gt_to_pred_m": 42.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.0
+        },
+        "pass1_only": {
+          "sym_m": 60.66,
+          "start_m": 842.28,
+          "gt_to_pred_m": 70.43,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 6.21
+        },
+        "megaloc_top1_point": {
+          "sym_m": 302.39,
+          "start_m": 1012.0,
+          "gt_to_pred_m": 584.98,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 6.19
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 700.64,
+          "start_m": 2318.55,
+          "gt_to_pred_m": 74.85,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 6.36
+        }
+      },
+      "city_centroid_m": 441.3,
+      "orienternet_city_canvas_bound_m": 388.6,
+      "ordinary_m": 207.0,
+      "mdv2_m": 40.7
+    },
+    {
+      "id": "overlay_YJmgh_0SoGs",
+      "split": "test5",
+      "city": "Melbourne, Australia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 449.16
+        },
+        "no_open_suburb": {
+          "sym_m": 49633.84,
+          "start_m": 46503.61,
+          "gt_to_pred_m": 51937.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 68.29
+        },
+        "no_horizon_blend": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 34.61
+        },
+        "no_semimarkov": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 30.37
+        },
+        "no_ocr_clues": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 13.71
+        },
+        "no_highway_spine": {
+          "sym_m": 3021.27,
+          "start_m": 7150.52,
+          "gt_to_pred_m": 3856.97,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 21.59
+        },
+        "no_poi_street_vo": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 20.32
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 19.77
+        },
+        "no_boundary_clamp": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 21.47
+        },
+        "no_frontier_ext": {
+          "sym_m": 67.79,
+          "start_m": 642.24,
+          "gt_to_pred_m": 58.84,
+          "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+          "dt_s": 16.91
+        },
+        "pass1_only": {
+          "sym_m": 51264.32,
+          "start_m": 48676.02,
+          "gt_to_pred_m": 53822.22,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 8.55
+        },
+        "megaloc_top1_point": {
+          "sym_m": 49544.02,
+          "start_m": 46811.37,
+          "gt_to_pred_m": 52276.67,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.55
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 35412.09,
+          "start_m": 48676.02,
+          "gt_to_pred_m": 31065.79,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.75
+        }
+      },
+      "city_centroid_m": 36215.2,
+      "orienternet_city_canvas_bound_m": 36081.3,
+      "ordinary_m": 1345.9,
+      "mdv2_m": 828.0
+    },
+    {
+      "id": "overlay_FPQyfJsbjWM",
+      "split": "test5",
+      "city": "Rotterdam, Netherlands",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 59.98
+        },
+        "no_open_suburb": {
+          "sym_m": 221.73,
+          "start_m": 546.05,
+          "gt_to_pred_m": 316.38,
+          "kept": "pass-2-corridor",
+          "dt_s": 43.24
+        },
+        "no_horizon_blend": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.48
+        },
+        "no_semimarkov": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.65
+        },
+        "no_ocr_clues": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.27
+        },
+        "no_highway_spine": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.77
+        },
+        "no_poi_street_vo": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.33
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.33
+        },
+        "no_boundary_clamp": {
+          "sym_m": 49.88,
+          "start_m": 37.72,
+          "gt_to_pred_m": 24.0,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.92
+        },
+        "no_frontier_ext": {
+          "sym_m": 138.12,
+          "start_m": 37.72,
+          "gt_to_pred_m": 188.93,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.45
+        },
+        "pass1_only": {
+          "sym_m": 221.73,
+          "start_m": 546.05,
+          "gt_to_pred_m": 316.38,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 12.47
+        },
+        "megaloc_top1_point": {
+          "sym_m": 868.12,
+          "start_m": 352.74,
+          "gt_to_pred_m": 1392.64,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.74
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 3518.44,
+          "start_m": 19146.91,
+          "gt_to_pred_m": 168.64,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.86
+        }
+      },
+      "city_centroid_m": 1077.1,
+      "orienternet_city_canvas_bound_m": 976.5,
+      "ordinary_m": 25.7,
+      "mdv2_m": 48.4
+    },
+    {
+      "id": "overlay_ml4PPnpc-Kw",
+      "split": "test5",
+      "city": "Glasgow, UK",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 288.03
+        },
+        "no_open_suburb": {
+          "sym_m": 1515.97,
+          "start_m": 9273.67,
+          "gt_to_pred_m": 2914.89,
+          "kept": "clue-corridor:ocr:Glasgow Airport",
+          "dt_s": 31.76
+        },
+        "no_horizon_blend": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 73.95
+        },
+        "no_semimarkov": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 73.36
+        },
+        "no_ocr_clues": {
+          "sym_m": 499.54,
+          "start_m": 2565.46,
+          "gt_to_pred_m": 961.95,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.25
+        },
+        "no_highway_spine": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 86.81
+        },
+        "no_poi_street_vo": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 79.82
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 423.2,
+          "start_m": 2264.2,
+          "gt_to_pred_m": 612.95,
+          "kept": "pass-2-corridor",
+          "dt_s": 18.56
+        },
+        "no_boundary_clamp": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 89.11
+        },
+        "no_frontier_ext": {
+          "sym_m": 174.46,
+          "start_m": 382.1,
+          "gt_to_pred_m": 232.13,
+          "kept": "pass-2-corridor+named-endpoint-bridge",
+          "dt_s": 92.92
+        },
+        "pass1_only": {
+          "sym_m": 367.94,
+          "start_m": 1982.28,
+          "gt_to_pred_m": 621.74,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.7
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1596.75,
+          "start_m": 5186.24,
+          "gt_to_pred_m": 3191.87,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.69
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 6289.6,
+          "start_m": 24106.8,
+          "gt_to_pred_m": 1320.93,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.21
+        }
+      },
+      "city_centroid_m": 14732.4,
+      "orienternet_city_canvas_bound_m": 14627.9,
+      "ordinary_m": 11085.0,
+      "mdv2_m": 422.9
+    },
+    {
+      "id": "overlay_kMQOOXaUBh0",
+      "split": "test5",
+      "city": "Houston, Texas, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 16.7,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.57,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 1448.59
+        },
+        "no_open_suburb": {
+          "sym_m": 16.98,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.93,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 74.63
+        },
+        "no_horizon_blend": {
+          "sym_m": 19.8,
+          "start_m": 437.54,
+          "gt_to_pred_m": 27.48,
+          "kept": "clue-corridor:ocr:Westpark Drive",
+          "dt_s": 32.15
+        },
+        "no_semimarkov": {
+          "sym_m": 19.8,
+          "start_m": 437.54,
+          "gt_to_pred_m": 27.48,
+          "kept": "clue-corridor:ocr:Westpark Drive",
+          "dt_s": 29.8
+        },
+        "no_ocr_clues": {
+          "sym_m": 16.7,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.57,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 23.52
+        },
+        "no_highway_spine": {
+          "sym_m": 16.7,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.57,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 37.47
+        },
+        "no_poi_street_vo": {
+          "sym_m": 16.7,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.57,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 36.26
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 16.7,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.57,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 27.49
+        },
+        "no_boundary_clamp": {
+          "sym_m": 16.7,
+          "start_m": 437.54,
+          "gt_to_pred_m": 26.57,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 40.86
+        },
+        "no_frontier_ext": {
+          "sym_m": 18.05,
+          "start_m": 390.3,
+          "gt_to_pred_m": 29.16,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 19.43
+        },
+        "pass1_only": {
+          "sym_m": 36687.36,
+          "start_m": 37462.23,
+          "gt_to_pred_m": 37139.55,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.83
+        },
+        "megaloc_top1_point": {
+          "sym_m": 13534.26,
+          "start_m": 13600.66,
+          "gt_to_pred_m": 13919.8,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.85
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 8183.97,
+          "start_m": 4273.78,
+          "gt_to_pred_m": 162.46,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.77
+        }
+      },
+      "city_centroid_m": 13883.9,
+      "orienternet_city_canvas_bound_m": 13765.4,
+      "ordinary_m": 7203.1,
+      "mdv2_m": 36759.1
+    },
+    {
+      "id": "overlay_VaPcyHM-Wtc",
+      "split": "test5",
+      "city": "Calgary, Canada",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 21.05
+        },
+        "no_open_suburb": {
+          "sym_m": 49.1,
+          "start_m": 614.37,
+          "gt_to_pred_m": 75.19,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.96
+        },
+        "no_horizon_blend": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.5
+        },
+        "no_semimarkov": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.32
+        },
+        "no_ocr_clues": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.15
+        },
+        "no_highway_spine": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.32
+        },
+        "no_poi_street_vo": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.87
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.8
+        },
+        "no_boundary_clamp": {
+          "sym_m": 13.72,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.74,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.43
+        },
+        "no_frontier_ext": {
+          "sym_m": 13.63,
+          "start_m": 53.47,
+          "gt_to_pred_m": 14.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.26
+        },
+        "pass1_only": {
+          "sym_m": 50.14,
+          "start_m": 614.37,
+          "gt_to_pred_m": 75.83,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.14
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1227.09,
+          "start_m": 1975.14,
+          "gt_to_pred_m": 2388.64,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.07
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 3322.53,
+          "start_m": 14386.93,
+          "gt_to_pred_m": 97.25,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.04
+        }
+      },
+      "city_centroid_m": 5363.0,
+      "orienternet_city_canvas_bound_m": 5236.6,
+      "ordinary_m": 6880.8,
+      "mdv2_m": 14.8
+    },
+    {
+      "id": "overlay_qgaSRWY8Aio",
+      "split": "test5",
+      "city": "Belgrade, Serbia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 37.9
+        },
+        "no_open_suburb": {
+          "sym_m": 182.44,
+          "start_m": 1909.01,
+          "gt_to_pred_m": 343.63,
+          "kept": "pass-2-corridor",
+          "dt_s": 31.1
+        },
+        "no_horizon_blend": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.97
+        },
+        "no_semimarkov": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.31
+        },
+        "no_ocr_clues": {
+          "sym_m": 51.19,
+          "start_m": 230.91,
+          "gt_to_pred_m": 51.22,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 28.99
+        },
+        "no_highway_spine": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.49
+        },
+        "no_poi_street_vo": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.36
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.99
+        },
+        "no_boundary_clamp": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.67
+        },
+        "no_frontier_ext": {
+          "sym_m": 27.19,
+          "start_m": 122.31,
+          "gt_to_pred_m": 29.96,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.82
+        },
+        "pass1_only": {
+          "sym_m": 36.88,
+          "start_m": 230.91,
+          "gt_to_pred_m": 42.99,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 10.47
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1039.87,
+          "start_m": 1731.91,
+          "gt_to_pred_m": 1434.33,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.67
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2447.3,
+          "start_m": 214.81,
+          "gt_to_pred_m": 127.64,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.46
+        }
+      },
+      "city_centroid_m": 8918.3,
+      "orienternet_city_canvas_bound_m": 8803.4,
+      "ordinary_m": 677.8,
+      "mdv2_m": 28.6
+    },
+    {
+      "id": "overlay_3cT07o9aXyQ",
+      "split": "test5",
+      "city": "Portland, Oregon, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 58.89
+        },
+        "no_open_suburb": {
+          "sym_m": 1373.26,
+          "start_m": 118.94,
+          "gt_to_pred_m": 2242.75,
+          "kept": "pass-2-corridor",
+          "dt_s": 41.91
+        },
+        "no_horizon_blend": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 15.6
+        },
+        "no_semimarkov": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 15.37
+        },
+        "no_ocr_clues": {
+          "sym_m": 24.06,
+          "start_m": 125.29,
+          "gt_to_pred_m": 29.62,
+          "kept": "pass-2-corridor",
+          "dt_s": 426.17
+        },
+        "no_highway_spine": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.94
+        },
+        "no_poi_street_vo": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.17
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 15.25
+        },
+        "no_boundary_clamp": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 18.13
+        },
+        "no_frontier_ext": {
+          "sym_m": 22.48,
+          "start_m": 125.29,
+          "gt_to_pred_m": 27.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.9
+        },
+        "pass1_only": {
+          "sym_m": 874.1,
+          "start_m": 118.94,
+          "gt_to_pred_m": 1389.89,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 10.27
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1971.15,
+          "start_m": 1815.28,
+          "gt_to_pred_m": 3270.05,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.14
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 4157.27,
+          "start_m": 10963.48,
+          "gt_to_pred_m": 640.57,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.11
+        }
+      },
+      "city_centroid_m": 10927.4,
+      "orienternet_city_canvas_bound_m": 10795.0,
+      "ordinary_m": 9762.5,
+      "mdv2_m": 856.5
+    },
+    {
+      "id": "overlay_zsqxTSNLw5A",
+      "split": "test5",
+      "city": "Portland, Oregon, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.75
+        },
+        "no_open_suburb": {
+          "sym_m": 30.17,
+          "start_m": 657.27,
+          "gt_to_pred_m": 47.84,
+          "kept": "pass-2-corridor",
+          "dt_s": 304.79
+        },
+        "no_horizon_blend": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.49
+        },
+        "no_semimarkov": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.45
+        },
+        "no_ocr_clues": {
+          "sym_m": 26.58,
+          "start_m": 431.9,
+          "gt_to_pred_m": 41.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 198.92
+        },
+        "no_highway_spine": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.84
+        },
+        "no_poi_street_vo": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.93
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.94
+        },
+        "no_boundary_clamp": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.0
+        },
+        "no_frontier_ext": {
+          "sym_m": 29.68,
+          "start_m": 704.56,
+          "gt_to_pred_m": 46.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.9
+        },
+        "pass1_only": {
+          "sym_m": 34.14,
+          "start_m": 506.57,
+          "gt_to_pred_m": 49.18,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.8
+        },
+        "megaloc_top1_point": {
+          "sym_m": 2261.42,
+          "start_m": 5700.03,
+          "gt_to_pred_m": 3579.98,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.41
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1478.1,
+          "start_m": 5875.31,
+          "gt_to_pred_m": 339.2,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.31
+        }
+      },
+      "city_centroid_m": 9804.5,
+      "orienternet_city_canvas_bound_m": 9699.1,
+      "ordinary_m": 10051.9,
+      "mdv2_m": 18.4
+    },
+    {
+      "id": "overlay_URC3D7Xzpq0",
+      "split": "test6",
+      "city": "Kuala Lumpur, Malaysia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.71
+        },
+        "no_open_suburb": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.28
+        },
+        "no_horizon_blend": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.49
+        },
+        "no_semimarkov": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.88
+        },
+        "no_ocr_clues": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.87
+        },
+        "no_highway_spine": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.58
+        },
+        "no_poi_street_vo": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.06
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.09
+        },
+        "no_boundary_clamp": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.04
+        },
+        "no_frontier_ext": {
+          "sym_m": 17.99,
+          "start_m": 311.96,
+          "gt_to_pred_m": 24.16,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.38
+        },
+        "pass1_only": {
+          "sym_m": 70.75,
+          "start_m": 1203.67,
+          "gt_to_pred_m": 109.73,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.89
+        },
+        "megaloc_top1_point": {
+          "sym_m": 734.16,
+          "start_m": 2853.08,
+          "gt_to_pred_m": 1435.42,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.32
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1871.83,
+          "start_m": 9024.62,
+          "gt_to_pred_m": 101.16,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.64
+        }
+      },
+      "city_centroid_m": 7027.1,
+      "orienternet_city_canvas_bound_m": 6892.5,
+      "ordinary_m": 3959.1,
+      "mdv2_m": 15.5
+    },
+    {
+      "id": "overlay_lc2YfKXCUv8",
+      "split": "test6",
+      "city": "Bangkok, Thailand",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 73.0
+        },
+        "no_open_suburb": {
+          "sym_m": 16836.6,
+          "start_m": 17808.19,
+          "gt_to_pred_m": 16705.85,
+          "kept": "pass-2-corridor",
+          "dt_s": 57.14
+        },
+        "no_horizon_blend": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 22.94
+        },
+        "no_semimarkov": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 21.54
+        },
+        "no_ocr_clues": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 21.73
+        },
+        "no_highway_spine": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 14.08
+        },
+        "no_poi_street_vo": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 15.27
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 22033.68,
+          "start_m": 22622.27,
+          "gt_to_pred_m": 22117.34,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 12.48
+        },
+        "no_boundary_clamp": {
+          "sym_m": 15151.91,
+          "start_m": 16165.78,
+          "gt_to_pred_m": 15049.1,
+          "kept": "burst-corridor",
+          "dt_s": 13.98
+        },
+        "no_frontier_ext": {
+          "sym_m": 22033.68,
+          "start_m": 22622.27,
+          "gt_to_pred_m": 22117.34,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 12.36
+        },
+        "pass1_only": {
+          "sym_m": 17456.96,
+          "start_m": 17784.11,
+          "gt_to_pred_m": 17573.76,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.47
+        },
+        "megaloc_top1_point": {
+          "sym_m": 12372.13,
+          "start_m": 12864.39,
+          "gt_to_pred_m": 12527.44,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.05
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 8534.9,
+          "start_m": 19738.2,
+          "gt_to_pred_m": 1823.53,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.06
+        }
+      },
+      "city_centroid_m": 9180.7,
+      "orienternet_city_canvas_bound_m": 9084.7,
+      "ordinary_m": 10251.1,
+      "mdv2_m": 9986.3
+    },
+    {
+      "id": "overlay_h1wnOrVzgKg",
+      "split": "test6",
+      "city": "Santiago, Chile",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 65.41
+        },
+        "no_open_suburb": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 76.74
+        },
+        "no_horizon_blend": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.98
+        },
+        "no_semimarkov": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.88
+        },
+        "no_ocr_clues": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.42
+        },
+        "no_highway_spine": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.21
+        },
+        "no_poi_street_vo": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.77
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.55
+        },
+        "no_boundary_clamp": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.07
+        },
+        "no_frontier_ext": {
+          "sym_m": 31.58,
+          "start_m": 129.01,
+          "gt_to_pred_m": 51.2,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.96
+        },
+        "pass1_only": {
+          "sym_m": 398.07,
+          "start_m": 1374.17,
+          "gt_to_pred_m": 543.22,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.14
+        },
+        "megaloc_top1_point": {
+          "sym_m": 610.47,
+          "start_m": 1963.56,
+          "gt_to_pred_m": 1202.12,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.07
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2089.78,
+          "start_m": 10547.26,
+          "gt_to_pred_m": 39.75,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.78
+        }
+      },
+      "city_centroid_m": 4647.5,
+      "orienternet_city_canvas_bound_m": 4537.8,
+      "ordinary_m": 1954.4,
+      "mdv2_m": 150.1
+    },
+    {
+      "id": "overlay_XZrRUsdupM8",
+      "split": "test6",
+      "city": "Toronto, Ontario, Canada",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 98.63,
+          "start_m": 255.21,
+          "gt_to_pred_m": 47.84,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 111.53
+        },
+        "no_open_suburb": {
+          "sym_m": 11003.41,
+          "start_m": 10734.02,
+          "gt_to_pred_m": 10765.5,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 112.07
+        },
+        "no_horizon_blend": {
+          "sym_m": 112.38,
+          "start_m": 60.46,
+          "gt_to_pred_m": 66.77,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 9.74
+        },
+        "no_semimarkov": {
+          "sym_m": 11319.39,
+          "start_m": 11424.97,
+          "gt_to_pred_m": 11298.49,
+          "kept": "clue-corridor:Mississauga",
+          "dt_s": 10.6
+        },
+        "no_ocr_clues": {
+          "sym_m": 11003.41,
+          "start_m": 10734.02,
+          "gt_to_pred_m": 10765.5,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 7.92
+        },
+        "no_highway_spine": {
+          "sym_m": 98.63,
+          "start_m": 255.21,
+          "gt_to_pred_m": 47.84,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 12.13
+        },
+        "no_poi_street_vo": {
+          "sym_m": 98.63,
+          "start_m": 255.21,
+          "gt_to_pred_m": 47.84,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 13.13
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 98.63,
+          "start_m": 255.21,
+          "gt_to_pred_m": 47.84,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 13.79
+        },
+        "no_boundary_clamp": {
+          "sym_m": 98.63,
+          "start_m": 255.21,
+          "gt_to_pred_m": 47.84,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 13.91
+        },
+        "no_frontier_ext": {
+          "sym_m": 98.63,
+          "start_m": 255.21,
+          "gt_to_pred_m": 47.84,
+          "kept": "clue-corridor:ocr:Metcalfe",
+          "dt_s": 13.44
+        },
+        "pass1_only": {
+          "sym_m": 11981.59,
+          "start_m": 12191.86,
+          "gt_to_pred_m": 11941.0,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.07
+        },
+        "megaloc_top1_point": {
+          "sym_m": 12196.36,
+          "start_m": 12196.72,
+          "gt_to_pred_m": 12215.56,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.1
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 17505.34,
+          "start_m": 12202.42,
+          "gt_to_pred_m": 12215.56,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.13
+        }
+      },
+      "city_centroid_m": 28431.8,
+      "orienternet_city_canvas_bound_m": 28306.8,
+      "ordinary_m": 26754.8,
+      "mdv2_m": 28017.8
+    },
+    {
+      "id": "overlay_bQI9M_lpBEM",
+      "split": "test6",
+      "city": "Athens, Greece",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 26.95
+        },
+        "no_open_suburb": {
+          "sym_m": 66.5,
+          "start_m": 642.66,
+          "gt_to_pred_m": 57.25,
+          "kept": "pass-2-corridor",
+          "dt_s": 70.42
+        },
+        "no_horizon_blend": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.19
+        },
+        "no_semimarkov": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.04
+        },
+        "no_ocr_clues": {
+          "sym_m": 65.11,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 49.42
+        },
+        "no_highway_spine": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.28
+        },
+        "no_poi_street_vo": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.0
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.39
+        },
+        "no_boundary_clamp": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 4.31
+        },
+        "no_frontier_ext": {
+          "sym_m": 64.88,
+          "start_m": 642.66,
+          "gt_to_pred_m": 54.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 3.96
+        },
+        "pass1_only": {
+          "sym_m": 816.7,
+          "start_m": 689.47,
+          "gt_to_pred_m": 1216.46,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.13
+        },
+        "megaloc_top1_point": {
+          "sym_m": 750.19,
+          "start_m": 822.07,
+          "gt_to_pred_m": 1187.57,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.16
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 6688.66,
+          "start_m": 689.47,
+          "gt_to_pred_m": 86.88,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.57
+        }
+      },
+      "city_centroid_m": 18816.2,
+      "orienternet_city_canvas_bound_m": 18696.0,
+      "ordinary_m": 18272.3,
+      "mdv2_m": 16.2
+    },
+    {
+      "id": "overlay_hjkt-LEF4UU",
+      "split": "test6",
+      "city": "Santiago, Chile",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 55.28
+        },
+        "no_open_suburb": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 104.11
+        },
+        "no_horizon_blend": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 14.96
+        },
+        "no_semimarkov": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 14.34
+        },
+        "no_ocr_clues": {
+          "sym_m": 17423.24,
+          "start_m": 17799.88,
+          "gt_to_pred_m": 17278.42,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 10.75
+        },
+        "no_highway_spine": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 16.86
+        },
+        "no_poi_street_vo": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 16.81
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 14.68
+        },
+        "no_boundary_clamp": {
+          "sym_m": 236.62,
+          "start_m": 56.53,
+          "gt_to_pred_m": 91.1,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 16.84
+        },
+        "no_frontier_ext": {
+          "sym_m": 113.01,
+          "start_m": 56.53,
+          "gt_to_pred_m": 215.58,
+          "kept": "clue-corridor:ocr:La Portada",
+          "dt_s": 17.5
+        },
+        "pass1_only": {
+          "sym_m": 11231.24,
+          "start_m": 11245.82,
+          "gt_to_pred_m": 11311.68,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.28
+        },
+        "megaloc_top1_point": {
+          "sym_m": 9059.2,
+          "start_m": 9191.43,
+          "gt_to_pred_m": 9131.54,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.23
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 7391.13,
+          "start_m": 12215.83,
+          "gt_to_pred_m": 3969.35,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.18
+        }
+      },
+      "city_centroid_m": 8580.7,
+      "orienternet_city_canvas_bound_m": 8463.7,
+      "ordinary_m": 10814.4,
+      "mdv2_m": 11304.7
+    },
+    {
+      "id": "overlay_nlQdg-FiNns",
+      "split": "test6",
+      "city": "Mexico City, Mexico",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 88.87
+        },
+        "no_open_suburb": {
+          "sym_m": 30.77,
+          "start_m": 194.9,
+          "gt_to_pred_m": 20.64,
+          "kept": "pass-2-corridor",
+          "dt_s": 95.4
+        },
+        "no_horizon_blend": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.39
+        },
+        "no_semimarkov": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.28
+        },
+        "no_ocr_clues": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 20.71
+        },
+        "no_highway_spine": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.88
+        },
+        "no_poi_street_vo": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.66
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.1
+        },
+        "no_boundary_clamp": {
+          "sym_m": 30.03,
+          "start_m": 88.85,
+          "gt_to_pred_m": 26.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.02
+        },
+        "no_frontier_ext": {
+          "sym_m": 183.4,
+          "start_m": 1275.54,
+          "gt_to_pred_m": 19.17,
+          "kept": "pass-2-corridor",
+          "dt_s": 54.43
+        },
+        "pass1_only": {
+          "sym_m": 687.01,
+          "start_m": 574.2,
+          "gt_to_pred_m": 186.08,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 9.75
+        },
+        "megaloc_top1_point": {
+          "sym_m": 426.86,
+          "start_m": 1615.05,
+          "gt_to_pred_m": 807.31,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.16
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2234.66,
+          "start_m": 7748.45,
+          "gt_to_pred_m": 117.98,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.13
+        }
+      },
+      "city_centroid_m": 1529.3,
+      "orienternet_city_canvas_bound_m": 1432.7,
+      "ordinary_m": 247.6,
+      "mdv2_m": 382.0
+    },
+    {
+      "id": "overlay_MR4dqJcW4Ao",
+      "split": "test6",
+      "city": "Bengaluru, India",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 198.27
+        },
+        "no_open_suburb": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 42.6
+        },
+        "no_horizon_blend": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 10.71
+        },
+        "no_semimarkov": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 10.52
+        },
+        "no_ocr_clues": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 12.38
+        },
+        "no_highway_spine": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 14.92
+        },
+        "no_poi_street_vo": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 14.93
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 4615.09,
+          "start_m": 5349.53,
+          "gt_to_pred_m": 4737.55,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.68
+        },
+        "no_boundary_clamp": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 14.96
+        },
+        "no_frontier_ext": {
+          "sym_m": 126.92,
+          "start_m": 99.85,
+          "gt_to_pred_m": 106.63,
+          "kept": "burst-corridor+osm-vo-completion",
+          "dt_s": 12.95
+        },
+        "pass1_only": {
+          "sym_m": 5967.82,
+          "start_m": 5261.14,
+          "gt_to_pred_m": 6355.64,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.24
+        },
+        "megaloc_top1_point": {
+          "sym_m": 12034.68,
+          "start_m": 11534.78,
+          "gt_to_pred_m": 12534.57,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.14
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 7907.03,
+          "start_m": 9318.56,
+          "gt_to_pred_m": 1201.63,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.11
+        }
+      },
+      "city_centroid_m": 18337.9,
+      "orienternet_city_canvas_bound_m": 18236.9,
+      "ordinary_m": 12469.1,
+      "mdv2_m": 11896.1
+    },
+    {
+      "id": "overlay_wSqv89xOGoM",
+      "split": "test7",
+      "city": "Auckland, New Zealand",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 32.08
+        },
+        "no_open_suburb": {
+          "sym_m": 10.08,
+          "start_m": 23.13,
+          "gt_to_pred_m": 10.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 306.78
+        },
+        "no_horizon_blend": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.76
+        },
+        "no_semimarkov": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.58
+        },
+        "no_ocr_clues": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 18.69
+        },
+        "no_highway_spine": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.68
+        },
+        "no_poi_street_vo": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.49
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.5
+        },
+        "no_boundary_clamp": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.52
+        },
+        "no_frontier_ext": {
+          "sym_m": 15.2,
+          "start_m": 23.13,
+          "gt_to_pred_m": 14.33,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.45
+        },
+        "pass1_only": {
+          "sym_m": 48.97,
+          "start_m": 181.64,
+          "gt_to_pred_m": 78.43,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 11.48
+        },
+        "megaloc_top1_point": {
+          "sym_m": 506.02,
+          "start_m": 790.7,
+          "gt_to_pred_m": 820.85,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.84
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2194.89,
+          "start_m": 2363.18,
+          "gt_to_pred_m": 307.04,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        }
+      },
+      "city_centroid_m": 4680.2,
+      "orienternet_city_canvas_bound_m": 4549.9,
+      "ordinary_m": 24.8,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_4jV1vZLJpNM",
+      "split": "test7",
+      "city": "S\u00e3o Paulo, Brazil",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 11.03,
+          "start_m": 42.32,
+          "gt_to_pred_m": 10.95,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 66.55
+        },
+        "no_open_suburb": {
+          "sym_m": 2474476.13,
+          "start_m": 2475615.32,
+          "gt_to_pred_m": 2474549.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.19
+        },
+        "no_horizon_blend": {
+          "sym_m": 7450.64,
+          "start_m": 8161.24,
+          "gt_to_pred_m": 7465.84,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 265.72
+        },
+        "no_semimarkov": {
+          "sym_m": 7450.64,
+          "start_m": 8161.24,
+          "gt_to_pred_m": 7465.84,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 17.78
+        },
+        "no_ocr_clues": {
+          "sym_m": 11.03,
+          "start_m": 42.32,
+          "gt_to_pred_m": 10.95,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 14.34
+        },
+        "no_highway_spine": {
+          "sym_m": 11.03,
+          "start_m": 42.32,
+          "gt_to_pred_m": 10.95,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 18.58
+        },
+        "no_poi_street_vo": {
+          "sym_m": 11.03,
+          "start_m": 42.32,
+          "gt_to_pred_m": 10.95,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 18.46
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 11.03,
+          "start_m": 42.32,
+          "gt_to_pred_m": 10.95,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 18.52
+        },
+        "no_boundary_clamp": {
+          "sym_m": 11.03,
+          "start_m": 42.32,
+          "gt_to_pred_m": 10.95,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 18.98
+        },
+        "no_frontier_ext": {
+          "sym_m": 7450.64,
+          "start_m": 8161.24,
+          "gt_to_pred_m": 7465.84,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 17.93
+        },
+        "pass1_only": {
+          "sym_m": 2474506.0,
+          "start_m": 2475615.32,
+          "gt_to_pred_m": 2474635.81,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 9.43
+        },
+        "megaloc_top1_point": {
+          "sym_m": 2474249.91,
+          "start_m": 2475075.07,
+          "gt_to_pred_m": 2474546.69,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.36
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2467740.55,
+          "start_m": 2467731.91,
+          "gt_to_pred_m": 2463771.0,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 4.18
+        }
+      },
+      "city_centroid_m": 2475071.3,
+      "orienternet_city_canvas_bound_m": 2474974.0,
+      "ordinary_m": 6852.2,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_UCsjtfM6v6o",
+      "split": "test7",
+      "city": "Christchurch, New Zealand",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 144.46
+        },
+        "no_open_suburb": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 37.98
+        },
+        "no_horizon_blend": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.19
+        },
+        "no_semimarkov": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.15
+        },
+        "no_ocr_clues": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 41.08
+        },
+        "no_highway_spine": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.48
+        },
+        "no_poi_street_vo": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.11
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.76
+        },
+        "no_boundary_clamp": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.0
+        },
+        "no_frontier_ext": {
+          "sym_m": 764.97,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1477.12,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.07
+        },
+        "pass1_only": {
+          "sym_m": 948.84,
+          "start_m": 88.96,
+          "gt_to_pred_m": 1834.42,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.05
+        },
+        "megaloc_top1_point": {
+          "sym_m": 783.72,
+          "start_m": 761.61,
+          "gt_to_pred_m": 1561.9,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.91
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1982.22,
+          "start_m": 88.96,
+          "gt_to_pred_m": 155.52,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.82
+        }
+      },
+      "city_centroid_m": 9027.3,
+      "orienternet_city_canvas_bound_m": 8892.6,
+      "ordinary_m": 754.0,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_EzwZet8HPbk",
+      "split": "test7",
+      "city": "Madrid, Spain",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 339.3
+        },
+        "no_open_suburb": {
+          "sym_m": 39702.9,
+          "start_m": 39264.05,
+          "gt_to_pred_m": 39397.42,
+          "kept": "semimarkov-horizon-corridor",
+          "dt_s": 27.74
+        },
+        "no_horizon_blend": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 43.13
+        },
+        "no_semimarkov": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 23.37
+        },
+        "no_ocr_clues": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 52.05
+        },
+        "no_highway_spine": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 23.71
+        },
+        "no_poi_street_vo": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 23.67
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 23.77
+        },
+        "no_boundary_clamp": {
+          "sym_m": 19310.25,
+          "start_m": 18833.84,
+          "gt_to_pred_m": 18978.11,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 24.11
+        },
+        "no_frontier_ext": {
+          "sym_m": 19605.84,
+          "start_m": 19415.4,
+          "gt_to_pred_m": 19456.38,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 18.95
+        },
+        "pass1_only": {
+          "sym_m": 42848.22,
+          "start_m": 43117.94,
+          "gt_to_pred_m": 42887.5,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 12.3
+        },
+        "megaloc_top1_point": {
+          "sym_m": 51810.44,
+          "start_m": 51805.05,
+          "gt_to_pred_m": 51950.19,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.76
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 28585.19,
+          "start_m": 19937.62,
+          "gt_to_pred_m": 18925.77,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        }
+      },
+      "city_centroid_m": 45148.7,
+      "orienternet_city_canvas_bound_m": 45013.1,
+      "ordinary_m": 19896.5,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_m5v6wZ3AXQ4",
+      "split": "test7",
+      "city": "Austin, Texas, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 218.44
+        },
+        "no_open_suburb": {
+          "sym_m": 377.2,
+          "start_m": 1228.17,
+          "gt_to_pred_m": 463.04,
+          "kept": "pass-2-corridor",
+          "dt_s": 30.2
+        },
+        "no_horizon_blend": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.2
+        },
+        "no_semimarkov": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.61
+        },
+        "no_ocr_clues": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.48
+        },
+        "no_highway_spine": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.95
+        },
+        "no_poi_street_vo": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.77
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.86
+        },
+        "no_boundary_clamp": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.83
+        },
+        "no_frontier_ext": {
+          "sym_m": 21.66,
+          "start_m": 185.83,
+          "gt_to_pred_m": 30.81,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.73
+        },
+        "pass1_only": {
+          "sym_m": 67.19,
+          "start_m": 777.91,
+          "gt_to_pred_m": 116.0,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.62
+        },
+        "megaloc_top1_point": {
+          "sym_m": 428.84,
+          "start_m": 1467.82,
+          "gt_to_pred_m": 772.5,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2640.61,
+          "start_m": 15823.92,
+          "gt_to_pred_m": 72.87,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.77
+        }
+      },
+      "city_centroid_m": 757.2,
+      "orienternet_city_canvas_bound_m": 647.0,
+      "ordinary_m": 35.1,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_i982teof6Ws",
+      "split": "test7",
+      "city": "Milan, Italy",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 841.81
+        },
+        "no_open_suburb": {
+          "sym_m": 18402.66,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 51.87
+        },
+        "no_horizon_blend": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.17
+        },
+        "no_semimarkov": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.5
+        },
+        "no_ocr_clues": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.64
+        },
+        "no_highway_spine": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.73
+        },
+        "no_poi_street_vo": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.56
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.49
+        },
+        "no_boundary_clamp": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.65
+        },
+        "no_frontier_ext": {
+          "sym_m": 18402.67,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.12
+        },
+        "pass1_only": {
+          "sym_m": 18397.81,
+          "start_m": 18786.5,
+          "gt_to_pred_m": 18712.21,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.77
+        },
+        "megaloc_top1_point": {
+          "sym_m": 18334.38,
+          "start_m": 18746.59,
+          "gt_to_pred_m": 18672.21,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.83
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 7490.05,
+          "start_m": 18765.07,
+          "gt_to_pred_m": 541.11,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.84
+        }
+      },
+      "city_centroid_m": 18771.0,
+      "orienternet_city_canvas_bound_m": 18646.9,
+      "ordinary_m": 14116.2,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_PrqZ8jHm3gM",
+      "split": "test7",
+      "city": "Abu Dhabi, UAE",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 16.99
+        },
+        "no_open_suburb": {
+          "sym_m": 831.25,
+          "start_m": 5422.74,
+          "gt_to_pred_m": 1634.77,
+          "kept": "pass-2-corridor",
+          "dt_s": 56.94
+        },
+        "no_horizon_blend": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.11
+        },
+        "no_semimarkov": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.69
+        },
+        "no_ocr_clues": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.9
+        },
+        "no_highway_spine": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.67
+        },
+        "no_poi_street_vo": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.67
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.7
+        },
+        "no_boundary_clamp": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.68
+        },
+        "no_frontier_ext": {
+          "sym_m": 24.97,
+          "start_m": 232.3,
+          "gt_to_pred_m": 32.97,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.66
+        },
+        "pass1_only": {
+          "sym_m": 28.64,
+          "start_m": 303.15,
+          "gt_to_pred_m": 39.3,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.78
+        },
+        "megaloc_top1_point": {
+          "sym_m": 2156.68,
+          "start_m": 10407.66,
+          "gt_to_pred_m": 4226.15,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 138.85,
+          "start_m": 4568.05,
+          "gt_to_pred_m": 98.2,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.77
+        }
+      },
+      "city_centroid_m": 8143.0,
+      "orienternet_city_canvas_bound_m": 8028.5,
+      "ordinary_m": 2191.5,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_4u-39w0TdYo",
+      "split": "test7",
+      "city": "Dallas, Texas, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 1843.12
+        },
+        "no_open_suburb": {
+          "sym_m": 21409.5,
+          "start_m": 27176.8,
+          "gt_to_pred_m": 23045.96,
+          "kept": "clue-corridor:ocr:Pleasant Run",
+          "dt_s": 108.77
+        },
+        "no_horizon_blend": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 30.06
+        },
+        "no_semimarkov": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 32.26
+        },
+        "no_ocr_clues": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 23.04
+        },
+        "no_highway_spine": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 34.83
+        },
+        "no_poi_street_vo": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 35.01
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 35.56
+        },
+        "no_boundary_clamp": {
+          "sym_m": 8665.85,
+          "start_m": 19571.13,
+          "gt_to_pred_m": 11849.28,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 35.62
+        },
+        "no_frontier_ext": {
+          "sym_m": 10217.65,
+          "start_m": 20005.81,
+          "gt_to_pred_m": 13120.22,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 23.04
+        },
+        "pass1_only": {
+          "sym_m": 10198.09,
+          "start_m": 20005.81,
+          "gt_to_pred_m": 13122.92,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 10.47
+        },
+        "megaloc_top1_point": {
+          "sym_m": 15067.33,
+          "start_m": 25403.69,
+          "gt_to_pred_m": 18241.5,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.52
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 14685.0,
+          "start_m": 28674.0,
+          "gt_to_pred_m": 12032.72,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.62
+        }
+      },
+      "city_centroid_m": 22700.2,
+      "orienternet_city_canvas_bound_m": 22570.6,
+      "ordinary_m": 17375.0,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_5G9E68RTHw4",
+      "split": "test7",
+      "city": "Curitiba, Brazil",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 20.48
+        },
+        "no_open_suburb": {
+          "sym_m": 28.42,
+          "start_m": 368.13,
+          "gt_to_pred_m": 15.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 156.45
+        },
+        "no_horizon_blend": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.12
+        },
+        "no_semimarkov": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.91
+        },
+        "no_ocr_clues": {
+          "sym_m": 28.42,
+          "start_m": 368.13,
+          "gt_to_pred_m": 15.94,
+          "kept": "pass-2-corridor",
+          "dt_s": 10.13
+        },
+        "no_highway_spine": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.63
+        },
+        "no_poi_street_vo": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.29
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.31
+        },
+        "no_boundary_clamp": {
+          "sym_m": 20.59,
+          "start_m": 368.13,
+          "gt_to_pred_m": 18.58,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.31
+        },
+        "no_frontier_ext": {
+          "sym_m": 21.16,
+          "start_m": 368.13,
+          "gt_to_pred_m": 19.01,
+          "kept": "pass-2-corridor",
+          "dt_s": 239.84
+        },
+        "pass1_only": {
+          "sym_m": 56.4,
+          "start_m": 375.17,
+          "gt_to_pred_m": 26.19,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.38
+        },
+        "megaloc_top1_point": {
+          "sym_m": 363.21,
+          "start_m": 2172.41,
+          "gt_to_pred_m": 684.83,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.82
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 383.99,
+          "start_m": 5377.65,
+          "gt_to_pred_m": 89.77,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        }
+      },
+      "city_centroid_m": 2804.1,
+      "orienternet_city_canvas_bound_m": 2672.0,
+      "ordinary_m": 1183.6,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_q5nDXvi9E3M",
+      "split": "test7",
+      "city": "Istanbul, Turkey",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 51.52
+        },
+        "no_open_suburb": {
+          "sym_m": 1039.03,
+          "start_m": 1687.83,
+          "gt_to_pred_m": 1411.23,
+          "kept": "pass-2-corridor",
+          "dt_s": 461.51
+        },
+        "no_horizon_blend": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.86
+        },
+        "no_semimarkov": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.5
+        },
+        "no_ocr_clues": {
+          "sym_m": 1039.03,
+          "start_m": 1687.83,
+          "gt_to_pred_m": 1411.23,
+          "kept": "pass-2-corridor",
+          "dt_s": 14.51
+        },
+        "no_highway_spine": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.92
+        },
+        "no_poi_street_vo": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.98
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.66
+        },
+        "no_boundary_clamp": {
+          "sym_m": 533.53,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.57,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.96
+        },
+        "no_frontier_ext": {
+          "sym_m": 534.74,
+          "start_m": 1693.98,
+          "gt_to_pred_m": 431.88,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.54
+        },
+        "pass1_only": {
+          "sym_m": 1039.03,
+          "start_m": 1687.83,
+          "gt_to_pred_m": 1411.23,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.7
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1326.14,
+          "start_m": 521.62,
+          "gt_to_pred_m": 2130.66,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.8
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 4843.61,
+          "start_m": 581.44,
+          "gt_to_pred_m": 177.33,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.83
+        }
+      },
+      "city_centroid_m": 18392.5,
+      "orienternet_city_canvas_bound_m": 18294.7,
+      "ordinary_m": 15042.0,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_8ZxgAunKE2g",
+      "split": "test7",
+      "city": "Nagoya, Japan",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 51.66
+        },
+        "no_open_suburb": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 46.24
+        },
+        "no_horizon_blend": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.52
+        },
+        "no_semimarkov": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.26
+        },
+        "no_ocr_clues": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.24
+        },
+        "no_highway_spine": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.27
+        },
+        "no_poi_street_vo": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.27
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.27
+        },
+        "no_boundary_clamp": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.27
+        },
+        "no_frontier_ext": {
+          "sym_m": 15.13,
+          "start_m": 4.05,
+          "gt_to_pred_m": 14.76,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.58
+        },
+        "pass1_only": {
+          "sym_m": 30.92,
+          "start_m": 42.21,
+          "gt_to_pred_m": 16.48,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.89
+        },
+        "megaloc_top1_point": {
+          "sym_m": 347.06,
+          "start_m": 418.31,
+          "gt_to_pred_m": 686.91,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.85
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 741.7,
+          "start_m": 3.17,
+          "gt_to_pred_m": 22.12,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.86
+        }
+      },
+      "city_centroid_m": 2000.6,
+      "orienternet_city_canvas_bound_m": 1889.5,
+      "ordinary_m": 1180.7,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_LZ1bvuAaXPM",
+      "split": "test7",
+      "city": "Boston, Massachusetts, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 34.15
+        },
+        "no_open_suburb": {
+          "sym_m": 66905.58,
+          "start_m": 68474.43,
+          "gt_to_pred_m": 67238.77,
+          "kept": "pass-2-corridor",
+          "dt_s": 82.75
+        },
+        "no_horizon_blend": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.81
+        },
+        "no_semimarkov": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.62
+        },
+        "no_ocr_clues": {
+          "sym_m": 66905.58,
+          "start_m": 68474.43,
+          "gt_to_pred_m": 67238.77,
+          "kept": "pass-2-corridor",
+          "dt_s": 18.6
+        },
+        "no_highway_spine": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.82
+        },
+        "no_poi_street_vo": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.54
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.33
+        },
+        "no_boundary_clamp": {
+          "sym_m": 13.42,
+          "start_m": 20.51,
+          "gt_to_pred_m": 11.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.47
+        },
+        "no_frontier_ext": {
+          "sym_m": 51.91,
+          "start_m": 20.51,
+          "gt_to_pred_m": 90.65,
+          "kept": "pass-2-corridor",
+          "dt_s": 9.11
+        },
+        "pass1_only": {
+          "sym_m": 66905.58,
+          "start_m": 68474.43,
+          "gt_to_pred_m": 67238.77,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 5.73
+        },
+        "megaloc_top1_point": {
+          "sym_m": 59798.43,
+          "start_m": 61698.3,
+          "gt_to_pred_m": 60430.17,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.85
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 51150.14,
+          "start_m": 59709.1,
+          "gt_to_pred_m": 43580.43,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.83
+        }
+      },
+      "city_centroid_m": 55847.7,
+      "orienternet_city_canvas_bound_m": 55730.2,
+      "ordinary_m": 57848.5,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_Ou9a-lQwEBE",
+      "split": "test7",
+      "city": "Fukuoka, Japan",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 444.63
+        },
+        "no_open_suburb": {
+          "sym_m": 47434.89,
+          "start_m": 46539.53,
+          "gt_to_pred_m": 48094.23,
+          "kept": "pass-2-corridor",
+          "dt_s": 98.41
+        },
+        "no_horizon_blend": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 22.12
+        },
+        "no_semimarkov": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 22.28
+        },
+        "no_ocr_clues": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 19.75
+        },
+        "no_highway_spine": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 24.55
+        },
+        "no_poi_street_vo": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 24.5
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 24.35
+        },
+        "no_boundary_clamp": {
+          "sym_m": 570.57,
+          "start_m": 1997.17,
+          "gt_to_pred_m": 664.36,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 24.47
+        },
+        "no_frontier_ext": {
+          "sym_m": 4764.73,
+          "start_m": 5252.0,
+          "gt_to_pred_m": 4871.18,
+          "kept": "seed-corridor (low-cosine recovery)",
+          "dt_s": 17.22
+        },
+        "pass1_only": {
+          "sym_m": 47348.6,
+          "start_m": 46694.47,
+          "gt_to_pred_m": 48071.34,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.13
+        },
+        "megaloc_top1_point": {
+          "sym_m": 41303.94,
+          "start_m": 40551.2,
+          "gt_to_pred_m": 42056.67,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.77
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 31399.35,
+          "start_m": 38960.15,
+          "gt_to_pred_m": 24791.53,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.77
+        }
+      },
+      "city_centroid_m": 28258.4,
+      "orienternet_city_canvas_bound_m": 28128.8,
+      "ordinary_m": 4503.5,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_vcaeVXQILcc",
+      "split": "test7",
+      "city": "Helsinki, Finland",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 55.83
+        },
+        "no_open_suburb": {
+          "sym_m": 41.06,
+          "start_m": 609.35,
+          "gt_to_pred_m": 72.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 121.99
+        },
+        "no_horizon_blend": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.37
+        },
+        "no_semimarkov": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.48
+        },
+        "no_ocr_clues": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.14
+        },
+        "no_highway_spine": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.12
+        },
+        "no_poi_street_vo": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.14
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.11
+        },
+        "no_boundary_clamp": {
+          "sym_m": 7.96,
+          "start_m": 4.58,
+          "gt_to_pred_m": 9.06,
+          "kept": "pass-2-corridor",
+          "dt_s": 13.13
+        },
+        "no_frontier_ext": {
+          "sym_m": 13.74,
+          "start_m": 66.82,
+          "gt_to_pred_m": 16.42,
+          "kept": "pass-2-corridor",
+          "dt_s": 48.41
+        },
+        "pass1_only": {
+          "sym_m": 2346.35,
+          "start_m": 1820.43,
+          "gt_to_pred_m": 2879.89,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 12.19
+        },
+        "megaloc_top1_point": {
+          "sym_m": 509.81,
+          "start_m": 938.48,
+          "gt_to_pred_m": 875.66,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.8
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 1718.08,
+          "start_m": 4.58,
+          "gt_to_pred_m": 36.37,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.76
+        }
+      },
+      "city_centroid_m": 1807.0,
+      "orienternet_city_canvas_bound_m": 1684.2,
+      "ordinary_m": 427.9,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_lcC7lRt9ARM",
+      "split": "test7",
+      "city": "Las Vegas, Nevada, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 51.84
+        },
+        "no_open_suburb": {
+          "sym_m": 112.08,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.56,
+          "kept": "pass-2-corridor",
+          "dt_s": 164.57
+        },
+        "no_horizon_blend": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.46
+        },
+        "no_semimarkov": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.26
+        },
+        "no_ocr_clues": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.62
+        },
+        "no_highway_spine": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.67
+        },
+        "no_poi_street_vo": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.66
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.63
+        },
+        "no_boundary_clamp": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.63
+        },
+        "no_frontier_ext": {
+          "sym_m": 100.86,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 20.26,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.61
+        },
+        "pass1_only": {
+          "sym_m": 175.36,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 98.47,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.92
+        },
+        "megaloc_top1_point": {
+          "sym_m": 262.14,
+          "start_m": 1141.43,
+          "gt_to_pred_m": 524.25,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.81
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 510.53,
+          "start_m": 1183.66,
+          "gt_to_pred_m": 79.49,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.82
+        }
+      },
+      "city_centroid_m": 3773.3,
+      "orienternet_city_canvas_bound_m": 3646.2,
+      "ordinary_m": 315.9,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_uJKYDWyc5MI",
+      "split": "test7",
+      "city": "Johor Bahru, Malaysia",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 30.06
+        },
+        "no_open_suburb": {
+          "sym_m": 17.99,
+          "start_m": 330.08,
+          "gt_to_pred_m": 23.25,
+          "kept": "pass-2-corridor",
+          "dt_s": 12.68
+        },
+        "no_horizon_blend": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.57
+        },
+        "no_semimarkov": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.61
+        },
+        "no_ocr_clues": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.52
+        },
+        "no_highway_spine": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.62
+        },
+        "no_poi_street_vo": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.57
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.62
+        },
+        "no_boundary_clamp": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.6
+        },
+        "no_frontier_ext": {
+          "sym_m": 16.47,
+          "start_m": 309.4,
+          "gt_to_pred_m": 21.03,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.63
+        },
+        "pass1_only": {
+          "sym_m": 78.92,
+          "start_m": 1937.21,
+          "gt_to_pred_m": 139.17,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 10.78
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1575.21,
+          "start_m": 6512.93,
+          "gt_to_pred_m": 3118.1,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2048.9,
+          "start_m": 5368.58,
+          "gt_to_pred_m": 112.48,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        }
+      },
+      "city_centroid_m": 7134.6,
+      "orienternet_city_canvas_bound_m": 7007.7,
+      "ordinary_m": 6960.2,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_dvmaqXHH8QI",
+      "split": "test7",
+      "city": "Barcelona, Spain",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 17.98
+        },
+        "no_open_suburb": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.37
+        },
+        "no_horizon_blend": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.85
+        },
+        "no_semimarkov": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.88
+        },
+        "no_ocr_clues": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.57
+        },
+        "no_highway_spine": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.84
+        },
+        "no_poi_street_vo": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.83
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.83
+        },
+        "no_boundary_clamp": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.88
+        },
+        "no_frontier_ext": {
+          "sym_m": 13.8,
+          "start_m": 76.53,
+          "gt_to_pred_m": 17.09,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.83
+        },
+        "pass1_only": {
+          "sym_m": 24.36,
+          "start_m": 9.03,
+          "gt_to_pred_m": 24.45,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.85
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1252.59,
+          "start_m": 2019.34,
+          "gt_to_pred_m": 2441.68,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.86
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2526.11,
+          "start_m": 9.03,
+          "gt_to_pred_m": 60.09,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.86
+        }
+      },
+      "city_centroid_m": 4063.2,
+      "orienternet_city_canvas_bound_m": 3941.0,
+      "ordinary_m": 717.6,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_keY8mFKQiXU",
+      "split": "test7",
+      "city": "Hyderabad, India",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 49.82
+        },
+        "no_open_suburb": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 11.8
+        },
+        "no_horizon_blend": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.61
+        },
+        "no_semimarkov": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.62
+        },
+        "no_ocr_clues": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.68
+        },
+        "no_highway_spine": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.95
+        },
+        "no_poi_street_vo": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.91
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.87
+        },
+        "no_boundary_clamp": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.95
+        },
+        "no_frontier_ext": {
+          "sym_m": 550.07,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.95
+        },
+        "pass1_only": {
+          "sym_m": 524.08,
+          "start_m": 317.48,
+          "gt_to_pred_m": 764.92,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.78
+        },
+        "megaloc_top1_point": {
+          "sym_m": 764.22,
+          "start_m": 507.33,
+          "gt_to_pred_m": 1021.12,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.79
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2053.95,
+          "start_m": 3141.46,
+          "gt_to_pred_m": 79.15,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.8
+        }
+      },
+      "city_centroid_m": 11297.0,
+      "orienternet_city_canvas_bound_m": 11171.0,
+      "ordinary_m": 4271.1,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_-Adst03RLKA",
+      "split": "test7",
+      "city": "Rome, Italy",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 79.98
+        },
+        "no_open_suburb": {
+          "sym_m": 44.92,
+          "start_m": 594.7,
+          "gt_to_pred_m": 58.22,
+          "kept": "pass-2-corridor",
+          "dt_s": 91.06
+        },
+        "no_horizon_blend": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.93
+        },
+        "no_semimarkov": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.56
+        },
+        "no_ocr_clues": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.62
+        },
+        "no_highway_spine": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.58
+        },
+        "no_poi_street_vo": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.54
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.54
+        },
+        "no_boundary_clamp": {
+          "sym_m": 43.99,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.53,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.41
+        },
+        "no_frontier_ext": {
+          "sym_m": 48.65,
+          "start_m": 598.16,
+          "gt_to_pred_m": 56.47,
+          "kept": "pass-2-corridor",
+          "dt_s": 6.17
+        },
+        "pass1_only": {
+          "sym_m": 44.92,
+          "start_m": 594.7,
+          "gt_to_pred_m": 58.22,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.9
+        },
+        "megaloc_top1_point": {
+          "sym_m": 358.59,
+          "start_m": 807.19,
+          "gt_to_pred_m": 636.58,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.87
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 2149.82,
+          "start_m": 7201.86,
+          "gt_to_pred_m": 59.28,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.84
+        }
+      },
+      "city_centroid_m": 7785.6,
+      "orienternet_city_canvas_bound_m": 7671.7,
+      "ordinary_m": 3261.3,
+      "mdv2_m": null
+    },
+    {
+      "id": "overlay_4Kgamfy_ugg",
+      "split": "test7",
+      "city": "San Antonio, Texas, USA",
+      "variants": {
+        "full_mdv3": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 19.53
+        },
+        "no_open_suburb": {
+          "sym_m": 235.12,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 404.87,
+          "kept": "pass-2-corridor",
+          "dt_s": 15.12
+        },
+        "no_horizon_blend": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.88
+        },
+        "no_semimarkov": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 7.82
+        },
+        "no_ocr_clues": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.19
+        },
+        "no_highway_spine": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.26
+        },
+        "no_poi_street_vo": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.27
+        },
+        "no_vo_completion_bridge": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.26
+        },
+        "no_boundary_clamp": {
+          "sym_m": 232.95,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 400.68,
+          "kept": "pass-2-corridor",
+          "dt_s": 8.26
+        },
+        "no_frontier_ext": {
+          "sym_m": 335.74,
+          "start_m": 3009.5,
+          "gt_to_pred_m": 600.4,
+          "kept": "pass-2-corridor",
+          "dt_s": 5.74
+        },
+        "pass1_only": {
+          "sym_m": 901.12,
+          "start_m": 7372.17,
+          "gt_to_pred_m": 1646.63,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 3.07
+        },
+        "megaloc_top1_point": {
+          "sym_m": 1357.47,
+          "start_m": 5165.48,
+          "gt_to_pred_m": 2708.26,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.8
+        },
+        "megaloc_frame_argmax": {
+          "sym_m": 7933.2,
+          "start_m": 33734.63,
+          "gt_to_pred_m": 955.08,
+          "kept": "pass-1 (corridor unavailable)",
+          "dt_s": 2.84
+        }
+      },
+      "city_centroid_m": 21717.8,
+      "orienternet_city_canvas_bound_m": 21592.2,
+      "ordinary_m": 17689.3,
+      "mdv2_m": null
+    }
+  ]
+}

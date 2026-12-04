@@ -6,6 +6,15 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Pre-registered 20-city blind holdout (`test7`), 66-clip ablations & baselines, and manuscript (December 2026)
+
+- **Pre-registered unseen-city blind holdout (`test7_blind_holdout_2026_12`, commits `225ecd0` / `0f9f240959`, frozen `monocular_osm` tree `18303e0cfe84f15ef89f8ffb195c98143e07eb88`):**
+  - Screened 90 unseen cities interleaved round-robin across 6 global regions (`benchmarks/test7_screen/selection_preregistration.json`, `sha256: ea344c9c...`) and registered all **20 QC-passing GPS-overlay videos across 20 distinct unseen cities** (`Madrid`, `Milan`, `Helsinki`, `Barcelona`, `Rome`, `Austin`, `Dallas`, `Boston`, `Las Vegas`, `San Antonio`, `Nagoya`, `Fukuoka`, `Hyderabad`, `Johor Bahru`, `São Paulo`, `Curitiba`, `Abu Dhabi`, `Istanbul`, `Auckland`, `Christchurch`) into `benchmarks/manifest.json` before any localization.
+  - Across all 20 blind unseen cities (`dirty: False`, `40/40` runs `rc=0`), frozen **Metro-Dense v3** achieved **12/20 (`60.0 %`, Wilson 95 % `38.7–78.1 %`) `<= 200 m`**, **10/20 (`50.0 %`) `<= 25 m`**, **16/20 (`80.0 %`) `<= 1,000 m`**, and **`34.5 m` median symmetric error** vs **2/20 (`10.0 %`, `3,766.2 m` median)** for the paired ordinary baseline (`+10` gains / `0` losses, exact one-sided McNemar `p = 0.000977`; `17` better / `1` worse / `2` ties at the 10 % band, sign test `p = 0.000072`), including autonomous recovery from Nominatim's `2,475 km` Pará geocode blunder on `São Paulo` (`11.0 m` error) and `56 km` out-of-city recovery on `Boston` (`13.4 m`). Pre-registered selective confidence `tau = 0.162` achieved **`AUROC = 1.000`** (`16/16` confident clips `<= 765 m`, `4/4` abstained clips `> 3.8 km`). See `docs/heldout_test7_2026-12.md`.
+- **Pooled 66-clip worldwide benchmark, leave-one-out module ablations & external baselines (`docs/metro_dense_v3_all66_2026-12.md`, `docs/ablation_mdv3_all66_2026-12.md`, `docs/baselines_comparison_all66_2026-12.md`):**
+  - Across all **66 held-out clips in 57 cities worldwide (`test1`–`test7`)**, Metro-Dense v3 reaches **57/66 (`86.4 %`, Wilson 95 % `76.1–92.7 %`) `<= 200 m`**, **50/66 (`75.8 %`) `<= 100 m`**, **43/66 (`65.2 %`) `<= 50 m`**, **31/66 (`47.0 %`) `<= 25 m`**, **61/66 (`92.4 %`) `<= 1 km`**, and **`27.8 m` median error** vs **14/65 (`21.5 %`, `1,954.4 m` median)** ordinary (`+42 / -0`, McNemar `p = 2.27e-13`).
+  - Added reproducible leave-one-out module ablation and external literature baseline suite (`scripts/ablate_and_baselines_mdv3.py`), confirming strictly positive gains (`+1` to `+19` clips) and **0 losses (`-0`)** across all 10 module ablations, and prepared publication draft `docs/PAPER_METRO_DENSE_V3.md`.
+
 ### Metro-Dense v3: 45/46 (`97.8 %`) worldwide `<= 200 m` localization (December 2026)
 
 - **Metro-Dense v3 across all 46 `test1`–`test6` clips (`metro_dense_v3_all46_2026_11`, clean commit `35fb6a3f6d`):**

@@ -1,0 +1,219 @@
+{
+  "splits": [
+    "test",
+    "test2",
+    "test3",
+    "test4",
+    "test5",
+    "test6",
+    "test7"
+  ],
+  "n_clips": 66,
+  "baselines_summary": {
+    "city_centroid": {
+      "label": "City-Centroid Prior (0-Vision Nominatim Geocode)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 0,
+      "le_25_pct": 0.0,
+      "le_50": 0,
+      "le_50_pct": 0.0,
+      "le_100": 0,
+      "le_100_pct": 0.0,
+      "le_200": 0,
+      "le_200_pct": 0.0,
+      "wilson_95_le_200": [
+        0.0,
+        5.5
+      ],
+      "median_m": 6327.3,
+      "iqr_m": [
+        2152.4,
+        11870.2
+      ],
+      "p90_m": 25479.3,
+      "full_gains_over_variant_200m": 57,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.0
+    },
+    "orienternet_city_canvas": {
+      "label": "OrienterNet BEV (\u00b196 m Canvas Upper Bound @ City Centroid)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 0,
+      "le_25_pct": 0.0,
+      "le_50": 0,
+      "le_50_pct": 0.0,
+      "le_100": 0,
+      "le_100_pct": 0.0,
+      "le_200": 0,
+      "le_200_pct": 0.0,
+      "wilson_95_le_200": [
+        0.0,
+        5.5
+      ],
+      "median_m": 6205.8,
+      "iqr_m": [
+        2040.3,
+        11756.2
+      ],
+      "p90_m": 25349.7,
+      "full_gains_over_variant_200m": 57,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.0
+    },
+    "ordinary_osm": {
+      "label": "Ordinary Monocular-OSM (VO Road-Graph Shape + Sparse Priors)",
+      "n_total": 66,
+      "n_scored": 65,
+      "le_25": 3,
+      "le_25_pct": 4.5,
+      "le_50": 7,
+      "le_50_pct": 10.6,
+      "le_100": 10,
+      "le_100_pct": 15.2,
+      "le_200": 14,
+      "le_200_pct": 21.2,
+      "wilson_95_le_200": [
+        13.1,
+        32.5
+      ],
+      "median_m": 1954.4,
+      "iqr_m": [
+        260.3,
+        9670.8
+      ],
+      "p90_m": 17563.6,
+      "full_gains_over_variant_200m": 43,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.0
+    },
+    "megaloc_top1_point": {
+      "label": "MegaLoc Global Top-1 Spatial Mode (AnyLoc/MegaLoc Point Prior)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 0,
+      "le_25_pct": 0.0,
+      "le_50": 0,
+      "le_50_pct": 0.0,
+      "le_100": 0,
+      "le_100_pct": 0.0,
+      "le_200": 2,
+      "le_200_pct": 3.0,
+      "wilson_95_le_200": [
+        0.8,
+        10.4
+      ],
+      "median_m": 900.2,
+      "iqr_m": [
+        459.0,
+        2235.2
+      ],
+      "p90_m": 16700.9,
+      "full_gains_over_variant_200m": 55,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.0
+    },
+    "megaloc_frame_argmax": {
+      "label": "MegaLoc Per-Frame Argmax + Median Smooth (No Sequence DP)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 0,
+      "le_25_pct": 0.0,
+      "le_50": 0,
+      "le_50_pct": 0.0,
+      "le_100": 1,
+      "le_100_pct": 1.5,
+      "le_200": 4,
+      "le_200_pct": 6.1,
+      "wilson_95_le_200": [
+        2.4,
+        14.6
+      ],
+      "median_m": 2172.4,
+      "iqr_m": [
+        878.8,
+        5590.0
+      ],
+      "p90_m": 16095.2,
+      "full_gains_over_variant_200m": 53,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.0
+    },
+    "megaloc_metro_viterbi": {
+      "label": "MegaLoc + Metro Topological Viterbi (24k Pass-1 Only)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 6,
+      "le_25_pct": 9.1,
+      "le_50": 20,
+      "le_50_pct": 30.3,
+      "le_100": 34,
+      "le_100_pct": 51.5,
+      "le_200": 38,
+      "le_200_pct": 57.6,
+      "wilson_95_le_200": [
+        45.6,
+        68.8
+      ],
+      "median_m": 88.0,
+      "iqr_m": [
+        43.3,
+        1016.5
+      ],
+      "p90_m": 27542.6,
+      "full_gains_over_variant_200m": 19,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 2e-06
+    },
+    "metro_dense_v2": {
+      "label": "Metro-Dense v2 (2-Pass Coarse-to-Fine VPR, N=46)",
+      "n_total": 46,
+      "n_scored": 46,
+      "le_25": 17,
+      "le_25_pct": 37.0,
+      "le_50": 25,
+      "le_50_pct": 54.3,
+      "le_100": 33,
+      "le_100_pct": 71.7,
+      "le_200": 34,
+      "le_200_pct": 73.9,
+      "wilson_95_le_200": [
+        59.7,
+        84.4
+      ],
+      "median_m": 45.8,
+      "iqr_m": [
+        16.4,
+        315.6
+      ],
+      "p90_m": 10645.5,
+      "full_gains_over_variant_200m": 11,
+      "full_losses_vs_variant_200m": 0,
+      "mcnemar_p_full_vs_variant": 0.000488
+    },
+    "metro_dense_v3": {
+      "label": "Metro-Dense v3 (Ours \u2014 Full Hybrid VPR + Symbolic-VO)",
+      "n_total": 66,
+      "n_scored": 66,
+      "le_25": 31,
+      "le_25_pct": 47.0,
+      "le_50": 43,
+      "le_50_pct": 65.2,
+      "le_100": 50,
+      "le_100_pct": 75.8,
+      "le_200": 57,
+      "le_200_pct": 86.4,
+      "wilson_95_le_200": [
+        76.1,
+        92.7
+      ],
+      "median_m": 27.8,
+      "iqr_m": [
+        16.5,
+        91.5
+      ],
+      "p90_m": 541.8
+    }
+  }
+}

@@ -1,18 +1,22 @@
-# Handover: reliable localization work (state on 2 December 2026)
+# Handover: reliable localization work (state on 4 December 2026)
 
 For the next agent. It covers where the project stands, how evaluation works
 here, what has been tried, and what to do next. Read this first, then
-`docs/code_knowledge.md` for the code itself.
+`docs/code_knowledge.md` for the code itself and `docs/PAPER_METRO_DENSE_V3.md`
+for the complete publication manuscript.
 
 ## 1. Goal and where it stands
 
 **Goal:** every clip within 200 m (symmetric mean route error between the
 answer and the ground-truth route) from a monocular dashcam video plus a
-city name. **Metro-Dense v3 (`--vpr-metro-dense`, clean commit `35fb6a3f6d`) now
-reaches `45/46 = 97.8 % <= 200 m` (Wilson 95 % CI `88.7–99.6 %`, median `27.8 m`,
-`39/46 = 84.8 % <= 100 m`, `0` losses vs both MDv2 and ordinary) across all six
-worldwide splits (`test1`–`test6`), hitting `100 %` on 5 of 6 splits (`38/38`
-in `test1`–`test5`) and `7/8` (`87.5 %`) on `test6`.**
+city name. **Metro-Dense v3 (`--vpr-metro-dense`, frozen `monocular_osm` tree
+`18303e0cfe84f15ef89f8ffb195c98143e07eb88`) reaches `45/46 = 97.8 % <= 200 m`
+(`27.8 m` median) across `test1`–`test6`, `12/20 = 60.0 % <= 200 m` (`10/20 = 50.0 % <= 25 m`,
+`16/20 = 80.0 % <= 1 km`, `34.5 m` median vs `3,766.2 m` ordinary, `+10/-0`, `p = 0.000977`,
+`AUROC = 1.000` at `tau = 0.162`) on the strictly pre-registered 20-unseen-city
+blind holdout `test7`, and `57/66 = 86.4 % <= 200 m` (`61/66 = 92.4 % <= 1 km`,
+`27.8 m` median, `+42/-0` vs ordinary `p = 2.27e-13`) pooled across all 66
+worldwide clips in 57 cities.**
 
 | Set | Method | Within 200 m | Record |
 |---|---|---|---|
@@ -24,6 +28,8 @@ in `test1`–`test5`) and `7/8` (`87.5 %`) on `test6`.**
 | test6 worldwide (8, blind held-out) | ordinary vs `--vpr-metro-dense` v2 (`29273ac`, tree `75f8e90c`) | **0/8 (0 %) vs 3/8 (37.5 %)** (`4/8 <= 500 m`, 0 losses; KL 15.5 m, Athens 16.2 m, Santiago 150.1 m) | `docs/heldout_test6_2026-11.md` |
 | Pooled test1-test6 (46 clips, MDv2) | ordinary vs `--vpr-metro-dense` v2 | **12/45 (26.7 %) vs 34/46 (73.9 %)** (+22 net gains, 0 losses, `p = 2.38e-7`) | `docs/heldout_test6_2026-11.md` |
 | **Pooled test1-test6 (46 clips, MDv3)** | **`--vpr-metro-dense` v3 (`35fb6a3f6d`, GPU)** | **45/46 (97.8 %)** (`test` 7/7, `test2` 7/7, `test3` 10/10, `test4` 6/6, `test5` 8/8, `test6` 7/8; median **27.8 m**, +11/-0 vs MDv2 `p = 4.88e-4`, +32/-0 vs Ord `p = 2.33e-10`) | `docs/metro_dense_v3_all46_2026-11.md` |
+| **test7 unseen-city blind holdout (20 clips)** | **ordinary vs frozen `--vpr-metro-dense` v3 (`0f9f240959`, tree `18303e0c`)** | **2/20 (10.0 %) vs 12/20 (60.0 %)** (`10/20 <= 25 m`, `16/20 <= 1 km`, median `3,766.2 -> 34.5 m`, `+10/-0`, `p = 9.77e-4`, `AUROC = 1.000` at `tau = 0.162`) | `docs/heldout_test7_2026-12.md` |
+| **Pooled test1-test7 (66 clips, 57 cities)** | **ordinary vs frozen `--vpr-metro-dense` v3** | **14/65 (21.5 %) vs 57/66 (86.4 %)** (`61/66 = 92.4 % <= 1 km`, median `1,954.4 -> 27.8 m`, `+42/-0`, `p = 2.27e-13`; all 10 module ablations `+1..+19 / -0`) | `docs/metro_dense_v3_all66_2026-12.md`, `docs/ablation_mdv3_all66_2026-12.md` |
 
 **Splits `test` through `test6` have all been evaluated.** Only clip #46
 (`overlay_lc2YfKXCUv8`, Bangkok 4x motion-blurred Thai-script residential alley)

@@ -1296,6 +1296,42 @@
         "T7_no_harm": "At most 1 clip within 200 m in the ordinary arm moves above 200 m in Metro-Dense v3.",
         "T7_blind_benefit": "Metro-Dense v3 achieves strictly higher <= 200 m recall than the ordinary arm on blind unseen cities with one-sided exact McNemar p < 0.01.",
         "T7_generalization": "Descriptive blind <= 200 m, <= 100 m, <= 50 m, and <= 25 m recall with Wilson 95 % CIs, median symmetric route error, and transparent observability analysis of any blind miss."
+      },
+      "infra_check": {
+        "recorded": "2026-12-04",
+        "run": "output/benchmark_runs/{mdv3_test7,ord_test7} at clean commit 0f9f240959 (dirty=False, provenance consistent, monocular_osm tree 18303e0cfe84f15ef89f8ffb195c98143e07eb88)",
+        "runs": "40/40 runs (20 mdv3_test7 + 20 ord_test7) exit 0 with 0 degraded channels and 0 leak warnings (1 transient CDN contention timeout on overlay_4jV1vZLJpNM completed cleanly via --retry-failed before cross-arm comparison)",
+        "decision": "all 20/20 paired unseen-city clips valid; proceed to offline scoring"
+      },
+      "outcome_recorded": {
+        "date": "2026-12-04",
+        "commit": "0f9f240959",
+        "monocular_osm_tree": "18303e0cfe84f15ef89f8ffb195c98143e07eb88",
+        "n_clips": 20,
+        "within_25_mdv3": "10/20 (50.0 %, Wilson 95 % 29.9-70.1 %)",
+        "within_50_mdv3": "11/20 (55.0 %, Wilson 95 % 34.2-74.2 %)",
+        "within_100_mdv3": "11/20 (55.0 %, Wilson 95 % 34.2-74.2 %)",
+        "within_200_mdv3": "12/20 (60.0 %, Wilson 95 % 38.7-78.1 %)",
+        "within_1000_mdv3": "16/20 (80.0 %, Wilson 95 % 58.4-91.9 %)",
+        "within_200_ordinary": "2/20 (10.0 %, Wilson 95 % 2.8-30.1 %)",
+        "in_20km_metro_within_200_mdv3": "11/16 (68.8 %; 14/16 = 87.5 % <= 1000 m)",
+        "median_symmetric_m": {
+          "city_centroid": 8585.1,
+          "ordinary": 3766.2,
+          "metro_dense_v3": 34.5
+        },
+        "vs_ordinary_10pct_band": {
+          "better": 17,
+          "worse": 1,
+          "tie": 2,
+          "sign_test_one_sided_p": 7.2e-05
+        },
+        "selective_calibration_tau_0_162": "16/16 clips with pass2_sim >= 0.162 achieved <= 765 m (12/16 <= 200 m); 4/4 clips with pass2_sim < 0.162 exceeded 3.8 km (AUROC = 1.000)",
+        "T7_no_harm": "holds: 0 losses across 200 m (both ordinary hits improved: Auckland 24.8 -> 15.2 m, Austin 35.1 -> 21.7 m)",
+        "T7_blind_benefit": "holds: +10 gains / 0 losses across 200 m (12/20 vs 2/20, exact one-sided McNemar p = 0.000977 < 0.001)",
+        "pooled_all66": "57/66 (86.4 %, Wilson 95 % 76.1-92.7 %) <= 200 m, 61/66 (92.4 %) <= 1000 m, median 27.8 m vs 14/65 (21.5 %, median 1954.4 m) ordinary (+42/-0, McNemar p = 2.27e-13)",
+        "report": "docs/heldout_test7_2026-12.md",
+        "json": "docs/heldout_test7_2026-12.json"
       }
     }
   }

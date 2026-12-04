@@ -1,0 +1,741 @@
+{
+  "rule": "test7_blind_holdout_2026_12",
+  "commit": "0f9f240959",
+  "monocular_osm_tree": "18303e0cfe84f15ef89f8ffb195c98143e07eb88",
+  "dirty": false,
+  "provenance_consistent": true,
+  "selection_sha256": "ea344c9c61963aa3bae4abaa4a557b6043e98195e84a0b6e627ec3b43289c196",
+  "recorded_utc": "2026-12-04T03:45:00Z",
+  "summary": {
+    "n_clips": 20,
+    "mdv3_le_25": 10,
+    "mdv3_le_50": 11,
+    "mdv3_le_100": 11,
+    "mdv3_le_200": 12,
+    "mdv3_le_500": 13,
+    "mdv3_le_1000": 16,
+    "mdv3_wilson_95_le_200": [
+      38.7,
+      78.1
+    ],
+    "ord_le_200": 2,
+    "ord_wilson_95_le_200": [
+      2.8,
+      30.1
+    ],
+    "mdv3_median_m": 34.5,
+    "ord_median_m": 3766.2,
+    "cc_median_m": 8585.1,
+    "gains_200": 10,
+    "losses_200": 0,
+    "mcnemar_one_sided_p": 0.0009765625,
+    "better_10": 17,
+    "worse_10": 1,
+    "tie_10": 2,
+    "sign_test_10pct_p": 7.2479248046875e-05,
+    "in_20km_metro_n": 16,
+    "in_20km_metro_le_200": 11,
+    "in_20km_metro_le_1000": 14
+  },
+  "selective_calibration_tau_0_162": {
+    "tau": 0.162,
+    "n_confident": 16,
+    "confident_within_200m": 12,
+    "confident_within_1000m": 16,
+    "n_abstained": 4,
+    "abstained_gt_1000m": 4,
+    "auroc_1000m": 1.0
+  },
+  "by_region": {
+    "Europe": {
+      "n": 5,
+      "within_200_mdv3": 3,
+      "within_200_ord": 0,
+      "within_1000_mdv3": 3,
+      "median_mdv3_m": 44.0,
+      "median_ord_m": 3261.3
+    },
+    "North America": {
+      "n": 5,
+      "within_200_mdv3": 3,
+      "within_200_ord": 1,
+      "within_1000_mdv3": 4,
+      "median_mdv3_m": 100.9,
+      "median_ord_m": 17375.0
+    },
+    "Asia": {
+      "n": 4,
+      "within_200_mdv3": 2,
+      "within_200_ord": 0,
+      "within_1000_mdv3": 3,
+      "median_mdv3_m": 283.3,
+      "median_ord_m": 4387.3
+    },
+    "Latin America": {
+      "n": 2,
+      "within_200_mdv3": 2,
+      "within_200_ord": 0,
+      "within_1000_mdv3": 2,
+      "median_mdv3_m": 15.8,
+      "median_ord_m": 4017.9
+    },
+    "Middle East & Africa": {
+      "n": 2,
+      "within_200_mdv3": 1,
+      "within_200_ord": 0,
+      "within_1000_mdv3": 2,
+      "median_mdv3_m": 279.2,
+      "median_ord_m": 8616.8
+    },
+    "Oceania": {
+      "n": 2,
+      "within_200_mdv3": 1,
+      "within_200_ord": 1,
+      "within_1000_mdv3": 2,
+      "median_mdv3_m": 390.1,
+      "median_ord_m": 389.4
+    }
+  },
+  "clips": [
+    {
+      "id": "overlay_vcaeVXQILcc",
+      "split": "test7",
+      "city": "Helsinki, Finland",
+      "region": "Europe",
+      "vo_segment": "124:239",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        60.182574,
+        24.920217
+      ],
+      "pred_center": [
+        60.182622,
+        24.919961
+      ],
+      "city_centroid_sym_m": 1807.0,
+      "gt_min_dist_from_city_geocode_m": 1317.4,
+      "gt_max_dist_from_city_geocode_m": 3121.9,
+      "ordinary_sym_m": 427.9,
+      "ordinary_start_m": 1319.7,
+      "ordinary_gt_to_pred_m": 528.0,
+      "mdv3_sym_m": 8.0,
+      "mdv3_start_m": 4.6,
+      "mdv3_gt_to_pred_m": 9.1,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 24362,
+      "pass2_refs": 10627,
+      "pass1_sim": 0.1191,
+      "pass2_sim": 0.2638,
+      "corridor_discs": 4,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_4jV1vZLJpNM",
+      "split": "test7",
+      "city": "S\u00e3o Paulo, Brazil",
+      "region": "Latin America",
+      "vo_segment": "5:400",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        -23.573357,
+        -46.697864
+      ],
+      "pred_center": [
+        -23.57333,
+        -46.697932
+      ],
+      "city_centroid_sym_m": 2475071.3,
+      "gt_min_dist_from_city_geocode_m": 2474774.6,
+      "gt_max_dist_from_city_geocode_m": 2475895.9,
+      "ordinary_sym_m": 6852.2,
+      "ordinary_start_m": 7866.1,
+      "ordinary_gt_to_pred_m": 7104.6,
+      "mdv3_sym_m": 11.0,
+      "mdv3_start_m": 42.3,
+      "mdv3_gt_to_pred_m": 11.0,
+      "kept": "semimarkov-horizon-corridor",
+      "pass1_refs": 4807,
+      "pass2_refs": 20862,
+      "pass1_sim": 0.1105,
+      "pass2_sim": 0.2306,
+      "corridor_discs": 4,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_LZ1bvuAaXPM",
+      "split": "test7",
+      "city": "Boston, Massachusetts, USA",
+      "region": "North America",
+      "vo_segment": "5:395",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        42.842283,
+        -70.853977
+      ],
+      "pred_center": [
+        42.842199,
+        -70.854892
+      ],
+      "city_centroid_sym_m": 55847.7,
+      "gt_min_dist_from_city_geocode_m": 55396.0,
+      "gt_max_dist_from_city_geocode_m": 57322.3,
+      "ordinary_sym_m": 57848.5,
+      "ordinary_start_m": 59993.4,
+      "ordinary_gt_to_pred_m": 58268.2,
+      "mdv3_sym_m": 13.4,
+      "mdv3_start_m": 20.5,
+      "mdv3_gt_to_pred_m": 11.6,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 30060,
+      "pass2_refs": 9972,
+      "pass1_sim": 0.1501,
+      "pass2_sim": 0.2329,
+      "corridor_discs": 3,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_dvmaqXHH8QI",
+      "split": "test7",
+      "city": "Barcelona, Spain",
+      "region": "Europe",
+      "vo_segment": "24:597",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        41.358743,
+        2.118793
+      ],
+      "pred_center": [
+        41.358438,
+        2.119462
+      ],
+      "city_centroid_sym_m": 4063.2,
+      "gt_min_dist_from_city_geocode_m": 2537.2,
+      "gt_max_dist_from_city_geocode_m": 10072.6,
+      "ordinary_sym_m": 717.6,
+      "ordinary_start_m": 69.3,
+      "ordinary_gt_to_pred_m": 1427.5,
+      "mdv3_sym_m": 13.8,
+      "mdv3_start_m": 76.5,
+      "mdv3_gt_to_pred_m": 17.1,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 28489,
+      "pass2_refs": 9577,
+      "pass1_sim": 0.2054,
+      "pass2_sim": 0.276,
+      "corridor_discs": 3,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_8ZxgAunKE2g",
+      "split": "test7",
+      "city": "Nagoya, Japan",
+      "region": "Asia",
+      "vo_segment": "0:597",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        35.168918,
+        136.889847
+      ],
+      "pred_center": [
+        35.169166,
+        136.889094
+      ],
+      "city_centroid_sym_m": 2000.6,
+      "gt_min_dist_from_city_geocode_m": 1841.6,
+      "gt_max_dist_from_city_geocode_m": 2547.9,
+      "ordinary_sym_m": 1180.7,
+      "ordinary_start_m": 2168.1,
+      "ordinary_gt_to_pred_m": 1465.1,
+      "mdv3_sym_m": 15.1,
+      "mdv3_start_m": 4.1,
+      "mdv3_gt_to_pred_m": 14.8,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 24324,
+      "pass2_refs": 5834,
+      "pass1_sim": 0.1771,
+      "pass2_sim": 0.2497,
+      "corridor_discs": 2,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_wSqv89xOGoM",
+      "split": "test7",
+      "city": "Auckland, New Zealand",
+      "region": "Oceania",
+      "vo_segment": "95:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        -36.892461,
+        174.73679
+      ],
+      "pred_center": [
+        -36.892354,
+        174.736812
+      ],
+      "city_centroid_sym_m": 4680.2,
+      "gt_min_dist_from_city_geocode_m": 4282.0,
+      "gt_max_dist_from_city_geocode_m": 6138.0,
+      "ordinary_sym_m": 24.8,
+      "ordinary_start_m": 73.0,
+      "ordinary_gt_to_pred_m": 18.0,
+      "mdv3_sym_m": 15.2,
+      "mdv3_start_m": 23.1,
+      "mdv3_gt_to_pred_m": 14.3,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 30654,
+      "pass2_refs": 7880,
+      "pass1_sim": 0.1653,
+      "pass2_sim": 0.2175,
+      "corridor_discs": 1,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_uJKYDWyc5MI",
+      "split": "test7",
+      "city": "Johor Bahru, Malaysia",
+      "region": "Asia",
+      "vo_segment": "5:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        1.506425,
+        103.69369
+      ],
+      "pred_center": [
+        1.50728,
+        103.692876
+      ],
+      "city_centroid_sym_m": 7134.6,
+      "gt_min_dist_from_city_geocode_m": 4693.1,
+      "gt_max_dist_from_city_geocode_m": 15056.2,
+      "ordinary_sym_m": 6960.2,
+      "ordinary_start_m": 8856.2,
+      "ordinary_gt_to_pred_m": 7065.1,
+      "mdv3_sym_m": 16.5,
+      "mdv3_start_m": 309.4,
+      "mdv3_gt_to_pred_m": 21.0,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 25484,
+      "pass2_refs": 16363,
+      "pass1_sim": 0.1488,
+      "pass2_sim": 0.2838,
+      "corridor_discs": 5,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_5G9E68RTHw4",
+      "split": "test7",
+      "city": "Curitiba, Brazil",
+      "region": "Latin America",
+      "vo_segment": "20:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        -25.455032,
+        -49.28662
+      ],
+      "pred_center": [
+        -25.454672,
+        -49.286523
+      ],
+      "city_centroid_sym_m": 2804.1,
+      "gt_min_dist_from_city_geocode_m": 2384.9,
+      "gt_max_dist_from_city_geocode_m": 4856.1,
+      "ordinary_sym_m": 1183.6,
+      "ordinary_start_m": 4282.5,
+      "ordinary_gt_to_pred_m": 811.6,
+      "mdv3_sym_m": 20.6,
+      "mdv3_start_m": 368.1,
+      "mdv3_gt_to_pred_m": 18.6,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 24739,
+      "pass2_refs": 9397,
+      "pass1_sim": 0.1653,
+      "pass2_sim": 0.2078,
+      "corridor_discs": 3,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_m5v6wZ3AXQ4",
+      "split": "test7",
+      "city": "Austin, Texas, USA",
+      "region": "North America",
+      "vo_segment": "205:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        30.259452,
+        -97.754461
+      ],
+      "pred_center": [
+        30.260234,
+        -97.75386
+      ],
+      "city_centroid_sym_m": 757.2,
+      "gt_min_dist_from_city_geocode_m": 511.1,
+      "gt_max_dist_from_city_geocode_m": 1779.2,
+      "ordinary_sym_m": 35.1,
+      "ordinary_start_m": 37.6,
+      "ordinary_gt_to_pred_m": 18.9,
+      "mdv3_sym_m": 21.7,
+      "mdv3_start_m": 185.8,
+      "mdv3_gt_to_pred_m": 30.8,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 26181,
+      "pass2_refs": 7771,
+      "pass1_sim": 0.1542,
+      "pass2_sim": 0.2009,
+      "corridor_discs": 1,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_PrqZ8jHm3gM",
+      "split": "test7",
+      "city": "Abu Dhabi, UAE",
+      "region": "Middle East & Africa",
+      "vo_segment": "60:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        24.432475,
+        54.4904
+      ],
+      "pred_center": [
+        24.432034,
+        54.489869
+      ],
+      "city_centroid_sym_m": 8143.0,
+      "gt_min_dist_from_city_geocode_m": 4562.8,
+      "gt_max_dist_from_city_geocode_m": 19619.1,
+      "ordinary_sym_m": 2191.5,
+      "ordinary_start_m": 11810.9,
+      "ordinary_gt_to_pred_m": 4366.1,
+      "mdv3_sym_m": 25.0,
+      "mdv3_start_m": 232.3,
+      "mdv3_gt_to_pred_m": 33.0,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 24546,
+      "pass2_refs": 16662,
+      "pass1_sim": 0.222,
+      "pass2_sim": 0.2365,
+      "corridor_discs": 7,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_-Adst03RLKA",
+      "split": "test7",
+      "city": "Rome, Italy",
+      "region": "Europe",
+      "vo_segment": "200:360",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        41.82114,
+        12.46274
+      ],
+      "pred_center": [
+        41.821117,
+        12.463485
+      ],
+      "city_centroid_sym_m": 7785.6,
+      "gt_min_dist_from_city_geocode_m": 7379.8,
+      "gt_max_dist_from_city_geocode_m": 9459.5,
+      "ordinary_sym_m": 3261.3,
+      "ordinary_start_m": 4340.8,
+      "ordinary_gt_to_pred_m": 3342.0,
+      "mdv3_sym_m": 44.0,
+      "mdv3_start_m": 598.2,
+      "mdv3_gt_to_pred_m": 56.5,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 25221,
+      "pass2_refs": 6596,
+      "pass1_sim": 0.1985,
+      "pass2_sim": 0.267,
+      "corridor_discs": 2,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_lcC7lRt9ARM",
+      "split": "test7",
+      "city": "Las Vegas, Nevada, USA",
+      "region": "North America",
+      "vo_segment": "20:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        36.13353,
+        -115.16561
+      ],
+      "pred_center": [
+        36.134327,
+        -115.164853
+      ],
+      "city_centroid_sym_m": 3773.3,
+      "gt_min_dist_from_city_geocode_m": 3475.0,
+      "gt_max_dist_from_city_geocode_m": 4696.2,
+      "ordinary_sym_m": 315.9,
+      "ordinary_start_m": 2868.0,
+      "ordinary_gt_to_pred_m": 136.1,
+      "mdv3_sym_m": 100.9,
+      "mdv3_start_m": 1183.7,
+      "mdv3_gt_to_pred_m": 20.3,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 24495,
+      "pass2_refs": 5806,
+      "pass1_sim": 0.1901,
+      "pass2_sim": 0.2088,
+      "corridor_discs": 2,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_4Kgamfy_ugg",
+      "split": "test7",
+      "city": "San Antonio, Texas, USA",
+      "region": "North America",
+      "vo_segment": "0:595",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        29.512355,
+        -98.29258
+      ],
+      "pred_center": [
+        29.516782,
+        -98.294139
+      ],
+      "city_centroid_sym_m": 21717.8,
+      "gt_min_dist_from_city_geocode_m": 21329.0,
+      "gt_max_dist_from_city_geocode_m": 22742.7,
+      "ordinary_sym_m": 17689.3,
+      "ordinary_start_m": 20790.6,
+      "ordinary_gt_to_pred_m": 18498.6,
+      "mdv3_sym_m": 232.9,
+      "mdv3_start_m": 3009.5,
+      "mdv3_gt_to_pred_m": 400.7,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 24295,
+      "pass2_refs": 10492,
+      "pass1_sim": 0.1681,
+      "pass2_sim": 0.2118,
+      "corridor_discs": 4,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_q5nDXvi9E3M",
+      "split": "test7",
+      "city": "Istanbul, Turkey",
+      "region": "Middle East & Africa",
+      "vo_segment": "0:597",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        41.175976,
+        28.98705
+      ],
+      "pred_center": [
+        41.179199,
+        28.988907
+      ],
+      "city_centroid_sym_m": 18392.5,
+      "gt_min_dist_from_city_geocode_m": 17899.9,
+      "gt_max_dist_from_city_geocode_m": 20123.8,
+      "ordinary_sym_m": 15042.0,
+      "ordinary_start_m": 17264.0,
+      "ordinary_gt_to_pred_m": 15012.2,
+      "mdv3_sym_m": 533.5,
+      "mdv3_start_m": 1694.0,
+      "mdv3_gt_to_pred_m": 431.6,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 27232,
+      "pass2_refs": 6463,
+      "pass1_sim": 0.1533,
+      "pass2_sim": 0.1827,
+      "corridor_discs": 2,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_keY8mFKQiXU",
+      "split": "test7",
+      "city": "Hyderabad, India",
+      "region": "Asia",
+      "vo_segment": "0:55",
+      "n_gt_waypoints": 12,
+      "gt_center": [
+        17.317667,
+        78.376656
+      ],
+      "pred_center": [
+        17.310236,
+        78.376905
+      ],
+      "city_centroid_sym_m": 11297.0,
+      "gt_min_dist_from_city_geocode_m": 11199.2,
+      "gt_max_dist_from_city_geocode_m": 11620.6,
+      "ordinary_sym_m": 4271.1,
+      "ordinary_start_m": 5026.5,
+      "ordinary_gt_to_pred_m": 4298.4,
+      "mdv3_sym_m": 550.1,
+      "mdv3_start_m": 317.4,
+      "mdv3_gt_to_pred_m": 764.9,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 25239,
+      "pass2_refs": 2940,
+      "pass1_sim": 0.1656,
+      "pass2_sim": 0.1754,
+      "corridor_discs": 1,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_UCsjtfM6v6o",
+      "split": "test7",
+      "city": "Christchurch, New Zealand",
+      "region": "Oceania",
+      "vo_segment": "220:365",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        -43.603105,
+        172.70736
+      ],
+      "pred_center": [
+        -43.586062,
+        172.707447
+      ],
+      "city_centroid_sym_m": 9027.3,
+      "gt_min_dist_from_city_geocode_m": 8182.4,
+      "gt_max_dist_from_city_geocode_m": 10306.2,
+      "ordinary_sym_m": 754.0,
+      "ordinary_start_m": 89.0,
+      "ordinary_gt_to_pred_m": 1476.9,
+      "mdv3_sym_m": 765.0,
+      "mdv3_start_m": 89.0,
+      "mdv3_gt_to_pred_m": 1477.1,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 26210,
+      "pass2_refs": 761,
+      "pass1_sim": 0.1651,
+      "pass2_sim": 0.1634,
+      "corridor_discs": 1,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_Ou9a-lQwEBE",
+      "split": "test7",
+      "city": "Fukuoka, Japan",
+      "region": "Asia",
+      "vo_segment": "19:552",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        33.858371,
+        130.763145
+      ],
+      "pred_center": [
+        33.858291,
+        130.719415
+      ],
+      "city_centroid_sym_m": 28258.4,
+      "gt_min_dist_from_city_geocode_m": 27356.4,
+      "gt_max_dist_from_city_geocode_m": 30568.9,
+      "ordinary_sym_m": 4503.5,
+      "ordinary_start_m": 4610.9,
+      "ordinary_gt_to_pred_m": 4580.0,
+      "mdv3_sym_m": 3888.1,
+      "mdv3_start_m": 4097.8,
+      "mdv3_gt_to_pred_m": 3831.4,
+      "kept": "seed-corridor (low-cosine recovery)",
+      "pass1_refs": 25111,
+      "pass2_refs": 4031,
+      "pass1_sim": 0.1396,
+      "pass2_sim": 0.1361,
+      "corridor_discs": 1,
+      "retrieval_source": "mapillary"
+    },
+    {
+      "id": "overlay_4u-39w0TdYo",
+      "split": "test7",
+      "city": "Dallas, Texas, USA",
+      "region": "North America",
+      "vo_segment": "0:597",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        32.565725,
+        -96.673302
+      ],
+      "pred_center": [
+        32.64505,
+        -96.789751
+      ],
+      "city_centroid_sym_m": 22700.2,
+      "gt_min_dist_from_city_geocode_m": 19308.2,
+      "gt_max_dist_from_city_geocode_m": 33770.9,
+      "ordinary_sym_m": 17375.0,
+      "ordinary_start_m": 27028.2,
+      "ordinary_gt_to_pred_m": 20167.0,
+      "mdv3_sym_m": 11639.8,
+      "mdv3_start_m": 20670.4,
+      "mdv3_gt_to_pred_m": 14092.5,
+      "kept": "clue-corridor:ocr:Wintergreen Court",
+      "pass1_refs": 24473,
+      "pass2_refs": 14039,
+      "pass1_sim": 0.1218,
+      "pass2_sim": 0.1555,
+      "corridor_discs": 4,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_i982teof6Ws",
+      "split": "test7",
+      "city": "Milan, Italy",
+      "region": "Europe",
+      "vo_segment": "10:140",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        45.623959,
+        9.279809
+      ],
+      "pred_center": [
+        45.473428,
+        9.172014
+      ],
+      "city_centroid_sym_m": 18771.0,
+      "gt_min_dist_from_city_geocode_m": 18439.9,
+      "gt_max_dist_from_city_geocode_m": 19177.0,
+      "ordinary_sym_m": 14116.2,
+      "ordinary_start_m": 14513.4,
+      "ordinary_gt_to_pred_m": 14423.8,
+      "mdv3_sym_m": 18402.7,
+      "mdv3_start_m": 18786.5,
+      "mdv3_gt_to_pred_m": 18712.2,
+      "kept": "pass-2-corridor",
+      "pass1_refs": 23993,
+      "pass2_refs": 6969,
+      "pass1_sim": 0.1455,
+      "pass2_sim": 0.1455,
+      "corridor_discs": 1,
+      "retrieval_source": "union"
+    },
+    {
+      "id": "overlay_EzwZet8HPbk",
+      "split": "test7",
+      "city": "Madrid, Spain",
+      "region": "Europe",
+      "vo_segment": "5:335",
+      "n_gt_waypoints": 20,
+      "gt_center": [
+        40.710762,
+        -4.074131
+      ],
+      "pred_center": [
+        40.577717,
+        -3.929012
+      ],
+      "city_centroid_sym_m": 45148.7,
+      "gt_min_dist_from_city_geocode_m": 45010.8,
+      "gt_max_dist_from_city_geocode_m": 45544.7,
+      "ordinary_sym_m": 19896.5,
+      "ordinary_start_m": 19804.9,
+      "ordinary_gt_to_pred_m": 19917.7,
+      "mdv3_sym_m": 18937.1,
+      "mdv3_start_m": 18833.9,
+      "mdv3_gt_to_pred_m": 18885.0,
+      "kept": "seed-corridor (low-cosine recovery)",
+      "pass1_refs": 30704,
+      "pass2_refs": 4721,
+      "pass1_sim": 0.1342,
+      "pass2_sim": 0.1428,
+      "corridor_discs": 2,
+      "retrieval_source": "union"
+    }
+  ]
+}
