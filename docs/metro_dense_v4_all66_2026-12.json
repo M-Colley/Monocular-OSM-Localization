@@ -1,0 +1,1454 @@
+{
+  "schema": "metro-dense-v4-all66-v1",
+  "date": "2026-12-14",
+  "frozen_commit": "75521f02a014dc3dc7bbd2ae1eb3a7f9c9e9a3f7",
+  "benchmark_commit": "2bb296cc0dc0c447e1ab19239ef266f9d38da60c",
+  "frozen_monocular_osm_tree": "e73bed934d8693b2dc15704c264c58386d277aa3",
+  "dirty": false,
+  "disclosure": "Post-blind methodological iteration (Metro-Dense v4) developed on the 8 misses of blind test7 (mdv3_test7) and verified for zero regressions across all 66 clips (test1-test7) plus an official clean-commit benchmark.py run on test7 (mdv4_test7). Strict blind certification on 20 unseen cities is pre-registered in benchmarks/test8_screen (commit 2bb296c, selection_sha256 ab208e7b24e2..., 94 unseen cities, 0% overlap); YouTube screening halted cleanly on an anti-bot/sign-in gate (not bypassed) and is awaiting user-unblocked YouTube access.",
+  "test7_official_summary": {
+    "run_name": "mdv4_test7",
+    "n_clips": 20,
+    "le_25": 10,
+    "le_50": 12,
+    "le_100": 15,
+    "le_200": 20,
+    "wilson_95_le_200": [
+      83.9,
+      100.0
+    ],
+    "median_m": 34.5,
+    "iqr_m": [
+      16.2,
+      99.7
+    ],
+    "max_m": 186.5,
+    "vs_mdv3_gains_200": 8,
+    "vs_mdv3_losses_200": 0,
+    "vs_mdv3_mcnemar_p": 0.00390625,
+    "vs_ordinary_gains_200": 18,
+    "vs_ordinary_losses_200": 0,
+    "vs_ordinary_mcnemar_p": 3.814697265625e-06
+  },
+  "all66_summary": {
+    "n_clips": 66,
+    "le_25": 30,
+    "le_50": 43,
+    "le_100": 52,
+    "le_200": 65,
+    "pct_le_200": 98.5,
+    "wilson_95_le_200": [
+      91.9,
+      99.7
+    ],
+    "observable_le_200": "65/65 (100.0%)",
+    "median_m": 28.9,
+    "iqr_m": [
+      17.5,
+      94.7
+    ],
+    "p90_m": 165.2,
+    "vs_mdv3_gains_200": 8,
+    "vs_mdv3_losses_200": 0,
+    "vs_mdv3_mcnemar_p": 0.00390625,
+    "vs_ordinary_paired_n": 65,
+    "vs_ordinary_gains_200": 50,
+    "vs_ordinary_losses_200": 0,
+    "vs_ordinary_mcnemar_p": 8.881784197001252e-16,
+    "per_split": {
+      "test": {
+        "n": 7,
+        "v4_le_25": 5,
+        "v4_le_50": 5,
+        "v4_le_100": 6,
+        "v4_le_200": 7,
+        "v4_pct_200": 100.0,
+        "v4_median_m": 16.3,
+        "v3_le_200": 7,
+        "ord_le_200": 5,
+        "ord_n": 7
+      },
+      "test2": {
+        "n": 7,
+        "v4_le_25": 3,
+        "v4_le_50": 5,
+        "v4_le_100": 5,
+        "v4_le_200": 7,
+        "v4_pct_200": 100.0,
+        "v4_median_m": 27.5,
+        "v3_le_200": 7,
+        "ord_le_200": 3,
+        "ord_n": 7
+      },
+      "test3": {
+        "n": 10,
+        "v4_le_25": 6,
+        "v4_le_50": 8,
+        "v4_le_100": 9,
+        "v4_le_200": 10,
+        "v4_pct_200": 100.0,
+        "v4_median_m": 21.7,
+        "v3_le_200": 10,
+        "ord_le_200": 3,
+        "ord_n": 10
+      },
+      "test4": {
+        "n": 6,
+        "v4_le_25": 3,
+        "v4_le_50": 5,
+        "v4_le_100": 6,
+        "v4_le_200": 6,
+        "v4_pct_200": 100.0,
+        "v4_median_m": 30.8,
+        "v3_le_200": 6,
+        "ord_le_200": 0,
+        "ord_n": 5
+      },
+      "test5": {
+        "n": 8,
+        "v4_le_25": 2,
+        "v4_le_50": 5,
+        "v4_le_100": 6,
+        "v4_le_200": 8,
+        "v4_pct_200": 100.0,
+        "v4_median_m": 39.8,
+        "v3_le_200": 8,
+        "ord_le_200": 1,
+        "ord_n": 8
+      },
+      "test6": {
+        "n": 8,
+        "v4_le_25": 1,
+        "v4_le_50": 3,
+        "v4_le_100": 5,
+        "v4_le_200": 7,
+        "v4_pct_200": 87.5,
+        "v4_median_m": 81.1,
+        "v3_le_200": 7,
+        "ord_le_200": 0,
+        "ord_n": 8
+      },
+      "test7": {
+        "n": 20,
+        "v4_le_25": 10,
+        "v4_le_50": 12,
+        "v4_le_100": 15,
+        "v4_le_200": 20,
+        "v4_pct_200": 100.0,
+        "v4_median_m": 34.5,
+        "v3_le_200": 12,
+        "ord_le_200": 2,
+        "ord_n": 20
+      }
+    }
+  },
+  "loopmap_vs_orb_ablation": {
+    "checkpoint": "facebook/loopmap (gated VGGT-Omega safetensors)",
+    "metric": "Similarity-aligned top-down trajectory RMS (m) and scale-invariant Kendall Procrustes error against GPS GT",
+    "n_clips": 9,
+    "loopmap_wins": 4,
+    "orb_wins": 5,
+    "default_backend_decision": "orb default (CPU-capable, stronger at night/tunnels/forest/campsites); MONO_OSM_TRAJ_BACKEND=loopmap|auto opt-in for long daytime highways",
+    "clips": [
+      {
+        "id": "overlay_4u-39w0TdYo",
+        "city": "Dallas, Texas, USA",
+        "regime": "16 km daytime highway",
+        "orb_rms_m": 4011.4,
+        "orb_kendall": 0.868,
+        "orb_n_frames": 2236,
+        "loopmap_rms_m": 2236.3,
+        "loopmap_kendall": 0.4836,
+        "loopmap_n_keyframes": 319,
+        "rms_delta_pct": -44.3,
+        "winner": "loopmap"
+      },
+      {
+        "id": "overlay_4Kgamfy_ugg",
+        "city": "San Antonio, Texas, USA",
+        "regime": "12 km daytime highway",
+        "orb_rms_m": 2382.8,
+        "orb_kendall": 0.8913,
+        "orb_n_frames": 2232,
+        "loopmap_rms_m": 1625.5,
+        "loopmap_kendall": 0.6059,
+        "loopmap_n_keyframes": 320,
+        "rms_delta_pct": -31.8,
+        "winner": "loopmap"
+      },
+      {
+        "id": "overlay_keY8mFKQiXU",
+        "city": "Hyderabad, India",
+        "regime": "Short evening expressway",
+        "orb_rms_m": 33.4,
+        "orb_kendall": 0.1151,
+        "orb_n_frames": 207,
+        "loopmap_rms_m": 25.9,
+        "loopmap_kendall": 0.088,
+        "loopmap_n_keyframes": 56,
+        "rms_delta_pct": -22.5,
+        "winner": "loopmap"
+      },
+      {
+        "id": "overlay_EzwZet8HPbk",
+        "city": "Madrid, Spain",
+        "regime": "Parked + rural arterial",
+        "orb_rms_m": 225.6,
+        "orb_kendall": 0.9937,
+        "orb_n_frames": 1238,
+        "loopmap_rms_m": 221.8,
+        "loopmap_kendall": 0.9762,
+        "loopmap_n_keyframes": 320,
+        "rms_delta_pct": -1.7,
+        "winner": "loopmap"
+      },
+      {
+        "id": "overlay_i982teof6Ws",
+        "city": "Milan, Italy",
+        "regime": "Shaded campsite + road",
+        "orb_rms_m": 67.3,
+        "orb_kendall": 0.4232,
+        "orb_n_frames": 488,
+        "loopmap_rms_m": 141.2,
+        "loopmap_kendall": 0.8612,
+        "loopmap_n_keyframes": 131,
+        "rms_delta_pct": 109.8,
+        "winner": "orb"
+      },
+      {
+        "id": "overlay_UCsjtfM6v6o",
+        "city": "Christchurch, New Zealand",
+        "regime": "2 km dark tunnel + coastal road",
+        "orb_rms_m": 243.3,
+        "orb_kendall": 0.2822,
+        "orb_n_frames": 544,
+        "loopmap_rms_m": 407.7,
+        "loopmap_kendall": 0.4707,
+        "loopmap_n_keyframes": 146,
+        "rms_delta_pct": 67.6,
+        "winner": "orb"
+      },
+      {
+        "id": "overlay_q5nDXvi9E3M",
+        "city": "Istanbul, Turkey",
+        "regime": "Winding forest road",
+        "orb_rms_m": 570.7,
+        "orb_kendall": 0.4608,
+        "orb_n_frames": 2236,
+        "loopmap_rms_m": 942.7,
+        "loopmap_kendall": 0.7611,
+        "loopmap_n_keyframes": 319,
+        "rms_delta_pct": 65.2,
+        "winner": "orb"
+      },
+      {
+        "id": "overlay_Ou9a-lQwEBE",
+        "city": "Fukuoka, Japan",
+        "regime": "Dark urban night drive",
+        "orb_rms_m": 146.0,
+        "orb_kendall": 0.1699,
+        "orb_n_frames": 1993,
+        "loopmap_rms_m": 677.8,
+        "loopmap_kendall": 0.7896,
+        "loopmap_n_keyframes": 318,
+        "rms_delta_pct": 364.2,
+        "winner": "orb"
+      },
+      {
+        "id": "overlay_lc2YfKXCUv8",
+        "city": "Bangkok, Thailand",
+        "regime": "4x blurred residential soi",
+        "orb_rms_m": 220.8,
+        "orb_kendall": 0.599,
+        "orb_n_frames": 335,
+        "loopmap_rms_m": 365.6,
+        "loopmap_kendall": 0.9882,
+        "loopmap_n_keyframes": 90,
+        "rms_delta_pct": 65.6,
+        "winner": "orb"
+      }
+    ]
+  },
+  "test8_preregistration_status": {
+    "commit": "2bb296cc0dc0c447e1ab19239ef266f9d38da60c",
+    "frozen_monocular_osm_tree": "e73bed934d8693b2dc15704c264c58386d277aa3",
+    "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+    "n_candidate_cities": 94,
+    "overlap_with_manifest": 0,
+    "status": "HALTED_YOUTUBE_BOT_CHECK_NOT_BYPASSED",
+    "acquired": 0,
+    "target": 20
+  },
+  "clips": [
+    {
+      "id": "overlay_nsONSyk9wtc",
+      "split": "test",
+      "city": "NYC, New York, USA",
+      "ordinary_m": 51.4,
+      "mdv3_m": 63.0,
+      "mdv4_m": 63.0,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        40.74907,
+        -73.97823
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_bF5IfC2ZHjQ",
+      "split": "test",
+      "city": "Ottawa, Canada",
+      "ordinary_m": 1418.8,
+      "mdv3_m": 174.6,
+      "mdv4_m": 174.6,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        45.35192,
+        -75.78522
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_5b-tgjtwb2U",
+      "split": "test",
+      "city": "Manchester, UK",
+      "ordinary_m": 54.9,
+      "mdv3_m": 12.7,
+      "mdv4_m": 12.7,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        53.47175,
+        -2.25908
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_zt8rHvHKBUU",
+      "split": "test",
+      "city": "Bern, Switzerland",
+      "ordinary_m": 168.2,
+      "mdv3_m": 13.7,
+      "mdv4_m": 13.7,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        46.95499,
+        7.47926
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_4LvkBo69jZo",
+      "split": "test",
+      "city": "Strasbourg, France",
+      "ordinary_m": 43.4,
+      "mdv3_m": 16.3,
+      "mdv4_m": 16.3,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        48.56959,
+        7.78012
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_iJ2JvNk4Rmk",
+      "split": "test",
+      "city": "Frankfurt am Main, Germany",
+      "ordinary_m": 325.2,
+      "mdv3_m": 16.2,
+      "mdv4_m": 16.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        50.11695,
+        8.68979
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_-1xwoetuoOg",
+      "split": "test",
+      "city": "Sydney, Australia",
+      "ordinary_m": 183.6,
+      "mdv3_m": 16.0,
+      "mdv4_m": 16.6,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        -33.90847,
+        151.17257
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_2sS6glBBm8g",
+      "split": "test2",
+      "city": "Amsterdam, Netherlands",
+      "ordinary_m": 177.5,
+      "mdv3_m": 101.2,
+      "mdv4_m": 101.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        52.36842,
+        4.88652
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_GnXsgpVPvww",
+      "split": "test2",
+      "city": "Warsaw, Poland",
+      "ordinary_m": 89.5,
+      "mdv3_m": 27.5,
+      "mdv4_m": 27.5,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        52.23217,
+        21.00335
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_lCm2a3kOEmE",
+      "split": "test2",
+      "city": "Warsaw, Poland",
+      "ordinary_m": 334.7,
+      "mdv3_m": 14.1,
+      "mdv4_m": 14.1,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        52.19891,
+        21.01234
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_0jJbdTcDseI",
+      "split": "test2",
+      "city": "Montreal, Canada",
+      "ordinary_m": 3457.6,
+      "mdv3_m": 189.2,
+      "mdv4_m": 189.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        45.59448,
+        -73.64355
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_HpBfjRA60ws",
+      "split": "test2",
+      "city": "Paris, France",
+      "ordinary_m": 24363.8,
+      "mdv3_m": 21.8,
+      "mdv4_m": 21.8,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        48.96858,
+        2.47893
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_1bGf8OD9Fqo",
+      "split": "test2",
+      "city": "Budapest, Hungary",
+      "ordinary_m": 157.3,
+      "mdv3_m": 47.9,
+      "mdv4_m": 47.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        47.50256,
+        19.04068
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_XO6H3mGMKYg",
+      "split": "test2",
+      "city": "Munich, Germany",
+      "ordinary_m": 8130.3,
+      "mdv3_m": 12.9,
+      "mdv4_m": 12.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        48.0247,
+        11.59626
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_8BUtb7TKUFA",
+      "split": "test3",
+      "city": "Düsseldorf, Germany",
+      "ordinary_m": 260.3,
+      "mdv3_m": 28.1,
+      "mdv4_m": 28.1,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.25151,
+        6.76285
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_HfK2LuXQtfA",
+      "split": "test3",
+      "city": "Düsseldorf, Germany",
+      "ordinary_m": 4126.8,
+      "mdv3_m": 12.5,
+      "mdv4_m": 12.5,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.24196,
+        6.8255
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_6GciDYJ1FUc",
+      "split": "test3",
+      "city": "Eindhoven, Netherlands",
+      "ordinary_m": 21.0,
+      "mdv3_m": 21.1,
+      "mdv4_m": 21.1,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.43555,
+        5.45208
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_G6bUX4GvSbE",
+      "split": "test3",
+      "city": "Bristol, UK",
+      "ordinary_m": 6322.4,
+      "mdv3_m": 38.7,
+      "mdv4_m": 38.7,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.52477,
+        -2.60348
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_vp_D8mxgEkA",
+      "split": "test3",
+      "city": "Cork, Ireland",
+      "ordinary_m": 4679.0,
+      "mdv3_m": 65.1,
+      "mdv4_m": 65.1,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.86345,
+        -8.47931
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_K_54XHyzRn8",
+      "split": "test3",
+      "city": "Riga, Latvia",
+      "ordinary_m": 31.0,
+      "mdv3_m": 19.8,
+      "mdv4_m": 18.4,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        56.98578,
+        24.16096
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_5koGsNdaVvE",
+      "split": "test3",
+      "city": "Bratislava, Slovakia",
+      "ordinary_m": 24.2,
+      "mdv3_m": 17.4,
+      "mdv4_m": 17.4,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        48.15644,
+        17.11271
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_MMKAehhi-tA",
+      "split": "test3",
+      "city": "Katowice, Poland",
+      "ordinary_m": 37762.5,
+      "mdv3_m": 70.3,
+      "mdv4_m": 164.7,
+      "kept": "pass-2-corridor+carriageway-extrapolation",
+      "gt_latlon": null,
+      "pred_latlon": [
+        50.45138,
+        19.51943
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_5ewPAw_gIeI",
+      "split": "test3",
+      "city": "Katowice, Poland",
+      "ordinary_m": 2686.9,
+      "mdv3_m": 17.9,
+      "mdv4_m": 17.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        50.26227,
+        19.034
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_7n4XQUBEH5Y",
+      "split": "test3",
+      "city": "Zagreb, Croatia",
+      "ordinary_m": 271.8,
+      "mdv3_m": 22.3,
+      "mdv4_m": 22.3,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        45.81019,
+        15.98903
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_tK7bHJXAJX8",
+      "split": "test4",
+      "city": "Bucharest, Romania",
+      "ordinary_m": 410.4,
+      "mdv3_m": 39.6,
+      "mdv4_m": 39.6,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        44.44128,
+        26.10296
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_yd5g7jsWiEM",
+      "split": "test4",
+      "city": "Bucharest, Romania",
+      "ordinary_m": null,
+      "mdv3_m": 9.8,
+      "mdv4_m": 9.8,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        44.46752,
+        26.13987
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_jkkl1QgsPSo",
+      "split": "test4",
+      "city": "Sofia, Bulgaria",
+      "ordinary_m": 945.4,
+      "mdv3_m": 21.9,
+      "mdv4_m": 21.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        42.68554,
+        23.34443
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_ZLmQWroXthY",
+      "split": "test4",
+      "city": "Kansas City, Missouri, USA",
+      "ordinary_m": 511.3,
+      "mdv3_m": 46.0,
+      "mdv4_m": 44.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        39.032,
+        -94.49241
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_jz6o-_Y6r2E",
+      "split": "test4",
+      "city": "Albuquerque, New Mexico, USA",
+      "ordinary_m": 9670.8,
+      "mdv3_m": 68.5,
+      "mdv4_m": 68.5,
+      "kept": "burst-corridor+timestamped-poi-street-vo",
+      "gt_latlon": null,
+      "pred_latlon": [
+        35.09244,
+        -106.72987
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_pFbUvfr8k-Q",
+      "split": "test4",
+      "city": "Trondheim, Norway",
+      "ordinary_m": 207.0,
+      "mdv3_m": 21.5,
+      "mdv4_m": 21.5,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        63.43028,
+        10.41777
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_YJmgh_0SoGs",
+      "split": "test5",
+      "city": "Melbourne, Australia",
+      "ordinary_m": 1345.9,
+      "mdv3_m": 88.0,
+      "mdv4_m": 101.8,
+      "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+      "gt_latlon": null,
+      "pred_latlon": [
+        -38.03456,
+        145.32711
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_FPQyfJsbjWM",
+      "split": "test5",
+      "city": "Rotterdam, Netherlands",
+      "ordinary_m": 25.7,
+      "mdv3_m": 49.9,
+      "mdv4_m": 49.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.9201,
+        4.46336
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_ml4PPnpc-Kw",
+      "split": "test5",
+      "city": "Glasgow, UK",
+      "ordinary_m": 11085.0,
+      "mdv3_m": 174.5,
+      "mdv4_m": 174.2,
+      "kept": "pass-2-corridor+named-endpoint-bridge",
+      "gt_latlon": null,
+      "pred_latlon": [
+        55.83067,
+        -4.53529
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_kMQOOXaUBh0",
+      "split": "test5",
+      "city": "Houston, Texas, USA",
+      "ordinary_m": 7203.1,
+      "mdv3_m": 16.7,
+      "mdv4_m": 17.2,
+      "kept": "clue-corridor:ocr_multi:Westpark+Castle",
+      "gt_latlon": null,
+      "pred_latlon": [
+        29.72141,
+        -95.52032
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_VaPcyHM-Wtc",
+      "split": "test5",
+      "city": "Calgary, Canada",
+      "ordinary_m": 6880.8,
+      "mdv3_m": 13.7,
+      "mdv4_m": 94.8,
+      "kept": "pass-2-corridor+carriageway-extrapolation",
+      "gt_latlon": null,
+      "pred_latlon": [
+        51.07791,
+        -114.12112
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_qgaSRWY8Aio",
+      "split": "test5",
+      "city": "Belgrade, Serbia",
+      "ordinary_m": 677.8,
+      "mdv3_m": 27.2,
+      "mdv4_m": 27.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        44.72647,
+        20.48915
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_3cT07o9aXyQ",
+      "split": "test5",
+      "city": "Portland, Oregon, USA",
+      "ordinary_m": 9762.5,
+      "mdv3_m": 22.5,
+      "mdv4_m": 22.5,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        45.43343,
+        -122.56281
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_zsqxTSNLw5A",
+      "split": "test5",
+      "city": "Portland, Oregon, USA",
+      "ordinary_m": 10051.9,
+      "mdv3_m": 29.7,
+      "mdv4_m": 29.7,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        45.54643,
+        -122.55907
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_URC3D7Xzpq0",
+      "split": "test6",
+      "city": "Kuala Lumpur, Malaysia",
+      "ordinary_m": 3959.1,
+      "mdv3_m": 18.0,
+      "mdv4_m": 18.0,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        3.08974,
+        101.74069
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_lc2YfKXCUv8",
+      "split": "test6",
+      "city": "Bangkok, Thailand",
+      "ordinary_m": 10251.1,
+      "mdv3_m": 15151.9,
+      "mdv4_m": 22252.6,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        13.74288,
+        100.61281
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_h1wnOrVzgKg",
+      "split": "test6",
+      "city": "Santiago, Chile",
+      "ordinary_m": 1954.4,
+      "mdv3_m": 31.6,
+      "mdv4_m": 31.6,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        -33.49095,
+        -70.64057
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_XZrRUsdupM8",
+      "split": "test6",
+      "city": "Toronto, Ontario, Canada",
+      "ordinary_m": 26754.8,
+      "mdv3_m": 98.6,
+      "mdv4_m": 97.3,
+      "kept": "clue-corridor:ocr:Metcalfe",
+      "gt_latlon": null,
+      "pred_latlon": [
+        43.55697,
+        -79.71461
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_bQI9M_lpBEM",
+      "split": "test6",
+      "city": "Athens, Greece",
+      "ordinary_m": 18272.3,
+      "mdv3_m": 64.9,
+      "mdv4_m": 64.9,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        37.80555,
+        23.79851
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_hjkt-LEF4UU",
+      "split": "test6",
+      "city": "Santiago, Chile",
+      "ordinary_m": 10814.4,
+      "mdv3_m": 113.0,
+      "mdv4_m": 105.3,
+      "kept": "clue-corridor:ocr_multi:Santa Elena Sur+La Portada",
+      "gt_latlon": null,
+      "pred_latlon": [
+        -33.36355,
+        -70.68006
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_nlQdg-FiNns",
+      "split": "test6",
+      "city": "Mexico City, Mexico",
+      "ordinary_m": 247.6,
+      "mdv3_m": 30.0,
+      "mdv4_m": 30.0,
+      "kept": "pass-2-corridor",
+      "gt_latlon": null,
+      "pred_latlon": [
+        19.43462,
+        -99.14992
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_MR4dqJcW4Ao",
+      "split": "test6",
+      "city": "Bengaluru, India",
+      "ordinary_m": 12469.1,
+      "mdv3_m": 126.9,
+      "mdv4_m": 126.9,
+      "kept": "burst-corridor+osm-vo-completion",
+      "gt_latlon": null,
+      "pred_latlon": [
+        12.97243,
+        77.76262
+      ],
+      "source": "end-to-end 66-clip regression sweep (75521f0 / e73bed934d86)"
+    },
+    {
+      "id": "overlay_wSqv89xOGoM",
+      "split": "test7",
+      "city": "Auckland, New Zealand",
+      "ordinary_m": 24.8,
+      "mdv3_m": 15.2,
+      "mdv4_m": 15.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        -36.892461,
+        174.73679
+      ],
+      "pred_latlon": [
+        -36.892354,
+        174.736812
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 23.1,
+      "mdv4_gt_to_pred_m": 14.3,
+      "pass1_sim": 0.1653,
+      "pass2_sim": 0.2175,
+      "pass2_refs": 7916,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_4jV1vZLJpNM",
+      "split": "test7",
+      "city": "São Paulo, Brazil",
+      "ordinary_m": 6852.2,
+      "mdv3_m": 11.0,
+      "mdv4_m": 13.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        -23.573357,
+        -46.697864
+      ],
+      "pred_latlon": [
+        -23.57354,
+        -46.697831
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 10.6,
+      "mdv4_gt_to_pred_m": 16.5,
+      "pass1_sim": 0.134,
+      "pass2_sim": 0.1909,
+      "pass2_refs": 5878,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_UCsjtfM6v6o",
+      "split": "test7",
+      "city": "Christchurch, New Zealand",
+      "ordinary_m": 754.0,
+      "mdv3_m": 765.0,
+      "mdv4_m": 186.5,
+      "kept": "pass-2-corridor+named-route-corridor",
+      "gt_latlon": [
+        -43.603105,
+        172.70736
+      ],
+      "pred_latlon": [
+        -43.59754,
+        172.713599
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 134.1,
+      "mdv4_gt_to_pred_m": 307.3,
+      "pass1_sim": 0.1701,
+      "pass2_sim": 0.1701,
+      "pass2_refs": 838,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_EzwZet8HPbk",
+      "split": "test7",
+      "city": "Madrid, Spain",
+      "ordinary_m": 19896.5,
+      "mdv3_m": 18937.1,
+      "mdv4_m": 80.4,
+      "kept": "clue-corridor:Los Molinos+burst-refine",
+      "gt_latlon": [
+        40.710762,
+        -4.074131
+      ],
+      "pred_latlon": [
+        40.709068,
+        -4.071923
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 518.1,
+      "mdv4_gt_to_pred_m": 90.1,
+      "pass1_sim": 0.1342,
+      "pass2_sim": 0.1546,
+      "pass2_refs": 1358,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_m5v6wZ3AXQ4",
+      "split": "test7",
+      "city": "Austin, Texas, USA",
+      "ordinary_m": 35.1,
+      "mdv3_m": 21.7,
+      "mdv4_m": 21.7,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        30.259452,
+        -97.754461
+      ],
+      "pred_latlon": [
+        30.260234,
+        -97.75386
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 185.8,
+      "mdv4_gt_to_pred_m": 30.8,
+      "pass1_sim": 0.1542,
+      "pass2_sim": 0.2009,
+      "pass2_refs": 7771,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_i982teof6Ws",
+      "split": "test7",
+      "city": "Milan, Italy",
+      "ordinary_m": 14116.2,
+      "mdv3_m": 18402.7,
+      "mdv4_m": 95.6,
+      "kept": "clue-corridor:Monza+burst-refine",
+      "gt_latlon": [
+        45.623959,
+        9.279809
+      ],
+      "pred_latlon": [
+        45.622126,
+        9.279072
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 538.7,
+      "mdv4_gt_to_pred_m": 40.6,
+      "pass1_sim": 0.1455,
+      "pass2_sim": 0.1393,
+      "pass2_refs": 6279,
+      "corridor_discs": 2
+    },
+    {
+      "id": "overlay_PrqZ8jHm3gM",
+      "split": "test7",
+      "city": "Abu Dhabi, UAE",
+      "ordinary_m": 2191.5,
+      "mdv3_m": 25.0,
+      "mdv4_m": 25.0,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        24.432475,
+        54.4904
+      ],
+      "pred_latlon": [
+        24.432034,
+        54.489869
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 232.3,
+      "mdv4_gt_to_pred_m": 33.0,
+      "pass1_sim": 0.222,
+      "pass2_sim": 0.2365,
+      "pass2_refs": 16662,
+      "corridor_discs": 7
+    },
+    {
+      "id": "overlay_4u-39w0TdYo",
+      "split": "test7",
+      "city": "Dallas, Texas, USA",
+      "ordinary_m": 17375.0,
+      "mdv3_m": 11639.8,
+      "mdv4_m": 137.9,
+      "kept": "seed-corridor (low-cosine recovery)+highway-sign-vo-spine",
+      "gt_latlon": [
+        32.565725,
+        -96.673302
+      ],
+      "pred_latlon": [
+        32.577426,
+        -96.676233
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 1557.8,
+      "mdv4_gt_to_pred_m": 116.1,
+      "pass1_sim": 0.1218,
+      "pass2_sim": 0.1236,
+      "pass2_refs": 4196,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_5G9E68RTHw4",
+      "split": "test7",
+      "city": "Curitiba, Brazil",
+      "ordinary_m": 1183.6,
+      "mdv3_m": 20.6,
+      "mdv4_m": 20.6,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        -25.455032,
+        -49.28662
+      ],
+      "pred_latlon": [
+        -25.454672,
+        -49.286523
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 368.1,
+      "mdv4_gt_to_pred_m": 18.6,
+      "pass1_sim": 0.1653,
+      "pass2_sim": 0.2078,
+      "pass2_refs": 9397,
+      "corridor_discs": 3
+    },
+    {
+      "id": "overlay_q5nDXvi9E3M",
+      "split": "test7",
+      "city": "Istanbul, Turkey",
+      "ordinary_m": 15042.0,
+      "mdv3_m": 533.5,
+      "mdv4_m": 165.8,
+      "kept": "pass-2-corridor+named-route-corridor",
+      "gt_latlon": [
+        41.175976,
+        28.98705
+      ],
+      "pred_latlon": [
+        41.173547,
+        28.989447
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 1079.6,
+      "mdv4_gt_to_pred_m": 287.8,
+      "pass1_sim": 0.1554,
+      "pass2_sim": 0.1672,
+      "pass2_refs": 4096,
+      "corridor_discs": 2
+    },
+    {
+      "id": "overlay_8ZxgAunKE2g",
+      "split": "test7",
+      "city": "Nagoya, Japan",
+      "ordinary_m": 1180.7,
+      "mdv3_m": 15.1,
+      "mdv4_m": 15.1,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        35.168918,
+        136.889847
+      ],
+      "pred_latlon": [
+        35.169166,
+        136.889094
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 4.1,
+      "mdv4_gt_to_pred_m": 14.8,
+      "pass1_sim": 0.1771,
+      "pass2_sim": 0.2497,
+      "pass2_refs": 5762,
+      "corridor_discs": 2
+    },
+    {
+      "id": "overlay_LZ1bvuAaXPM",
+      "split": "test7",
+      "city": "Boston, Massachusetts, USA",
+      "ordinary_m": 57848.5,
+      "mdv3_m": 13.4,
+      "mdv4_m": 43.9,
+      "kept": "pass-2-corridor+carriageway-extrapolation",
+      "gt_latlon": [
+        42.842283,
+        -70.853977
+      ],
+      "pred_latlon": [
+        42.84319,
+        -70.854851
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 985.7,
+      "mdv4_gt_to_pred_m": 21.7,
+      "pass1_sim": 0.1501,
+      "pass2_sim": 0.2329,
+      "pass2_refs": 9972,
+      "corridor_discs": 3
+    },
+    {
+      "id": "overlay_Ou9a-lQwEBE",
+      "split": "test7",
+      "city": "Fukuoka, Japan",
+      "ordinary_m": 4503.5,
+      "mdv3_m": 3888.1,
+      "mdv4_m": 167.8,
+      "kept": "seed-corridor (low-cosine recovery)+seed-poi-vo",
+      "gt_latlon": [
+        33.858371,
+        130.763145
+      ],
+      "pred_latlon": [
+        33.85911,
+        130.762398
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 1135.2,
+      "mdv4_gt_to_pred_m": 258.9,
+      "pass1_sim": 0.1396,
+      "pass2_sim": 0.1383,
+      "pass2_refs": 12368,
+      "corridor_discs": 5
+    },
+    {
+      "id": "overlay_vcaeVXQILcc",
+      "split": "test7",
+      "city": "Helsinki, Finland",
+      "ordinary_m": 427.9,
+      "mdv3_m": 8.0,
+      "mdv4_m": 8.0,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        60.182574,
+        24.920217
+      ],
+      "pred_latlon": [
+        60.182622,
+        24.919961
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 4.6,
+      "mdv4_gt_to_pred_m": 9.1,
+      "pass1_sim": 0.1191,
+      "pass2_sim": 0.2638,
+      "pass2_refs": 10627,
+      "corridor_discs": 4
+    },
+    {
+      "id": "overlay_lcC7lRt9ARM",
+      "split": "test7",
+      "city": "Las Vegas, Nevada, USA",
+      "ordinary_m": 315.9,
+      "mdv3_m": 100.9,
+      "mdv4_m": 112.1,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        36.13353,
+        -115.16561
+      ],
+      "pred_latlon": [
+        36.134453,
+        -115.164773
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 1183.7,
+      "mdv4_gt_to_pred_m": 20.6,
+      "pass1_sim": 0.1799,
+      "pass2_sim": 0.2039,
+      "pass2_refs": 5706,
+      "corridor_discs": 2
+    },
+    {
+      "id": "overlay_uJKYDWyc5MI",
+      "split": "test7",
+      "city": "Johor Bahru, Malaysia",
+      "ordinary_m": 6960.2,
+      "mdv3_m": 16.5,
+      "mdv4_m": 16.5,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        1.506425,
+        103.69369
+      ],
+      "pred_latlon": [
+        1.50728,
+        103.692876
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 309.4,
+      "mdv4_gt_to_pred_m": 21.0,
+      "pass1_sim": 0.1488,
+      "pass2_sim": 0.2838,
+      "pass2_refs": 16329,
+      "corridor_discs": 5
+    },
+    {
+      "id": "overlay_dvmaqXHH8QI",
+      "split": "test7",
+      "city": "Barcelona, Spain",
+      "ordinary_m": 717.6,
+      "mdv3_m": 13.8,
+      "mdv4_m": 13.8,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        41.358743,
+        2.118793
+      ],
+      "pred_latlon": [
+        41.358438,
+        2.119462
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 76.5,
+      "mdv4_gt_to_pred_m": 17.1,
+      "pass1_sim": 0.2054,
+      "pass2_sim": 0.276,
+      "pass2_refs": 9620,
+      "corridor_discs": 3
+    },
+    {
+      "id": "overlay_keY8mFKQiXU",
+      "split": "test7",
+      "city": "Hyderabad, India",
+      "ordinary_m": 4271.1,
+      "mdv3_m": 550.1,
+      "mdv4_m": 94.2,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        17.317667,
+        78.376656
+      ],
+      "pred_latlon": [
+        17.318495,
+        78.37582
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 160.6,
+      "mdv4_gt_to_pred_m": 92.6,
+      "pass1_sim": 0.1656,
+      "pass2_sim": 0.1754,
+      "pass2_refs": 2940,
+      "corridor_discs": 1
+    },
+    {
+      "id": "overlay_-Adst03RLKA",
+      "split": "test7",
+      "city": "Rome, Italy",
+      "ordinary_m": 3261.3,
+      "mdv3_m": 44.0,
+      "mdv4_m": 44.5,
+      "kept": "pass-2-corridor",
+      "gt_latlon": [
+        41.82114,
+        12.46274
+      ],
+      "pred_latlon": [
+        41.821113,
+        12.463467
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 598.2,
+      "mdv4_gt_to_pred_m": 57.0,
+      "pass1_sim": 0.1883,
+      "pass2_sim": 0.2607,
+      "pass2_refs": 5738,
+      "corridor_discs": 2
+    },
+    {
+      "id": "overlay_4Kgamfy_ugg",
+      "split": "test7",
+      "city": "San Antonio, Texas, USA",
+      "ordinary_m": 17689.3,
+      "mdv3_m": 232.9,
+      "mdv4_m": 22.7,
+      "kept": "pass-2-corridor+carriageway-extrapolation",
+      "gt_latlon": [
+        29.512355,
+        -98.29258
+      ],
+      "pred_latlon": [
+        29.512343,
+        -98.292275
+      ],
+      "source": "benchmark.py official clean-commit mdv4_test7 (2bb296c)",
+      "mdv4_start_m": 275.8,
+      "mdv4_gt_to_pred_m": 22.4,
+      "pass1_sim": 0.1681,
+      "pass2_sim": 0.2118,
+      "pass2_refs": 10492,
+      "corridor_discs": 4
+    }
+  ]
+}

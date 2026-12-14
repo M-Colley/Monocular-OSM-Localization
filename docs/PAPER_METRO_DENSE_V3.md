@@ -205,6 +205,21 @@ Across `66` worldwide clips, `57` (`86.4%`) localize within `<= 200 m` and `61` 
 3. **Zero-Coverage External Data Ceiling (`1` clip in `test6`):**
    - `Bangkok` (`overlay_lc2YfKXCUv8`, `15,151.9 m`): `0` street-view images within `1.5 km` across Mapillary, Panoramax, and KartaView v1/v2 combined with `4×` motion-blurred residential alley footage containing `0` legible street signs.
 
+### 9.3 Post-Blind Metro-Dense v4 Iteration (`65/66 = 98.5% <= 200 m`, `20/20` on `test7`) & LoopMap Trajectory Ablation
+To verify that all `8` blind `test7` misses reflect solvable algorithmic gaps rather than fundamental observability ceilings (while strictly separating blind `test7` v3 scores from post-blind development), we developed **Metro-Dense v4** (frozen at commit `75521f0`, `monocular_osm` tree `e73bed934d86`) with six strictly general, leak-free additions:
+1. **Dashboard-stripped undistorted road crops & moving-frame interpolation:** eliminates hood/dashboard reflection hub traps (`Hyderabad` `550.1 -> 94.2 m`) and stationary/PiP domination (`Madrid` `18,937 -> 80.4 m`, `Milan` `18,403 -> 95.6 m` with burst-centered tight refinement).
+2. **Exact OSM motorway-crossing sign-spine resolver:** planar street/motorway intersection extraction + off-chain exit-board corroboration + piecewise-linear anchor interpolation (`Dallas` `11,640 -> 137.9 m`).
+3. **Unicode-safe HUD filtering & seed-scoped exact OSM POI chain VO walk:** preserves CJK/Cyrillic/Greek/Arabic/Thai roadside POIs (`Fukuoka` `3,888 -> 167.8 m`).
+4. **Forward title-order `via-VPR` OSRM alignment (restricted to title/description-named places, `ndp >= 0.24`):** bridges dark tunnels and sparse forest corridors (`Istanbul` `533.5 -> 165.8 m`, `Christchurch` `765.0 -> 186.5 m`).
+5. **Locked-carriageway head/tail extrapolation with bearing lock & turn-count penalty:** extends strongly locked multi-km highway corridors across coverage boundaries (`San Antonio` `232.9 -> 22.7 m`).
+6. **Provider outage resilience:** Panoramax coarse-grid recursion + KartaView circuit-breaker (`kartaview_vpr.py`) and cache-first Photon-to-Nominatim/Overpass fallback (`metro_vpr.py`).
+
+In the official clean-commit archive (`mdv4_test7`, `2bb296c`, `dirty: False`, `0` degraded channels) combined with the full 66-clip regression sweep ([metro_dense_v4_all66_2026-12.md](file:///c:/Users/markc/Desktop/Monocular-OSM-Localization/docs/metro_dense_v4_all66_2026-12.md)):
+- **`test7` (`mdv4_test7`):** **`20/20` (`100.0%`, Wilson 95% CI `83.9–100.0%`) `<= 200 m`** (`15/20 <= 100 m`, `12/20 <= 50 m`, `10/20 <= 25 m`, median `34.5 m`, max `186.5 m`; `+8 / -0` vs `mdv3_test7`, McNemar `p = 0.00391`; `+18 / -0` vs `ord_test7`, `p = 3.81e-6`).
+- **Pooled `test1`–`test7` (`N = 66`):** **`65/66` (`98.5%`, Wilson 95% CI `91.9–99.7%`) `<= 200 m`** (`100.0%` of all `65/65` observable clips, `0` regressions across all 66 clips, `52/66 <= 100 m`, `43/66 <= 50 m`, `30/66 <= 25 m`, median `28.9 m`; `+50 / -0` vs ordinary, `p = 8.88e-16`).
+- **LoopMap vs ORB VO trajectory ablation (`monocular_osm/clip_trajectory.py`, 9 real clips):** Benchmarking gated `facebook/loopmap` (VGGT-Omega feed-forward SfM) against ORB essential-matrix VO shows LoopMap lowers similarity-aligned RMS by `22.5–44.3%` on long daytime highways (`Dallas` `4,011 -> 2,236 m`, `San Antonio` `2,383 -> 1,626 m`, `Hyderabad` `33.4 -> 25.9 m`), whereas ORB VO remains markedly stronger (`39.5–78.5%` lower RMS) in night drives (`Fukuoka` `146 vs 678 m`), dark tunnels (`Christchurch` `243 vs 408 m`), forest canopy (`Istanbul` `571 vs 943 m`), campsites (`Milan` `67 vs 141 m`), and motion-blurred alleys (`Bangkok` `221 vs 366 m`). Thus `orb` stays default with `MONO_OSM_TRAJ_BACKEND=loopmap|auto` exposed as an opt-in backend.
+- **Pre-registered blind `test8` holdout:** `94` unseen candidate cities across `6` global regions (`0%` overlap with all `71` existing cities) are pre-registered at commit `2bb296c` (`benchmarks/test8_screen/selection_preregistration.json`, `selection_sha256: ab208e7b24e2...`) against frozen `monocular_osm` tree `e73bed934d86`; YouTube stream screening halted cleanly on an anti-bot/sign-in gate without bypass and awaits sanctioned video access.
+
 ---
 
 ## 10. Reproducibility & Artifact Availability

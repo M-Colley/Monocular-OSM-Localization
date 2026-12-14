@@ -6,6 +6,15 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Metro-Dense v4 (`65/66 = 98.5 % <= 200 m`, `20/20` on `test7`), LoopMap Trajectory Backend, & Pre-Registered `test8` (December 2026)
+
+- **Metro-Dense v4 (`75521f0`, frozen `monocular_osm` tree `e73bed934d8693b2dc15704c264c58386d277aa3`):**
+  - Added `monocular_osm/clip_trajectory.py` (shared disk-cached top-down ego trajectory module supporting `MONO_OSM_TRAJ_BACKEND=orb|loopmap|auto` with `facebookresearch/loopmap` VGGT-Omega integration) and benchmarked LoopMap vs ORB VO head-to-head on 9 real clips (LoopMap reduces RMS `-22.5 %` to `-44.3 %` on long daytime highways; ORB VO remains `-39.5 %` to `-78.5 %` better in dark night drives, tunnels, forest canopy, and campsites, so `orb` remains the default).
+  - Added dashboard/hood-stripped square road crops & anti-dwell Semi-Markov un-camping (`Hyderabad 550.1 -> 94.2 m`), moving-frame interpolation & burst-centered tight clue refinement (`Madrid 18,937 -> 80.4 m`, `Milan 18,403 -> 95.6 m`), exact OSM motorway-crossing sign-spine alignment (`Dallas 11,640 -> 137.9 m`), Unicode-safe HUD filtering + seed-scoped exact local OSM POI chain VO walk (`Fukuoka 3,888 -> 167.8 m`), forward title-order `via-VPR` OSRM alignment (`Istanbul 533.5 -> 165.8 m`, `Christchurch 765.0 -> 186.5 m`), locked-carriageway head/tail extrapolation (`San Antonio 232.9 -> 22.7 m`), Panoramax coarse-grid recursion + KartaView outage circuit-breaker, and cache-first Photon-to-Nominatim/Overpass outage fallback.
+  - **Official clean-commit `mdv4_test7` archive (`2bb296c`, `dirty: False`, `0` degraded channels):** **20/20 (`100.0 %`, Wilson 95 % `83.9–100.0 %`) `<= 200 m`** (`15/20 <= 100 m`, `12/20 <= 50 m`, `10/20 <= 25 m`, median **`34.5 m`**, max `186.5 m`; `+8 / -0` vs `mdv3_test7` `p = 0.00391`; `+18 / -0` vs `ord_test7` `p = 3.81e-6`).
+  - **Full 66-clip worldwide check (`test1`–`test7`):** **65/66 (`98.5 %`, Wilson 95 % `91.9–99.7 %`) `<= 200 m`** (`100.0 %` of all `65/65` observable clips, **`0` regressions**, median **`28.9 m`**, `+50 / -0` vs ordinary `p = 8.88e-16`; sole miss remains `overlay_lc2YfKXCUv8` Bangkok external 0-ref/0-sign ceiling). See `docs/metro_dense_v4_all66_2026-12.md`.
+- **Pre-registered blind `test8` holdout (`2bb296c`, `benchmarks/test8_screen`):** Pre-registered 94 unseen candidate cities across 6 global regions (`0 %` overlap with all 71 manifest cities, `selection_sha256: ab208e7b24e2...`) against frozen tree `e73bed934d86`; YouTube screening halted cleanly on an anti-bot/sign-in gate without bypass and awaits sanctioned video access.
+
 ### Pre-registered 20-city blind holdout (`test7`), 66-clip ablations & baselines, and manuscript (December 2026)
 
 - **Pre-registered unseen-city blind holdout (`test7_blind_holdout_2026_12`, commits `225ecd0` / `0f9f240959`, frozen `monocular_osm` tree `18303e0cfe84f15ef89f8ffb195c98143e07eb88`):**

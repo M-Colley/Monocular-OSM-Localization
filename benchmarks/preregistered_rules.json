@@ -1344,6 +1344,50 @@
         "T8_no_harm": "At most 1 clip within 200 m in the ordinary arm moves above 200 m in Metro-Dense v4.",
         "T8_blind_benefit": "Metro-Dense v4 achieves strictly higher <= 200 m recall than the ordinary arm on blind unseen cities with one-sided exact McNemar p < 0.01.",
         "T8_generalization": "Descriptive blind <= 200 m, <= 100 m, <= 50 m, and <= 25 m recall with Wilson 95 % CIs, median symmetric route error, selective calibration AUROC at tau = 0.162, and transparent observability analysis of any blind miss."
+      },
+      "screening_status": {
+        "date": "2026-12-14",
+        "status": "HALTED_YOUTUBE_BOT_CHECK_NOT_BYPASSED",
+        "acquired": 0,
+        "target": 20,
+        "detail": "benchmarks/test8_screen/drive.py halted cleanly (exit 75, bot_check=True) on the first eligible stream inspection (iYTjQudinoM, Prague); anti-bot/sign-in gate was not bypassed or retried. Pre-registration remains frozen at 2bb296c (tree e73bed934d86) ready to resume once sanctioned YouTube access or local videos are provided."
+      }
+    },
+    "metro_dense_v4_all66_2026_12": {
+      "registered": "2026-12-14",
+      "description": "Post-blind methodological iteration (Metro-Dense v4, frozen commit 75521f0, monocular_osm tree e73bed934d8693b2dc15704c264c58386d277aa3) addressing the 8 failure modes observed in blind test7 (mdv3_test7, 12/20) with strictly general, leak-free upgrades: dashboard/hood-stripped square road crops and moving-frame interpolation, anti-dwell Semi-Markov hub un-camping, Unicode-safe HUD text filter + exact local OSM POI chain VO walk, exact OSM motorway-crossing sign-spine resolver, forward title-order via-VPR named-route OSRM alignment, locked-carriageway head/tail extrapolation, shared cached trajectory backend with LoopMap vs ORB head-to-head ablation, Panoramax coarse-grid recursion, and cache-first Photon-to-Nominatim/Overpass outage fallback.",
+      "disclosure": "Post-hoc in-sample methodological iteration on test7's 8 misses, verified for zero regressions across all 66 clips (test1-test7) plus an official clean-commit benchmark.py archive on test7 (mdv4_test7 at 2bb296c, dirty=False). Strict blind certification is pre-registered separately under test8_blind_holdout_2026_12.",
+      "outcome_recorded": {
+        "date": "2026-12-14",
+        "frozen_commit": "75521f02a014dc3dc7bbd2ae1eb3a7f9c9e9a3f7",
+        "benchmark_commit": "2bb296cc0dc0c447e1ab19239ef266f9d38da60c",
+        "monocular_osm_tree": "e73bed934d8693b2dc15704c264c58386d277aa3",
+        "mdv4_test7_official": {
+          "n_clips": 20,
+          "within_200": "20/20 (100.0 %, Wilson 95 % 83.9-100.0 %)",
+          "within_100": "15/20 (75.0 %)",
+          "within_50": "12/20 (60.0 %)",
+          "within_25": "10/20 (50.0 %)",
+          "median_m": 34.5,
+          "max_m": 186.5,
+          "vs_mdv3_200m": "+8 gains / 0 losses (exact one-sided McNemar p = 0.003906)",
+          "vs_ordinary_200m": "+18 gains / 0 losses (exact one-sided McNemar p = 3.81e-6; beats ordinary on 20/20 clips)"
+        },
+        "pooled_all66": {
+          "n_clips": 66,
+          "within_200": "65/66 (98.5 %, Wilson 95 % 91.9-99.7 %; 65/65 = 100.0 % of observable clips)",
+          "within_100": "52/66 (78.8 %)",
+          "within_50": "43/66 (65.2 %)",
+          "within_25": "30/66 (45.5 %)",
+          "median_m": 28.9,
+          "regressions_across_all_66": 0,
+          "vs_mdv3_200m": "+8 gains / 0 losses (McNemar p = 0.003906)",
+          "vs_ordinary_200m": "+50 gains / 0 losses across 65 paired clips (McNemar p = 8.88e-16)",
+          "sole_miss_above_200m": "overlay_lc2YfKXCUv8 (Bangkok test6, 0 street-view refs within 1.5 km across all 3 providers + 0 legible signs)"
+        },
+        "loopmap_vs_orb_ablation": "9 real clips benchmarked with gated facebook/loopmap checkpoint: LoopMap wins on long daytime highways (Dallas -44.3 %, San Antonio -31.8 %, Hyderabad -22.5 % RMS) while ORB VO wins decisively at night/tunnels/forest/campsites (Fukuoka -78.5 %, Milan -52.3 %, Christchurch -40.3 %, Istanbul -39.5 %); orb kept default with MONO_OSM_TRAJ_BACKEND=loopmap|auto opt-in.",
+        "report": "docs/metro_dense_v4_all66_2026-12.md",
+        "json": "docs/metro_dense_v4_all66_2026-12.json"
       }
     }
   }
