@@ -23,34 +23,65 @@ from .geo import geodesic_distance_m
 __all__ = ["resolve_coarse_prior", "resolve_retrieval_regions", "extract_place_candidates"]
 
 _CASED_PLACE = r"[A-ZÀ-ÖØ-ÞĀ-ŽͰ-ϿЀ-Я][A-Za-zÀ-ÖØ-öø-ÿĀ-žͰ-ϿЀ-я'’.-]*"
-_CJK_PLACE = r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]{2,12}"
+# Exclude Japanese Hiragana grammatical particles (\u3040-\u309f: の, を, に, で, ます)
+# so Kanji/Katakana place nouns ('黒崎駅') are not glued into full sentences.
+_CJK_PLACE = r"(?:[\u30a0-\u30ff\u3400-\u9fff]{2,12}|[\uac00-\ud7af]{2,12})"
 _PLACE = rf"(?:{_CASED_PLACE}|{_CJK_PLACE})"
 _PHRASE = rf"{_PLACE}(?:[ \-]{_PLACE}){{0,3}}"
 # split the text into route segments before scanning for place phrases
-_SEP = re.compile(r"[,\|/·—–>\n\t;:]+|→|➜|»|\bto\b|\bvia\b|\bthen\b", re.IGNORECASE)
+_SEP = re.compile(
+    r"[,\|/·—–>\n\t;:。、！？「」『』【】（）\(\)\[\]\u3000]+|"
+    r"(?<!\bSt)(?<!\bMt)(?<!\bDr)(?<!\bFt)(?<!\bMr)\.\s+|"
+    r"→|➜|»|\bto\b|\bvia\b|\bthen\b",
+    re.IGNORECASE,
+)
 
 # Generic words that are NOT place names on their own; a phrase made only of
 # these is dropped. Real names survive because they carry a proper token.
 _GENERIC = {
     "best", "dashcam", "dashcams", "dash", "cam", "camera", "cameras", "lens",
     "viofo", "garmin", "nextbase", "blackvue", "vantrue", "70mai", "ddpai",
-    "thinkware", "gopro", "insta360", "sony", "starvis", "rove", "drive", "driving",
-    "driver", "drivers", "ride", "virtual", "street", "streets", "road", "roads",
-    "avenue", "boulevard", "walk", "walking", "trip", "travel", "tour",
-    "touring", "night", "day", "morning", "evening", "sunset", "rain", "rainy",
+    "thinkware", "gopro", "insta360", "sony", "starvis", "rove", "nexdigitron",
+    "redtiger", "drive", "driving", "driver", "drivers", "ride", "virtual",
+    "street", "streets", "road", "roads", "avenue", "boulevard", "walk", "walking",
+    "trip", "travel", "tour", "touring", "night", "day", "morning", "evening",
+    "afternoon", "sunset", "sunrise", "rain", "rainy", "cloudy", "sunny", "snow",
+    "winter", "summer", "autumn", "spring", "traffic", "commute", "highway",
+    "motorway", "autobahn", "freeway", "city", "downtown", "center", "centre",
+    "central", "old", "town", "area", "greater", "pov", "hd", "hdr", "uhd", "4k",
+    "8k", "60fps", "1080p", "1440p", "2160p", "4k60", "fps", "gps", "asmr",
+    "relaxing", "beautiful", "compilation", "bad", "test", "testing", "preview",
+    "minute", "minutes", "one", "time", "fast", "sped", "updated", "filmed",
+    "recorded", "resolution", "claimed", "trayecto", "calles", "no", "music",
+    "talking", "silent", "ambient", "sound", "sounds", "scenic", "route", "part",
+    "episode", "vol", "full", "video", "footage", "germany", "france", "spain",
+    "italy", "usa", "canada", "uk", "england", "scotland", "japan", "china",
+    "korea", "india", "australia", "brazil", "the", "and", "a", "an", "of", "in",
+    "on", "at", "from", "with", "west", "east", "north", "south", "gmbh",
+    "official", "channel", "subscribe", "like", "https", "http", "www",
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december",
+}
+
+# Non-geographic camera/metadata words stripped from the outer edges of a
+# candidate phrase ("#Rove Monza" -> "Monza", "Evening Drive Hyderabad Airport"
+# -> "Hyderabad Airport"), while preserving geographic modifiers/suffixes like
+# "West End", "Airport Road", "Old Town", or "Bloomsbury London".
+_EDGE_NOISE = {
+    "best", "dashcam", "dashcams", "dash", "cam", "camera", "cameras", "lens",
+    "viofo", "garmin", "nextbase", "blackvue", "vantrue", "70mai", "ddpai",
+    "thinkware", "gopro", "insta360", "sony", "starvis", "rove", "nexdigitron",
+    "redtiger", "drive", "driving", "driver", "drivers", "ride", "virtual",
+    "walk", "walking", "trip", "travel", "tour", "touring", "night", "day",
+    "morning", "evening", "afternoon", "sunset", "sunrise", "rain", "rainy",
     "cloudy", "sunny", "snow", "winter", "summer", "autumn", "spring", "traffic",
-    "commute", "highway", "motorway", "autobahn", "freeway", "city", "downtown",
-    "center", "centre", "central", "old", "town", "area", "greater", "pov",
-    "hd", "hdr", "uhd", "4k", "8k", "60fps", "1080p", "1440p", "2160p", "4k60",
-    "fps", "gps", "asmr", "relaxing", "compilation", "bad", "test", "minute",
-    "minutes", "one", "time", "fast", "resolution", "claimed", "trayecto", "calles",
-    "no", "music", "talking", "silent", "ambient", "sound", "sounds",
-    "scenic", "route", "part", "episode", "vol", "full", "video", "footage",
-    "germany", "france", "spain", "italy", "usa", "canada", "uk", "england",
-    "scotland", "japan", "china", "korea", "india", "australia", "brazil",
-    "the", "and", "a", "an", "of", "in", "on", "at", "west", "east", "north",
-    "south", "gmbh", "official", "channel", "subscribe", "like", "https",
-    "http", "www",
+    "commute", "pov", "hd", "hdr", "uhd", "4k", "8k", "60fps", "1080p", "1440p",
+    "2160p", "4k60", "fps", "gps", "asmr", "relaxing", "beautiful", "scenic",
+    "compilation", "bad", "test", "testing", "preview", "fast", "sped", "updated",
+    "filmed", "recorded", "video", "footage", "from", "with", "past", "near",
+    "through", "around", "towards", "toward", "january", "february", "march",
+    "april", "may", "june", "july", "august", "september", "october", "november",
+    "december",
 }
 
 
@@ -63,14 +94,35 @@ def extract_place_candidates(title: str | None, description: str | None,
     text = re.sub(r"https?://\S+", " ", text)      # drop URLs
     out: list[str] = []
     seen: set[str] = set()
+
+    def _emit(cand: str) -> bool:
+        key = cand.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(cand)
+        return len(out) >= max_candidates
+
     for part in _SEP.split(text):
         if not part or not part.strip():
             continue
         for m in re.finditer(_PHRASE, part):
             phrase = m.group().strip(" -–—.'’")
             toks = [t for t in phrase.split() if t]
+            while toks and (
+                toks[0].lower().strip(".'’-") in _EDGE_NOISE
+                or (len(toks[0].strip(".'’-")) == 1 and toks[0].isascii())
+            ):
+                toks.pop(0)
+            while toks and (
+                toks[-1].lower().strip(".'’-") in _EDGE_NOISE
+                or (len(toks[-1].strip(".'’-")) == 1 and toks[-1].isascii())
+            ):
+                toks.pop()
+            phrase = " ".join(toks).strip(" -–—.'’")
+            if not toks or not phrase:
+                continue
             has_cjk = any("\u3040" <= ch <= "\u9fff" or "\uac00" <= ch <= "\ud7af" for ch in phrase)
-            if (len(phrase) < 2 if has_cjk else len(phrase) < 3) or not toks:
+            if (len(phrase) < 2 if has_cjk else len(phrase) < 3):
                 continue
             # keep only phrases with a SUBSTANTIVE token (non-generic, >=3
             # chars, or >=2 CJK/Hangul chars) — drops "K Driving Tour", "Night Drive", etc.
@@ -78,13 +130,12 @@ def extract_place_candidates(title: str | None, description: str | None,
                        and (len(t) >= 2 if has_cjk else len(t) >= 3)
                        for t in toks):
                 continue
-            key = phrase.lower()
-            if key in seen:
-                continue
-            seen.add(key)
-            out.append(phrase)
-            if len(out) >= max_candidates:
+            if _emit(phrase):
                 return out
+            # Japanese station-front / interchange compounds ('黒崎駅前' -> '黒崎駅')
+            if has_cjk and phrase.endswith("駅前") and len(phrase) >= 3:
+                if _emit(phrase[:-1]):
+                    return out
     return out
 
 
@@ -164,8 +215,8 @@ def _latlon(hit) -> tuple[float, float] | None:
 _BUSINESS_CLASSES = {"shop", "office", "craft"}
 _BUSINESS_AMENITIES = {"cafe", "restaurant", "fast_food", "bar", "pub", "bank",
                        "pharmacy", "fuel", "car_rental", "car_wash", "atm"}
-#: Nominatim place_rank below this is coarser than a city (state, country).
-_MIN_PLACE_RANK = 13
+#: Nominatim place_rank below this is coarser than a metropolitan district (state=8, country=4).
+_MIN_PLACE_RANK = 12
 #: rapidfuzz ratio (0-100) the matched object's name must reach.
 _MIN_NAME_RATIO = 90.0
 
@@ -275,6 +326,28 @@ def resolve_coarse_prior(
             hits.append((c, ll))
     if len(hits) < min_places:
         return None
+    # When corroboration is required (min_places >= 2, e.g. noisy scene-text OCR or
+    # multi-place title seeds), select the largest spatially coherent cluster rather
+    # than averaging two distant hits (e.g. 20-40 km apart) into an empty midpoint.
+    if min_places >= 2:
+        cluster_r_m = max(11_000.0, 1.6 * float(route_length_m or 0.0))
+        best_cluster: list[tuple[str, tuple[float, float]]] = []
+        best_spread = float("inf")
+        for _, anc_ll in hits:
+            members = [h for h in hits if _geodesic_m(anc_ll, h[1]) <= cluster_r_m]
+            distinct_names = {m[0].casefold() for m in members}
+            if len(distinct_names) < min_places:
+                continue
+            c_med = (_median([m[1][0] for m in members]), _median([m[1][1] for m in members]))
+            spread = max((_geodesic_m(c_med, m[1]) for m in members), default=0.0)
+            if (len(distinct_names) > len({b[0].casefold() for b in best_cluster})
+                    or (len(distinct_names) == len({b[0].casefold() for b in best_cluster})
+                        and spread < best_spread)):
+                best_cluster = members
+                best_spread = spread
+        if not best_cluster:
+            return None
+        hits = best_cluster
     lats = [h[1][0] for h in hits]
     lons = [h[1][1] for h in hits]
     centre = (_median(lats), _median(lons))

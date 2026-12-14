@@ -282,14 +282,17 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
 
     kv_v1_failed = False
     any_http_ok = False
+    n_failed = 0
 
     def query(cell):
-        nonlocal kv_v1_failed, any_http_ok
+        nonlocal kv_v1_failed, any_http_ok, n_failed
+        if not any_http_ok and n_failed >= 16:
+            return []
         la, lo = cell
         if not kv_v1_failed and hasattr(sess, "post"):
             try:
                 r = sess.post("https://api.openstreetcam.org/1.0/list/nearby-photos/",
-                              data={"lat": la, "lng": lo, "radius": kv_qrad}, timeout=15)
+                              data={"lat": la, "lng": lo, "radius": kv_qrad}, timeout=(5, 10))
                 if getattr(r, "status_code", 200) == 200:
                     payload = r.json()
                     if isinstance(payload, dict) and "currentPageItems" in payload:
@@ -304,16 +307,18 @@ def _fetch_refs(center, radius_m, cache_dir, cap=1500, *, spatial_dedup_m: float
             r2 = sess.get(
                 "https://api.kartaview.org/2.0/photo/",
                 params={"lat": la, "lng": lo, "radius": min(kv_qrad, 500), "itemsPerPage": 100},
-                timeout=20,
+                timeout=(5, 10),
             )
             if getattr(r2, "status_code", 0) == 200:
                 payload2 = r2.json()
                 if isinstance(payload2, dict):
                     any_http_ok = True
                     return (payload2.get("result") or {}).get("data") or []
+            n_failed += 1
         except AssertionError:
             raise
         except Exception:
+            n_failed += 1
             return []
         return []
 
@@ -769,26 +774,41 @@ def _fetch_refs_panoramax(center, radius_m, cache_dir, cap=1500,
     # The meta-catalog serves at most ~500 features per search and (observed)
     # no next-page link, so tile the disc into sub-bboxes small enough that
     # each stays under that ceiling in dense areas.
-    n = max(1, int(np.ceil(2.0 * radius_m / 700.0)))
+    # Start with at most a 10x10 coarse grid (<= 100 calls instead of 3,364 on 20 km discs);
+    # dense cells (>= 500 features) subdivide recursively up to depth 3 automatically.
+    n = min(10, max(1, int(np.ceil(2.0 * radius_m / 700.0))))
     las = np.linspace(clat - dlat, clat + dlat, n + 1)
     los = np.linspace(clon - dlon, clon + dlon, n + 1)
     cells = [(los[j], las[i], los[j + 1], las[i + 1])
              for i in range(n) for j in range(n)]
     sess = requests.Session()
+    any_http_ok = False
+    n_failed = 0
 
     def query(cell, depth=0):
+        nonlocal any_http_ok, n_failed
+        if not any_http_ok and n_failed >= 16:
+            return []
         try:
             r = sess.get("https://api.panoramax.xyz/api/search",
                          params={"bbox": ",".join(f"{v:.6f}" for v in cell),
-                                 "limit": 500}, timeout=30)
+                                 "limit": 500}, timeout=(6, 18))
+            if getattr(r, "status_code", 200) != 200:
+                n_failed += 1
+                return []
+            any_http_ok = True
             feats = r.json().get("features", [])
+        except AssertionError:
+            raise
         except Exception:
+            n_failed += 1
             return []
         # A FULL page means the cell was truncated (the API returns at most
         # ~500 features and no next-page link) — silently keeping it would
         # spatially bias the ref set exactly where coverage is densest.
         # Subdivide the cell (bounded depth) and take the union instead.
-        if len(feats) >= 500 and depth < 2:
+        max_sub = 3 if radius_m >= 10000.0 else 2
+        if len(feats) >= 500 and depth < max_sub:
             w, s, e, nn = cell
             mx, my = (w + e) / 2.0, (s + nn) / 2.0
             sub = [(w, s, mx, my), (mx, s, e, my),
@@ -822,7 +842,7 @@ def _fetch_refs_panoramax(center, radius_m, cache_dir, cap=1500,
     refs = [{"id": k, **refs[k]} for k in sorted(refs)]
     if len(refs) > cap:
         refs = [refs[i] for i in np.linspace(0, len(refs) - 1, cap).astype(int)]
-    if meta and refs:
+    if meta and (refs or any_http_ok):
         os.makedirs(cache_dir, exist_ok=True)
         _atomic_write_json(meta, {"signature": sig, "refs": refs})
     return refs

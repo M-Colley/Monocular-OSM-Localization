@@ -783,7 +783,199 @@ def test_kartaview_network_outage_does_not_poison_cache_and_photon_retries(tmp_p
     assert np.allclose(cl_fade[-1], [-33.36355, -70.68006])
 
 
+def test_v4_speed_multiplier_motion_weights_cluster_prior_and_antidwell():
+    # 1. Speed multiplier parses explicit hyperlapse/timelapse tags without false-matching 4x4 or 4K
+    assert metro_vpr._infer_speed_multiplier("[ fast x4 ] Driving in Bangkok", None) == 4.0
+    assert metro_vpr._infer_speed_multiplier("Driving Christchurch", "Recorded at 4x speed along Dyers Pass") == 4.0
+    assert metro_vpr._infer_speed_multiplier("[Sped] Driving in Italy", None) == 2.5
+    assert metro_vpr._infer_speed_multiplier("4K 60fps Jeep 4x4 Drive in Denver", "3840x2160 UHD") == 1.0
+
+    # 2. Stationary/parked frame detection down-weights parked campsite start while keeping moving frames at 1.0
+    rng = np.random.default_rng(123)
+    base_parked = rng.integers(80, 140, size=(96, 160, 3), dtype=np.uint8)
+    frames = [base_parked.copy() for _ in range(18)]
+    for k in range(12):
+        frames.append(rng.integers(20, 235, size=(96, 160, 3), dtype=np.uint8))
+    q_idx = np.arange(len(frames))
+    w_q, has_parked = metro_vpr._query_motion_weights(frames, q_idx)
+    assert has_parked is True
+    assert float(np.median(w_q[:15])) < 0.30
+    assert float(np.median(w_q[20:])) > 0.85
+
+    # Continuous drive has has_parked=False and uniform unit weights
+    moving_frames = [rng.integers(20, 235, size=(96, 160, 3), dtype=np.uint8) for _ in range(20)]
+    w_mov, has_parked_mov = metro_vpr._query_motion_weights(moving_frames, np.arange(20))
+    assert has_parked_mov is False
+    assert np.allclose(w_mov, 1.0)
+
+    # 3. Hiragana particle splitting, camera edge-noise stripping, and spatial-cluster consensus in location_prior
+    jp_cands = location_prior.extract_place_candidates("夜の黒崎駅前を通ります", None)
+    assert "黒崎駅" in jp_cands
+    it_cands = location_prior.extract_place_candidates("#Rove Monza to Milano", None)
+    assert "Monza" in it_cands
+    nz_cands = location_prior.extract_place_candidates(None, "Dyers Pass Road. Filmed August 1")
+    assert "Dyers Pass Road" in nz_cands
+    assert "August" not in nz_cands
+
+    # Two coherent landmarks at ~33.865, 130.763 vs one outlier 22 km away -> cluster consensus picks the 2-hit cluster, NOT midpoint
+    fake_map = {
+        "Kitakyushu, Japan": (33.8835, 130.8752),
+        "Yahatanishi Library, Kitakyushu, Japan": (33.8652, 130.7628),
+        "Kurosaki Hall, Kitakyushu, Japan": (33.8661, 130.7654),
+        "FarOutlier, Kitakyushu, Japan": (33.7800, 130.5500),
+    }
+    pr = location_prior.resolve_coarse_prior(
+        "Kitakyushu, Japan",
+        "Yahatanishi Library | Kurosaki Hall | FarOutlier",
+        None,
+        geocode_fn=lambda q: fake_map.get(q),
+        min_places=2,
+        route_length_m=2000.0,
+    )
+    assert pr is not None
+    assert abs(pr[0] - 33.8656) < 0.003 and abs(pr[1] - 130.7641) < 0.004
+    assert "FarOutlier" not in pr[3]
+
+    # Two uncorroborated hits 38 km apart with min_places=2 -> None (no phantom empty midpoint!)
+    far_map = {
+        "Madrid, Spain": (40.4168, -3.7038),
+        "PlaceSouth, Madrid, Spain": (40.3850, -3.7180),
+        "PlaceNorth, Madrid, Spain": (40.7150, -4.0750),
+    }
+    assert location_prior.resolve_coarse_prior(
+        "Madrid, Spain",
+        "PlaceSouth | PlaceNorth",
+        None,
+        geocode_fn=lambda q: far_map.get(q),
+        min_places=2,
+        route_length_m=3000.0,
+    ) is None
+
+    # 4. Anti-dwell Semi-Markov interpolated track un-camps a hub-trapped corridor
+    n_q = 24
+    road_refs = np.column_stack([np.linspace(17.3120, 17.3220, n_q), np.full(n_q, 78.3766)])
+    bg_refs = np.column_stack([np.linspace(17.3000, 17.3050, 20), np.full(20, 78.3900)])
+    pool_ll = np.vstack([road_refs, bg_refs])
+    sims = np.full((n_q, len(pool_ll)), 0.11, dtype=np.float32)
+    sims[:, 0] = 0.175  # high-hubness stationary trap at ref 0!
+    for q in range(n_q):
+        sims[q, q] = 0.170 + (0.012 if q % 2 == 0 else 0.008)
+    sm_res = metro_vpr._semimarkov_interpolated_track(sims, pool_ll, np.arange(n_q, dtype=np.float64) * 3.0)
+    assert sm_res is not None
+    sm_ll, _ = sm_res
+    assert metro_vpr._track_span_m(sm_ll) > 850.0
 
 
+def test_v4_clip_trajectory_and_road_crop_helpers(monkeypatch):
+    from monocular_osm import clip_trajectory as ct
 
+    # 1. project_cameras_to_ground handles tilted dashcam + arbitrary world rotation cleanly
+    c2w = np.repeat(np.eye(4, dtype=np.float64)[None, :, :], 5, axis=0)
+    for k in range(5):
+        c2w[k, :3, 3] = [float(k) * 2.0, 0.0, float(k) * 5.0]
+    xz = ct.project_cameras_to_ground(c2w)
+    assert xz.shape == (5, 2)
+    assert np.allclose(xz[0], [0.0, 0.0])
+    assert np.allclose(xz[-1], [8.0, 20.0], atol=1e-6)
+
+    # 2. resolve_backend defaults to orb and degrades gracefully when loopmap unavailable
+    assert ct.resolve_backend("orb") == ("orb", None)
+    bk, reason = ct.resolve_backend("unknown_xyz")
+    assert bk == "orb" and "unknown" in (reason or "")
+    monkeypatch.setattr(ct, "_loopmap_checkpoint", lambda: None)
+    bk2, reason2 = ct.resolve_backend("loopmap")
+    assert bk2 == "orb" and reason2 is not None
+
+    # 3. _crop_road_frames & _interpolate_subset_track
+    dummy = [np.zeros((100, 200, 3), dtype=np.uint8) for _ in range(10)]
+    full_c = metro_vpr._crop_road_frames(dummy, np.array([0, 5, 9]), left_only=False)
+    left_c = metro_vpr._crop_road_frames(dummy, np.array([0, 5, 9]), left_only=True)
+    assert len(full_c) == 3 and full_c[0].shape == (64, 184, 3)
+    assert len(left_c) == 3 and left_c[0].shape == (62, 140, 3)
+
+    ts = np.array([0.0, 10.0, 20.0, 30.0, 40.0])
+    mask = np.array([False, True, False, True, False])
+    sub_xy = np.array([[45.0, 9.0], [45.2, 9.4]])
+    sub_s = np.array([0.25, 0.35])
+    ex_xy, ex_s = metro_vpr._interpolate_subset_track(ts, mask, sub_xy, sub_s)
+    assert np.allclose(ex_xy[0], [45.0, 9.0])
+    assert np.allclose(ex_xy[2], [45.1, 9.2])
+    assert np.allclose(ex_xy[4], [45.2, 9.4])
+    assert np.allclose(ex_s[2], 0.30)
+
+    # 4. Unicode-safe HUD filter preserves CJK/Cyrillic/Greek/Thai POIs while dropping English HUD noise
+    assert metro_vpr._is_hud_or_camera_text("70Mai A800S 4K") is True
+    assert metro_vpr._is_hud_or_camera_text("STOP ONLY") is True
+    assert metro_vpr._is_hud_or_camera_text("八幡西図書館") is False
+    assert metro_vpr._is_hud_or_camera_text("八幡西警察署") is False
+    assert metro_vpr._is_hud_or_camera_text("Κηφισιά") is False
+
+    # 5. _sign_core_name & _segment_intersections
+    assert metro_vpr._sign_core_name("E Belt Line Rd") == "Belt Line"
+    assert metro_vpr._sign_core_name("Pleasant Run Rd EXIT ONLY") == "Pleasant Run"
+    a = np.array([[0.0, 0.0], [10.0, 10.0]])
+    b = np.array([[0.0, 10.0], [10.0, 0.0]])
+    hits = metro_vpr._segment_intersections(a, b)
+    assert len(hits) == 1 and np.allclose(hits[0], [5.0, 5.0])
+
+
+def test_v4_photon_nominatim_fallback_and_cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("MONO_OSM_HTTP_CACHE", str(tmp_path / "http"))
+    monkeypatch.setattr(metro_vpr, "_PHOTON_DOWN_UNTIL", 0.0)
+    monkeypatch.setattr(metro_vpr, "_LAST_NOMINATIM_TS", 0.0)
+
+    calls: list[str] = []
+
+    class _FakeResp:
+        def __init__(self, code, data):
+            self.status_code = code
+            self._data = data
+
+        def json(self):
+            return self._data
+
+    class _FakeInnerSess:
+        def __init__(self):
+            self.headers = {}
+
+        def get(self, url, params=None, timeout=12, **kw):
+            calls.append(str(url))
+            if "photon.komoot.io" in str(url):
+                raise OSError("timed out")
+            return _FakeResp(200, [
+                {"lat": "35.1020", "lon": "-106.7294", "name": "Starbucks", "category": "amenity", "type": "cafe"},
+                {"lat": "35.1025", "lon": "-106.7290", "name": "Ladera Drive", "category": "highway", "type": "secondary"},
+            ])
+
+    sess = metro_vpr._CachingSession()
+    sess._sess = _FakeInnerSess()
+    out = metro_vpr._photon_get_json(
+        sess,
+        "https://photon.komoot.io/api/",
+        params={"q": "STARBUCKS", "bbox": "-106.87,34.86,-106.43,35.30", "limit": 20},
+        timeout=2.0,
+        retries=1,
+    )
+    assert out is not None and len(out["features"]) == 2
+    assert out["features"][0]["properties"]["name"] == "Starbucks"
+    # Second identical call hits the cached Nominatim result without re-querying Photon or Nominatim!
+    prev_n = len(calls)
+    out2 = metro_vpr._photon_get_json(
+        sess,
+        "https://photon.komoot.io/api/",
+        params={"q": "STARBUCKS", "bbox": "-106.87,34.86,-106.43,35.30", "limit": 20},
+        timeout=2.0,
+        retries=1,
+    )
+    assert out2 == out and len(calls) == prev_n
+    # osm_tag='highway' filters Nominatim fallback results cleanly
+    out_hw = metro_vpr._photon_get_json(
+        sess,
+        "https://photon.komoot.io/api/",
+        params={"q": "Ladera", "osm_tag": "highway", "limit": 10},
+        timeout=2.0,
+        retries=1,
+    )
+    assert out_hw is not None and len(out_hw["features"]) == 1
+    assert out_hw["features"][0]["properties"]["osm_key"] == "highway"
 
