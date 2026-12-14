@@ -1,0 +1,12 @@
+{
+  "schema": "test8-preregistration-receipt-v1",
+  "registered_utc": "2026-12-14T00:21:26.881452+00:00",
+  "frozen_commit": "75521f02a014dc3dc7bbd2ae1eb3a7f9c9e9a3f7",
+  "frozen_monocular_osm_tree": "e73bed934d8693b2dc15704c264c58386d277aa3",
+  "selection_file": "benchmarks/test8_screen/selection_preregistration.json",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "n_candidate_cities": 94,
+  "target": 20,
+  "max_per_city": 1,
+  "overlap_with_existing_manifest_cities": 0
+}

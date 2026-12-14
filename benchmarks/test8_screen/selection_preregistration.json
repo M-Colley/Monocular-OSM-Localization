@@ -1,0 +1,1699 @@
+{
+  "schema": "test8-blind-holdout-selection-v1",
+  "split": "test8",
+  "target": 20,
+  "max_per_city": 1,
+  "min_duration_s": 300,
+  "max_duration_s": 5400,
+  "near_radius_m": 45000,
+  "min_section_fixes": 2,
+  "results_per_query": 12,
+  "purpose": "Blind 20-city worldwide unseen-city holdout split for certification of frozen Metro-Dense v4 (monocular_osm tree e73bed934d8693b2dc15704c264c58386d277aa3). Zero overlap with any of the 71 cities in dev or test1-test7; max_per_city=1 enforces 20 distinct unseen cities. Selection never reads any localization output, VPR descriptor, or route error.",
+  "multilingual_road_terms": [
+    "dashcam",
+    "dash cam",
+    "dashboard camera",
+    "viofo",
+    "70mai",
+    "garmin",
+    "nextbase",
+    "rove",
+    "thinkware",
+    "blackvue",
+    "ddpai",
+    "vantrue",
+    "mivue",
+    "wolfbox",
+    "navman",
+    "driving",
+    "drive",
+    "fahrt",
+    "autofahrt",
+    "conduite",
+    "conduciendo",
+    "manejando",
+    "dirigindo",
+    "câmera veicular",
+    "camara vehicular",
+    "ドラレコ",
+    "ドライブレコーダー",
+    "行車記錄器",
+    "行車紀錄器",
+    "블랙박스",
+    "주행",
+    "قيادة",
+    "נהיגה"
+  ],
+  "city_order": [
+    {
+      "city": "Prague, Czech Republic",
+      "region": "europe",
+      "title_keys": [
+        [
+          "prague",
+          "Prague"
+        ],
+        [
+          "praha",
+          "Prague"
+        ]
+      ],
+      "queries": [
+        "\"Praha\" autokamera GPS",
+        "\"Prague\" dashcam GPS",
+        "\"Prague\" VIOFO",
+        "\"Prague\" 70mai",
+        "\"Prague\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Seattle, Washington, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "seattle",
+          "Seattle"
+        ]
+      ],
+      "queries": [
+        "\"Seattle\" VIOFO",
+        "\"Seattle\" dashcam GPS",
+        "\"Seattle\" 70mai",
+        "\"Seattle\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Tokyo, Japan",
+      "region": "asia",
+      "title_keys": [
+        [
+          "tokyo",
+          "Tokyo"
+        ],
+        [
+          "東京",
+          "Tokyo"
+        ]
+      ],
+      "queries": [
+        "\"東京\" ドラレコ GPS",
+        "\"東京\" ドライブレコーダー GPS",
+        "\"Tokyo\" VIOFO",
+        "\"Tokyo\" dashcam GPS",
+        "\"Tokyo\" 70mai",
+        "\"Tokyo\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Buenos Aires, Argentina",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "buenos aires",
+          "Buenos Aires"
+        ]
+      ],
+      "queries": [
+        "\"Buenos Aires\" dashcam GPS",
+        "\"Buenos Aires\" VIOFO",
+        "\"Buenos Aires\" 70mai",
+        "\"Buenos Aires\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Brisbane, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "brisbane",
+          "Brisbane"
+        ]
+      ],
+      "queries": [
+        "\"Brisbane\" VIOFO",
+        "\"Brisbane\" dashcam GPS",
+        "\"Brisbane\" 70mai",
+        "\"Brisbane\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Dubai, UAE",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "dubai",
+          "Dubai"
+        ],
+        [
+          "دبي",
+          "Dubai"
+        ]
+      ],
+      "queries": [
+        "\"Dubai\" dashcam GPS",
+        "\"Dubai\" VIOFO",
+        "\"Dubai\" 70mai",
+        "\"Dubai\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Vienna, Austria",
+      "region": "europe",
+      "title_keys": [
+        [
+          "vienna",
+          "Vienna"
+        ],
+        [
+          "wien",
+          "Vienna"
+        ]
+      ],
+      "queries": [
+        "\"Wien\" dashcam GPS",
+        "\"Vienna\" VIOFO",
+        "\"Vienna\" dashcam GPS",
+        "\"Vienna\" 70mai",
+        "\"Vienna\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Denver, Colorado, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "denver",
+          "Denver"
+        ]
+      ],
+      "queries": [
+        "\"Denver\" VIOFO",
+        "\"Denver\" dashcam GPS",
+        "\"Denver\" 70mai",
+        "\"Denver\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Taipei, Taiwan",
+      "region": "asia",
+      "title_keys": [
+        [
+          "taipei",
+          "Taipei"
+        ],
+        [
+          "台北",
+          "Taipei"
+        ],
+        [
+          "臺北",
+          "Taipei"
+        ]
+      ],
+      "queries": [
+        "\"台北\" 行車記錄器 GPS",
+        "\"Taipei\" VIOFO",
+        "\"Taipei\" dashcam GPS",
+        "\"Taipei\" 70mai",
+        "\"Taipei\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Rio de Janeiro, Brazil",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "rio de janeiro",
+          "Rio de Janeiro"
+        ]
+      ],
+      "queries": [
+        "\"Rio de Janeiro\" câmera veicular GPS",
+        "\"Rio de Janeiro\" VIOFO",
+        "\"Rio de Janeiro\" dashcam GPS",
+        "\"Rio de Janeiro\" 70mai",
+        "\"Rio de Janeiro\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Perth, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "perth",
+          "Perth"
+        ]
+      ],
+      "queries": [
+        "\"Perth\" VIOFO",
+        "\"Perth\" dashcam GPS",
+        "\"Perth\" 70mai",
+        "\"Perth\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Johannesburg, South Africa",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "johannesburg",
+          "Johannesburg"
+        ]
+      ],
+      "queries": [
+        "\"Johannesburg\" VIOFO",
+        "\"Johannesburg\" dashcam GPS",
+        "\"Johannesburg\" 70mai",
+        "\"Johannesburg\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Zurich, Switzerland",
+      "region": "europe",
+      "title_keys": [
+        [
+          "zurich",
+          "Zurich"
+        ],
+        [
+          "zürich",
+          "Zurich"
+        ]
+      ],
+      "queries": [
+        "\"Zürich\" dashcam GPS",
+        "\"Zurich\" VIOFO",
+        "\"Zurich\" dashcam GPS",
+        "\"Zurich\" 70mai",
+        "\"Zurich\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Miami, Florida, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "miami",
+          "Miami"
+        ]
+      ],
+      "queries": [
+        "\"Miami\" VIOFO",
+        "\"Miami\" dashcam GPS",
+        "\"Miami\" 70mai",
+        "\"Miami\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Singapore",
+      "region": "asia",
+      "title_keys": [
+        [
+          "singapore",
+          "Singapore"
+        ]
+      ],
+      "queries": [
+        "\"Singapore\" VIOFO",
+        "\"Singapore\" dashcam GPS",
+        "\"Singapore\" 70mai",
+        "\"Singapore\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Bogotá, Colombia",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "bogota",
+          "Bogotá"
+        ],
+        [
+          "bogotá",
+          "Bogotá"
+        ]
+      ],
+      "queries": [
+        "\"Bogota\" dashcam GPS",
+        "\"Bogotá\" VIOFO",
+        "\"Bogotá\" dashcam GPS",
+        "\"Bogotá\" 70mai",
+        "\"Bogotá\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Adelaide, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "adelaide",
+          "Adelaide"
+        ]
+      ],
+      "queries": [
+        "\"Adelaide\" VIOFO",
+        "\"Adelaide\" dashcam GPS",
+        "\"Adelaide\" 70mai",
+        "\"Adelaide\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Cape Town, South Africa",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "cape town",
+          "Cape Town"
+        ]
+      ],
+      "queries": [
+        "\"Cape Town\" VIOFO",
+        "\"Cape Town\" dashcam GPS",
+        "\"Cape Town\" 70mai",
+        "\"Cape Town\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Lisbon, Portugal",
+      "region": "europe",
+      "title_keys": [
+        [
+          "lisbon",
+          "Lisbon"
+        ],
+        [
+          "lisboa",
+          "Lisbon"
+        ]
+      ],
+      "queries": [
+        "\"Lisboa\" dashcam GPS",
+        "\"Lisbon\" VIOFO",
+        "\"Lisbon\" dashcam GPS",
+        "\"Lisbon\" 70mai",
+        "\"Lisbon\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Vancouver, British Columbia, Canada",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "vancouver",
+          "Vancouver"
+        ]
+      ],
+      "queries": [
+        "\"Vancouver\" VIOFO",
+        "\"Vancouver\" dashcam GPS",
+        "\"Vancouver\" 70mai",
+        "\"Vancouver\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Seoul, South Korea",
+      "region": "asia",
+      "title_keys": [
+        [
+          "seoul",
+          "Seoul"
+        ],
+        [
+          "서울",
+          "Seoul"
+        ]
+      ],
+      "queries": [
+        "\"서울\" 블랙박스 GPS",
+        "\"Seoul\" VIOFO",
+        "\"Seoul\" dashcam GPS",
+        "\"Seoul\" 70mai",
+        "\"Seoul\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Lima, Peru",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "lima",
+          "Lima"
+        ]
+      ],
+      "queries": [
+        "\"Lima\" dashcam GPS",
+        "\"Lima\" VIOFO",
+        "\"Lima\" 70mai",
+        "\"Lima\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Wellington, New Zealand",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "wellington",
+          "Wellington"
+        ]
+      ],
+      "queries": [
+        "\"Wellington\" VIOFO",
+        "\"Wellington\" dashcam GPS",
+        "\"Wellington\" 70mai",
+        "\"Wellington\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Tel Aviv, Israel",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "tel aviv",
+          "Tel Aviv"
+        ],
+        [
+          "תל אביב",
+          "Tel Aviv"
+        ]
+      ],
+      "queries": [
+        "\"Tel Aviv\" VIOFO",
+        "\"Tel Aviv\" dashcam GPS",
+        "\"Tel Aviv\" 70mai",
+        "\"Tel Aviv\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Stockholm, Sweden",
+      "region": "europe",
+      "title_keys": [
+        [
+          "stockholm",
+          "Stockholm"
+        ]
+      ],
+      "queries": [
+        "\"Stockholm\" dashcam GPS",
+        "\"Stockholm\" VIOFO",
+        "\"Stockholm\" 70mai",
+        "\"Stockholm\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Los Angeles, California, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "los angeles",
+          "Los Angeles"
+        ]
+      ],
+      "queries": [
+        "\"Los Angeles\" VIOFO",
+        "\"Los Angeles\" dashcam GPS",
+        "\"Los Angeles\" 70mai",
+        "\"Los Angeles\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Osaka, Japan",
+      "region": "asia",
+      "title_keys": [
+        [
+          "osaka",
+          "Osaka"
+        ],
+        [
+          "大阪",
+          "Osaka"
+        ]
+      ],
+      "queries": [
+        "\"大阪\" ドラレコ GPS",
+        "\"Osaka\" VIOFO",
+        "\"Osaka\" dashcam GPS",
+        "\"Osaka\" 70mai",
+        "\"Osaka\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Guadalajara, Mexico",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "guadalajara",
+          "Guadalajara"
+        ]
+      ],
+      "queries": [
+        "\"Guadalajara\" dashcam GPS",
+        "\"Guadalajara\" VIOFO",
+        "\"Guadalajara\" 70mai",
+        "\"Guadalajara\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Canberra, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "canberra",
+          "Canberra"
+        ]
+      ],
+      "queries": [
+        "\"Canberra\" VIOFO",
+        "\"Canberra\" dashcam GPS",
+        "\"Canberra\" 70mai",
+        "\"Canberra\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Ankara, Turkey",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "ankara",
+          "Ankara"
+        ]
+      ],
+      "queries": [
+        "\"Ankara\" VIOFO",
+        "\"Ankara\" dashcam GPS",
+        "\"Ankara\" 70mai",
+        "\"Ankara\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Oslo, Norway",
+      "region": "europe",
+      "title_keys": [
+        [
+          "oslo",
+          "Oslo"
+        ]
+      ],
+      "queries": [
+        "\"Oslo\" dashcam GPS",
+        "\"Oslo\" VIOFO",
+        "\"Oslo\" 70mai",
+        "\"Oslo\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "San Diego, California, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "san diego",
+          "San Diego"
+        ]
+      ],
+      "queries": [
+        "\"San Diego\" VIOFO",
+        "\"San Diego\" dashcam GPS",
+        "\"San Diego\" 70mai",
+        "\"San Diego\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Manila, Philippines",
+      "region": "asia",
+      "title_keys": [
+        [
+          "manila",
+          "Manila"
+        ]
+      ],
+      "queries": [
+        "\"Manila\" VIOFO",
+        "\"Manila\" dashcam GPS",
+        "\"Manila\" 70mai",
+        "\"Manila\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Monterrey, Mexico",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "monterrey",
+          "Monterrey"
+        ]
+      ],
+      "queries": [
+        "\"Monterrey\" dashcam GPS",
+        "\"Monterrey\" VIOFO",
+        "\"Monterrey\" 70mai",
+        "\"Monterrey\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Gold Coast, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "gold coast",
+          "Gold Coast"
+        ]
+      ],
+      "queries": [
+        "\"Gold Coast\" VIOFO",
+        "\"Gold Coast\" dashcam GPS",
+        "\"Gold Coast\" 70mai",
+        "\"Gold Coast\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Doha, Qatar",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "doha",
+          "Doha"
+        ]
+      ],
+      "queries": [
+        "\"Doha\" VIOFO",
+        "\"Doha\" dashcam GPS",
+        "\"Doha\" 70mai",
+        "\"Doha\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Copenhagen, Denmark",
+      "region": "europe",
+      "title_keys": [
+        [
+          "copenhagen",
+          "Copenhagen"
+        ],
+        [
+          "københavn",
+          "Copenhagen"
+        ]
+      ],
+      "queries": [
+        "\"København\" dashcam GPS",
+        "\"Copenhagen\" VIOFO",
+        "\"Copenhagen\" dashcam GPS",
+        "\"Copenhagen\" 70mai",
+        "\"Copenhagen\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Minneapolis, Minnesota, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "minneapolis",
+          "Minneapolis"
+        ]
+      ],
+      "queries": [
+        "\"Minneapolis\" VIOFO",
+        "\"Minneapolis\" dashcam GPS",
+        "\"Minneapolis\" 70mai",
+        "\"Minneapolis\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Jakarta, Indonesia",
+      "region": "asia",
+      "title_keys": [
+        [
+          "jakarta",
+          "Jakarta"
+        ]
+      ],
+      "queries": [
+        "\"Jakarta\" VIOFO",
+        "\"Jakarta\" dashcam GPS",
+        "\"Jakarta\" 70mai",
+        "\"Jakarta\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Belo Horizonte, Brazil",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "belo horizonte",
+          "Belo Horizonte"
+        ]
+      ],
+      "queries": [
+        "\"Belo Horizonte\" câmera veicular GPS",
+        "\"Belo Horizonte\" VIOFO",
+        "\"Belo Horizonte\" dashcam GPS",
+        "\"Belo Horizonte\" 70mai",
+        "\"Belo Horizonte\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Hobart, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "hobart",
+          "Hobart"
+        ]
+      ],
+      "queries": [
+        "\"Hobart\" VIOFO",
+        "\"Hobart\" dashcam GPS",
+        "\"Hobart\" 70mai",
+        "\"Hobart\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Riyadh, Saudi Arabia",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "riyadh",
+          "Riyadh"
+        ],
+        [
+          "الرياض",
+          "Riyadh"
+        ]
+      ],
+      "queries": [
+        "\"Riyadh\" VIOFO",
+        "\"Riyadh\" dashcam GPS",
+        "\"Riyadh\" 70mai",
+        "\"Riyadh\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Dublin, Ireland",
+      "region": "europe",
+      "title_keys": [
+        [
+          "dublin",
+          "Dublin"
+        ]
+      ],
+      "queries": [
+        "\"Dublin\" VIOFO",
+        "\"Dublin\" dashcam GPS",
+        "\"Dublin\" 70mai",
+        "\"Dublin\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Philadelphia, Pennsylvania, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "philadelphia",
+          "Philadelphia"
+        ]
+      ],
+      "queries": [
+        "\"Philadelphia\" VIOFO",
+        "\"Philadelphia\" dashcam GPS",
+        "\"Philadelphia\" 70mai",
+        "\"Philadelphia\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Mumbai, India",
+      "region": "asia",
+      "title_keys": [
+        [
+          "mumbai",
+          "Mumbai"
+        ]
+      ],
+      "queries": [
+        "\"Mumbai\" VIOFO",
+        "\"Mumbai\" dashcam GPS",
+        "\"Mumbai\" 70mai",
+        "\"Mumbai\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Medellín, Colombia",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "medellin",
+          "Medellín"
+        ],
+        [
+          "medellín",
+          "Medellín"
+        ]
+      ],
+      "queries": [
+        "\"Medellin\" dashcam GPS",
+        "\"Medellín\" VIOFO",
+        "\"Medellín\" dashcam GPS",
+        "\"Medellín\" 70mai",
+        "\"Medellín\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Hamilton, New Zealand",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "hamilton",
+          "Hamilton"
+        ]
+      ],
+      "queries": [
+        "\"Hamilton\" VIOFO",
+        "\"Hamilton\" dashcam GPS",
+        "\"Hamilton\" 70mai",
+        "\"Hamilton\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Izmir, Turkey",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "izmir",
+          "Izmir"
+        ],
+        [
+          "İzmir",
+          "Izmir"
+        ]
+      ],
+      "queries": [
+        "\"Izmir\" VIOFO",
+        "\"Izmir\" dashcam GPS",
+        "\"Izmir\" 70mai",
+        "\"Izmir\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Brussels, Belgium",
+      "region": "europe",
+      "title_keys": [
+        [
+          "brussels",
+          "Brussels"
+        ],
+        [
+          "bruxelles",
+          "Brussels"
+        ],
+        [
+          "brussel",
+          "Brussels"
+        ]
+      ],
+      "queries": [
+        "\"Bruxelles\" dashcam GPS",
+        "\"Brussels\" VIOFO",
+        "\"Brussels\" dashcam GPS",
+        "\"Brussels\" 70mai",
+        "\"Brussels\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Washington, D.C., USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "washington dc",
+          "Washington, D.C."
+        ],
+        [
+          "washington, d.c.",
+          "Washington, D.C."
+        ]
+      ],
+      "queries": [
+        "\"Washington\" VIOFO",
+        "\"Washington\" dashcam GPS",
+        "\"Washington\" 70mai",
+        "\"Washington\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Busan, South Korea",
+      "region": "asia",
+      "title_keys": [
+        [
+          "busan",
+          "Busan"
+        ],
+        [
+          "부산",
+          "Busan"
+        ]
+      ],
+      "queries": [
+        "\"부산\" 블랙박스 GPS",
+        "\"Busan\" VIOFO",
+        "\"Busan\" dashcam GPS",
+        "\"Busan\" 70mai",
+        "\"Busan\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Porto Alegre, Brazil",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "porto alegre",
+          "Porto Alegre"
+        ]
+      ],
+      "queries": [
+        "\"Porto Alegre\" VIOFO",
+        "\"Porto Alegre\" dashcam GPS",
+        "\"Porto Alegre\" 70mai",
+        "\"Porto Alegre\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Dunedin, New Zealand",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "dunedin",
+          "Dunedin"
+        ]
+      ],
+      "queries": [
+        "\"Dunedin\" VIOFO",
+        "\"Dunedin\" dashcam GPS",
+        "\"Dunedin\" 70mai",
+        "\"Dunedin\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Pretoria, South Africa",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "pretoria",
+          "Pretoria"
+        ]
+      ],
+      "queries": [
+        "\"Pretoria\" VIOFO",
+        "\"Pretoria\" dashcam GPS",
+        "\"Pretoria\" 70mai",
+        "\"Pretoria\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Lyon, France",
+      "region": "europe",
+      "title_keys": [
+        [
+          "lyon",
+          "Lyon"
+        ]
+      ],
+      "queries": [
+        "\"Lyon\" dashcam GPS",
+        "\"Lyon\" VIOFO",
+        "\"Lyon\" 70mai",
+        "\"Lyon\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Nashville, Tennessee, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "nashville",
+          "Nashville"
+        ]
+      ],
+      "queries": [
+        "\"Nashville\" VIOFO",
+        "\"Nashville\" dashcam GPS",
+        "\"Nashville\" 70mai",
+        "\"Nashville\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Ho Chi Minh City, Vietnam",
+      "region": "asia",
+      "title_keys": [
+        [
+          "ho chi minh",
+          "Ho Chi Minh City"
+        ],
+        [
+          "saigon",
+          "Ho Chi Minh City"
+        ]
+      ],
+      "queries": [
+        "\"Ho Chi Minh City\" VIOFO",
+        "\"Ho Chi Minh City\" dashcam GPS",
+        "\"Ho Chi Minh City\" 70mai",
+        "\"Ho Chi Minh City\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Montevideo, Uruguay",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "montevideo",
+          "Montevideo"
+        ]
+      ],
+      "queries": [
+        "\"Montevideo\" VIOFO",
+        "\"Montevideo\" dashcam GPS",
+        "\"Montevideo\" 70mai",
+        "\"Montevideo\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Darwin, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "darwin",
+          "Darwin"
+        ]
+      ],
+      "queries": [
+        "\"Darwin\" VIOFO",
+        "\"Darwin\" dashcam GPS",
+        "\"Darwin\" 70mai",
+        "\"Darwin\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Durban, South Africa",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "durban",
+          "Durban"
+        ]
+      ],
+      "queries": [
+        "\"Durban\" VIOFO",
+        "\"Durban\" dashcam GPS",
+        "\"Durban\" 70mai",
+        "\"Durban\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Hamburg, Germany",
+      "region": "europe",
+      "title_keys": [
+        [
+          "hamburg",
+          "Hamburg"
+        ]
+      ],
+      "queries": [
+        "\"Hamburg\" dashcam GPS",
+        "\"Hamburg\" VIOFO",
+        "\"Hamburg\" 70mai",
+        "\"Hamburg\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Orlando, Florida, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "orlando",
+          "Orlando"
+        ]
+      ],
+      "queries": [
+        "\"Orlando\" VIOFO",
+        "\"Orlando\" dashcam GPS",
+        "\"Orlando\" 70mai",
+        "\"Orlando\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Sapporo, Japan",
+      "region": "asia",
+      "title_keys": [
+        [
+          "sapporo",
+          "Sapporo"
+        ],
+        [
+          "札幌",
+          "Sapporo"
+        ]
+      ],
+      "queries": [
+        "\"札幌\" ドラレコ GPS",
+        "\"Sapporo\" VIOFO",
+        "\"Sapporo\" dashcam GPS",
+        "\"Sapporo\" 70mai",
+        "\"Sapporo\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Brasília, Brazil",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "brasilia",
+          "Brasília"
+        ],
+        [
+          "brasília",
+          "Brasília"
+        ]
+      ],
+      "queries": [
+        "\"Brasília\" VIOFO",
+        "\"Brasília\" dashcam GPS",
+        "\"Brasília\" 70mai",
+        "\"Brasília\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Tauranga, New Zealand",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "tauranga",
+          "Tauranga"
+        ]
+      ],
+      "queries": [
+        "\"Tauranga\" VIOFO",
+        "\"Tauranga\" dashcam GPS",
+        "\"Tauranga\" 70mai",
+        "\"Tauranga\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Muscat, Oman",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "muscat",
+          "Muscat"
+        ]
+      ],
+      "queries": [
+        "\"Muscat\" VIOFO",
+        "\"Muscat\" dashcam GPS",
+        "\"Muscat\" 70mai",
+        "\"Muscat\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Krakow, Poland",
+      "region": "europe",
+      "title_keys": [
+        [
+          "krakow",
+          "Krakow"
+        ],
+        [
+          "kraków",
+          "Krakow"
+        ]
+      ],
+      "queries": [
+        "\"Kraków\" wideorejestrator GPS",
+        "\"Krakow\" VIOFO",
+        "\"Krakow\" dashcam GPS",
+        "\"Krakow\" 70mai",
+        "\"Krakow\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Charlotte, North Carolina, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "charlotte",
+          "Charlotte"
+        ]
+      ],
+      "queries": [
+        "\"Charlotte\" VIOFO",
+        "\"Charlotte\" dashcam GPS",
+        "\"Charlotte\" 70mai",
+        "\"Charlotte\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Taichung, Taiwan",
+      "region": "asia",
+      "title_keys": [
+        [
+          "taichung",
+          "Taichung"
+        ],
+        [
+          "台中",
+          "Taichung"
+        ]
+      ],
+      "queries": [
+        "\"台中\" 行車記錄器 GPS",
+        "\"Taichung\" VIOFO",
+        "\"Taichung\" dashcam GPS",
+        "\"Taichung\" 70mai",
+        "\"Taichung\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Quito, Ecuador",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "quito",
+          "Quito"
+        ]
+      ],
+      "queries": [
+        "\"Quito\" VIOFO",
+        "\"Quito\" dashcam GPS",
+        "\"Quito\" 70mai",
+        "\"Quito\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Townsville, Australia",
+      "region": "oceania",
+      "title_keys": [
+        [
+          "townsville",
+          "Townsville"
+        ]
+      ],
+      "queries": [
+        "\"Townsville\" VIOFO",
+        "\"Townsville\" dashcam GPS",
+        "\"Townsville\" 70mai",
+        "\"Townsville\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Antalya, Turkey",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "antalya",
+          "Antalya"
+        ]
+      ],
+      "queries": [
+        "\"Antalya\" VIOFO",
+        "\"Antalya\" dashcam GPS",
+        "\"Antalya\" 70mai",
+        "\"Antalya\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Valencia, Spain",
+      "region": "europe",
+      "title_keys": [
+        [
+          "valencia",
+          "Valencia"
+        ]
+      ],
+      "queries": [
+        "\"Valencia\" dashcam GPS",
+        "\"Valencia\" VIOFO",
+        "\"Valencia\" 70mai",
+        "\"Valencia\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Pittsburgh, Pennsylvania, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "pittsburgh",
+          "Pittsburgh"
+        ]
+      ],
+      "queries": [
+        "\"Pittsburgh\" VIOFO",
+        "\"Pittsburgh\" dashcam GPS",
+        "\"Pittsburgh\" 70mai",
+        "\"Pittsburgh\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Delhi, India",
+      "region": "asia",
+      "title_keys": [
+        [
+          "delhi",
+          "Delhi"
+        ],
+        [
+          "new delhi",
+          "Delhi"
+        ]
+      ],
+      "queries": [
+        "\"Delhi\" VIOFO",
+        "\"Delhi\" dashcam GPS",
+        "\"Delhi\" 70mai",
+        "\"Delhi\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "San José, Costa Rica",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "san jose",
+          "San José"
+        ],
+        [
+          "san josé",
+          "San José"
+        ]
+      ],
+      "queries": [
+        "\"San José\" VIOFO",
+        "\"San José\" dashcam GPS",
+        "\"San José\" 70mai",
+        "\"San José\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Nairobi, Kenya",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "nairobi",
+          "Nairobi"
+        ]
+      ],
+      "queries": [
+        "\"Nairobi\" VIOFO",
+        "\"Nairobi\" dashcam GPS",
+        "\"Nairobi\" 70mai",
+        "\"Nairobi\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Turin, Italy",
+      "region": "europe",
+      "title_keys": [
+        [
+          "turin",
+          "Turin"
+        ],
+        [
+          "torino",
+          "Turin"
+        ]
+      ],
+      "queries": [
+        "\"Torino\" dashcam GPS",
+        "\"Turin\" VIOFO",
+        "\"Turin\" dashcam GPS",
+        "\"Turin\" 70mai",
+        "\"Turin\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Salt Lake City, Utah, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "salt lake city",
+          "Salt Lake City"
+        ]
+      ],
+      "queries": [
+        "\"Salt Lake City\" VIOFO",
+        "\"Salt Lake City\" dashcam GPS",
+        "\"Salt Lake City\" 70mai",
+        "\"Salt Lake City\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Chennai, India",
+      "region": "asia",
+      "title_keys": [
+        [
+          "chennai",
+          "Chennai"
+        ]
+      ],
+      "queries": [
+        "\"Chennai\" VIOFO",
+        "\"Chennai\" dashcam GPS",
+        "\"Chennai\" 70mai",
+        "\"Chennai\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Panama City, Panama",
+      "region": "latin_america",
+      "title_keys": [
+        [
+          "panama city",
+          "Panama City"
+        ],
+        [
+          "ciudad de panama",
+          "Panama City"
+        ]
+      ],
+      "queries": [
+        "\"Panama City\" VIOFO",
+        "\"Panama City\" dashcam GPS",
+        "\"Panama City\" 70mai",
+        "\"Panama City\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Amman, Jordan",
+      "region": "middle_east_africa",
+      "title_keys": [
+        [
+          "amman",
+          "Amman"
+        ]
+      ],
+      "queries": [
+        "\"Amman\" VIOFO",
+        "\"Amman\" dashcam GPS",
+        "\"Amman\" 70mai",
+        "\"Amman\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Edinburgh, UK",
+      "region": "europe",
+      "title_keys": [
+        [
+          "edinburgh",
+          "Edinburgh"
+        ]
+      ],
+      "queries": [
+        "\"Edinburgh\" VIOFO",
+        "\"Edinburgh\" dashcam GPS",
+        "\"Edinburgh\" 70mai",
+        "\"Edinburgh\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Edmonton, Alberta, Canada",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "edmonton",
+          "Edmonton"
+        ]
+      ],
+      "queries": [
+        "\"Edmonton\" VIOFO",
+        "\"Edmonton\" dashcam GPS",
+        "\"Edmonton\" 70mai",
+        "\"Edmonton\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Hong Kong",
+      "region": "asia",
+      "title_keys": [
+        [
+          "hong kong",
+          "Hong Kong"
+        ],
+        [
+          "香港",
+          "Hong Kong"
+        ]
+      ],
+      "queries": [
+        "\"香港\" 車cam GPS",
+        "\"Hong Kong\" VIOFO",
+        "\"Hong Kong\" dashcam GPS",
+        "\"Hong Kong\" 70mai",
+        "\"Hong Kong\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Ljubljana, Slovenia",
+      "region": "europe",
+      "title_keys": [
+        [
+          "ljubljana",
+          "Ljubljana"
+        ]
+      ],
+      "queries": [
+        "\"Ljubljana\" VIOFO",
+        "\"Ljubljana\" dashcam GPS",
+        "\"Ljubljana\" 70mai",
+        "\"Ljubljana\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Columbus, Ohio, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "columbus",
+          "Columbus"
+        ]
+      ],
+      "queries": [
+        "\"Columbus\" VIOFO",
+        "\"Columbus\" dashcam GPS",
+        "\"Columbus\" 70mai",
+        "\"Columbus\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Yokohama, Japan",
+      "region": "asia",
+      "title_keys": [
+        [
+          "yokohama",
+          "Yokohama"
+        ],
+        [
+          "横浜",
+          "Yokohama"
+        ]
+      ],
+      "queries": [
+        "\"横浜\" ドラレコ GPS",
+        "\"Yokohama\" VIOFO",
+        "\"Yokohama\" dashcam GPS",
+        "\"Yokohama\" 70mai",
+        "\"Yokohama\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Vilnius, Lithuania",
+      "region": "europe",
+      "title_keys": [
+        [
+          "vilnius",
+          "Vilnius"
+        ]
+      ],
+      "queries": [
+        "\"Vilnius\" VIOFO",
+        "\"Vilnius\" dashcam GPS",
+        "\"Vilnius\" 70mai",
+        "\"Vilnius\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Tampa, Florida, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "tampa",
+          "Tampa"
+        ]
+      ],
+      "queries": [
+        "\"Tampa\" VIOFO",
+        "\"Tampa\" dashcam GPS",
+        "\"Tampa\" 70mai",
+        "\"Tampa\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Penang, Malaysia",
+      "region": "asia",
+      "title_keys": [
+        [
+          "penang",
+          "Penang"
+        ]
+      ],
+      "queries": [
+        "\"Penang\" VIOFO",
+        "\"Penang\" dashcam GPS",
+        "\"Penang\" 70mai",
+        "\"Penang\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Porto, Portugal",
+      "region": "europe",
+      "title_keys": [
+        [
+          "porto",
+          "Porto"
+        ]
+      ],
+      "queries": [
+        "\"Porto\" dashcam GPS",
+        "\"Porto\" VIOFO",
+        "\"Porto\" 70mai",
+        "\"Porto\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Indianapolis, Indiana, USA",
+      "region": "north_america",
+      "title_keys": [
+        [
+          "indianapolis",
+          "Indianapolis"
+        ]
+      ],
+      "queries": [
+        "\"Indianapolis\" VIOFO",
+        "\"Indianapolis\" dashcam GPS",
+        "\"Indianapolis\" 70mai",
+        "\"Indianapolis\" Rove dashcam"
+      ]
+    },
+    {
+      "city": "Pune, India",
+      "region": "asia",
+      "title_keys": [
+        [
+          "pune",
+          "Pune"
+        ]
+      ],
+      "queries": [
+        "\"Pune\" VIOFO",
+        "\"Pune\" dashcam GPS",
+        "\"Pune\" 70mai",
+        "\"Pune\" Rove dashcam"
+      ]
+    }
+  ]
+}
