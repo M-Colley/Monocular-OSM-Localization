@@ -1,0 +1,889 @@
+# Optional Channels, 3D Splat Rendering, BevSplat Setup & Historical Notes
+
+This document archives detailed setup guides for optional GPU channels (3D Gaussian Splat rendering, BevSplat CUDA build patches, Depth Anything 3, OrienterNet / OSMLoc / VGGT-Long evaluations) and historical 0.1.x–October 2026 benchmark logs moved out of the main README.md for readability.
+
+For current Metro-Dense v4 results and usage, see [README.md](../README.md), [docs/metro_dense_v4_all66_2026-12.md](metro_dense_v4_all66_2026-12.md), and [docs/PAPER_METRO_DENSE_V3.md](PAPER_METRO_DENSE_V3.md).
+
+---
+
+## Splat rendering
+
+There are now **three** levels of splat rendering, each behind its own flag.
+They differ by a factor of ~10× in cost and by a *much* larger factor in
+visual quality. Pick the cheapest one that looks acceptable for your use:
+
+| Level | Flag(s) | Cost | What you get |
+|-------|---------|------|--------------|
+| **1. Sparse disk render** *(default)* | (always on, controlled by `--no-splat` to disable) | seconds, CPU | Each 3-D point drawn as a small isotropic disk + global Gaussian blur. Fastest path; sufficient for the aerial-matching channel but visually crude. Outputs `splat_topdown.png`. |
+| **2. Anisotropic Gaussian render** *(no training)* | `--full-splat` (optionally with `--use-da3`) | a few seconds, CPU | Each point becomes an **anisotropic 3-D Gaussian** whose covariance is fit from its k-NN neighborhood (local PCA), projected to the ground plane, and alpha-composited front-to-back with proper Gaussian falloff. Looks like a soft "real" splat without any GPU training. Outputs `splat_topdown_hq.png` (and `splat_da3_topdown_hq.png` when DA3 is on). |
+| **3. Real 3DGS gradient-descent fit** *(training)* | `--use-da3 --train-3dgs` | minutes on a consumer GPU | Initializes one Gaussian per DA3 dense point, then **trains** position / rotation (quaternion) / per-axis scale / opacity / color against the actual video keyframes via [`gsplat`](https://github.com/nerfstudio-project/gsplat). This is the real 3D Gaussian Splat from the original spec. Outputs `splat_3dgs.ply`, openable in [SuperSplat](https://playcanvas.com/supersplat/editor) or the [antimatter15 viewer](https://antimatter15.com/splat/). |
+
+### Why level 2 exists
+
+The default sparse render was unsatisfying because every Gaussian is an
+isotropic blob — a window edge and a tarmac patch render identically.
+Level 2 fixes the *visual* part of the problem (anisotropy + smooth
+falloff + alpha compositing) without paying the GPU-training cost. It
+needs no extra dependencies; SciPy's KD-tree handles the k-NN search
+and everything else is straight NumPy. Tune `--full-splat-scale` up if
+the cloud is sparse and the Gaussians look too small to fill the
+surface.
+
+### Why level 3 is a separate flag
+
+Real 3DGS training is both slow (minutes per clip) and dependency-heavy
+(needs CUDA + a working `gsplat` install — the latter is non-trivial on
+Windows). It also requires `--use-da3` so we have keyframe poses to
+optimize against. Keep it off unless you specifically want a publishable
+3DGS PLY.
+
+To install the level-3 stack (CUDA 12.1 example):
+
+```bash
+pip install --extra-index-url https://download.pytorch.org/whl/cu121 \
+    torch torchvision
+pip install depth-anything-3 addict gsplat
+```
+
+Then:
+
+```bash
+python main.py --skip-download \
+    --use-da3 --da3-keyframes 48 \
+    --full-splat \
+    --train-3dgs --train-3dgs-iters 3000
+```
+
+You'll get all three renders in one run: the cheap disk PNG, the
+anisotropic HQ PNG, and the trained 3DGS PLY.
+
+---
+
+## BevSplat integration (cross-view localization channel, optional)
+
+[BevSplat (NeurIPS'26 Spotlight)](https://github.com/wangqww/BevSplat)
+is a feature-Gaussian model that takes a *ground* RGB frame plus a real
+*satellite* tile and predicts the relative pose of the camera inside
+the tile. Conceptually it's the strongest aerial-matching backend in
+this repo: ORB on OSM line-drawings only scores ~5% inliers because the
+domain gap is huge, and even ResNet/DINOv2 embedding cosine similarity
+is a global signal — BevSplat returns a *calibrated pose offset*
+rather than a similarity score.
+
+It wires into our pipeline as the `[8c]` channel, between the embedding
+retrieval step and the DA3 dense reconstruction:
+
+```bash
+python main.py --skip-download \
+    --enable-bev-splat \
+    --bev-splat-source geotessera \
+    --bev-splat-weights path/to/bevsplat_kitti.pth \
+    --bev-splat-repo-path third_party/BevSplat
+```
+
+For each top-K candidate the channel:
+
+1. Renders a 512x512 satellite tile around the candidate centre (real
+   satellite-derived DINOv2 embedding via [geotessera](https://github.com/ucam-eo/geotessera),
+   PCA-reduced to RGB; or an OSM schematic raster as a fallback).
+2. Runs BevSplat inference on `(query_dashcam_frame, satellite_tile, K)`
+   to get `(score, shift_u, shift_v, heading)`.
+3. Writes the tile to `output/<submission>/bev_splat/bev_splat_candidate_N.png`
+   and the predictions to the result JSON under each match.
+
+### Setup (one-time)
+
+The upstream model ships in source form only — three pieces have to
+land before the channel can run inference:
+
+1. **Pre-trained weights** — the authors published them at this OneDrive
+   share:
+   <https://1drv.ms/f/c/86d953bfc66eb903/IgAP7P2tFzChR7rHeMuXIOq8AakOxR02eKMyI2Z7qsMjLxo?e=zaD0Fb>.
+   Six checkpoints are available (sizes are approximate):
+
+   | File                          | Size    | What it's trained on               |
+   |-------------------------------|---------|------------------------------------|
+   | `KITTI_GPS.pth`               | 1.11 GB | KITTI Raw, with noisy GPS prior    |
+   | `KITTI_no_GPS.pth`            | 1.11 GB | KITTI Raw, pure cross-view         |
+   | `VIGOR_cross_GPS.pth.pth`     | 848 MB  | VIGOR cross-city, GPS prior        |
+   | `VIGOR_cross_no_GPS.pth.pth`  | 856 MB  | VIGOR cross-city, pure cross-view  |
+   | `VIGOR_same_GPS.pth.pth`      | 867 MB  | VIGOR same-city, GPS prior         |
+   | `VIGOR_same_no_GPS.pth.pth`   | 924 MB  | VIGOR same-city, pure cross-view   |
+
+   **For our dashcam-on-OSM-candidate pipeline, grab
+   `KITTI_no_GPS.pth`** — KITTI matches our query domain (forward-facing
+   single camera, not VIGOR's panoramas), and the no-GPS variant is the
+   right one when the satellite-tile location is fixed externally (in
+   our case by the OSM candidate centre) rather than coming from a
+   noisy GPS reading.
+
+   Drop the file anywhere local and pass it via `--bev-splat-weights`.
+2. **Local clone of `wangqww/BevSplat`** — `git clone
+   https://github.com/wangqww/BevSplat third_party/BevSplat` (or
+   wherever). The loader prepends this to `sys.path` and imports
+   `models.models_kitti_seq.Model`. Pass the clone root via
+   `--bev-splat-repo-path`.
+3. **Built CUDA extensions** — inside the clone, run:
+   ```bash
+   cd third_party/BevSplat/pano_feature_gaussian && pip install -e .
+   cd ../feature_gaussian && pip install -e .
+   ```
+   These are CUDA C++ extensions; you need a CUDA toolkit matching
+   your PyTorch build (CUDA 12.x for the `torch==2.11.0+cu128` we use
+   here). On Windows this typically requires Visual Studio C++ Build
+   Tools.
+
+### Render-only fallback
+
+If any of the three prerequisites is missing, the channel falls back to
+**render-only mode**: it produces and persists the satellite tile per
+candidate (so you can inspect what BevSplat *would* have seen) and
+writes a clear `bev_splat_error` field per candidate in `result.json`
+explaining what's missing. The other channels are unaffected.
+
+### Upstream issues encountered (commit `187da9e`, 2025-07)
+
+In practice the prerequisites aren't trivial. Integrating
+`KITTI_no_GPS.pth` from the authors' OneDrive share on a Windows + RTX
+5080 box surfaced the issues below — none are bugs in *our* scaffold,
+they're all in `wangqww/BevSplat`. After applying four local patches
+and pinning to torch 2.7.0+cu128 / xformers 0.0.30, **live BevSplat
+inference works** end-to-end through our pipeline.
+
+| Issue | Status | Local patch / workaround |
+|---|---|---|
+| `pano_feature_gaussian/cuda_rasterizer/auxiliary.h:142` uses `M_PI` without `#define _USE_MATH_DEFINES`; `forward.cu:134` and `backward.cu` use `M_1_PIf32`, a glibc-only float32 constant. | ✅ **patched** | `third_party/BevSplat/pano_feature_gaussian/cuda_rasterizer/auxiliary.h` — adds `_USE_MATH_DEFINES` + literal fallback `#define`s. |
+| `models/dino_fit.py:122` calls `torch.hub.load("/home/qiwei/.cache/torch/hub/ywyue_FiT3D_main", ..., source='local')` — the author's Linux home directory hardcoded into source. | ✅ **patched** | Replaced with `torch.hub.load("ywyue/FiT3D", "dinov2_base_fine", source='github', trust_repo=True)`. |
+| `models/swin_transformer.py:665` `TransRefine.forward` has the `level==0` branch commented out, but `self.level_4` is still allocated in `__init__` and the released checkpoint has its weights. With the default `args.level="0_2"`, the call into the forward with `level=0` raises `UnboundLocalError`. | ✅ **patched** | Restored the `if level == 0: x = self.level_4(r)` branch. |
+| `models/models_kitti_nips.py:498-519` populates `sat_feat_dict_forT` for only `self.level[0]` when `args.stage==1`, but `models_kitti_nips.py:639-642` iterates over **all** of `self.level` and raises `KeyError` on the missing levels. | ✅ **worked around** | Our scaffold defaults `args.level="0"` (single-level inference) so the loop has one iteration. Users who patch the upstream loop can pass `model_args={"level": "0_2"}` to use both feature levels. |
+| `models/models_kitti_seq.py:10` imports `from loss.lpips import ...`; `:27,28` import `from gaussian.encoder import GaussianEncoder` and `from gaussian.decoder import GrdDecoder`. `loss/` doesn't exist; `gaussian/` has `encoder_feat*.py` and `encoder_pano.py` but no plain `encoder.py`/`decoder.py`. | ❌ **upstream-only** | This model file is unusable until the authors check in the missing modules. Use `models.models_kitti_nips` instead (default in our scaffold). |
+| `models/models_vigor.py` similarly references `from gaussian.encoder_pano import GaussianEncoder`; once the `pano_gaussian_feat` CUDA extension is built it imports cleanly. | ✅ **buildable** | Build via `third_party/build_extensions.bat`. |
+| torch 2.11.0+cu128 + MSVC + CUDA 12.8 → `error C2872: 'std': ambiguous symbol` in `torch/csrc/dynamo/compiled_autograd.h:1143` during the CUDA-extension build. | ✅ **worked around** | Downgrade to torch 2.7.0+cu128 (the **oldest** Blackwell-supporting wheel). The pre-2.8 `compiled_autograd.h` doesn't trigger the MSVC ambiguity. RTX 50-series needs ≥2.7 for sm_120 kernels, so 2.5/2.6 don't work on Blackwell. |
+
+### Tested working stack
+
+| Package | Version |
+|---|---|
+| `torch` | 2.7.0+cu128 |
+| `torchvision` | 0.22.0+cu128 |
+| `xformers` | 0.0.30 |
+| `gsplat` | 1.5.3 |
+| `depth-anything-3` | 0.1.1 |
+| `feat_gaussian._C` (built locally) | 0.0.0 |
+| `pano_gaussian_feat._C` (built locally) | 0.0.0 |
+| CUDA toolkit | 12.8 |
+| MSVC | 14.44.35207 (VS 2022 Build Tools) |
+
+`third_party/build_extensions.bat` activates `vcvars64` + sets
+`CUDA_HOME` and runs `pip install -e .` on both extension directories
+in the right order — re-runnable after any change to the upstream
+sources. `patches/setup_bevsplat.sh` is a reproducible one-shot
+(clone repo, clone GLM, apply our four upstream patches from
+`patches/bevsplat_local.patch`) — run that, drop the `.pth` into
+`third_party/BevSplat-weights/`, run the build script, done.
+
+Our loader (`monocular_osm/bev_splat_match._load_bev_splat_inference`)
+introspects `model.forward`'s signature (`models_kitti_seq` takes 5D
+sequence tensors; `models_kitti_nips` takes 4D single-frame tensors)
+and dispatches the appropriate call shape. It also reports each
+upstream issue distinctly via `BevSplatMatchResult.error`, so when the
+authors ship fixes you can verify progress one issue at a time. The
+`--bev-splat-model-module` flag lets you try alternative model files
+without code changes.
+
+### Loader implementation notes
+
+`monocular_osm/bev_splat_match._load_bev_splat_inference` constructs the model
+with the same `argparse.Namespace` that `train_KITTI_weak_seq.py` uses
+(level=`"0_2"`, channels=`"32_16_4"`, sequence=2, etc., all from the
+upstream training defaults — see `_BEV_SPLAT_DEFAULT_ARGS`). The
+checkpoint loader tolerates the three common state-dict wrappings
+(raw, `{"model": ...}`, `{"state_dict": ...}`) and uses
+`strict=False`.
+
+The inference wrapper converts our `(ground_rgb, satellite_rgb, K)`
+inputs to BevSplat's 10-tensor `forward(...)` signature by:
+
+* tiling the single query frame `sequence_length` times to match the
+  sequence-input convention,
+* passing zero placeholders for `grd_depth`, `loc_shift_left`, and
+  `heading_shift_left` (no priors at inference time),
+* passing zeros for `gt_shift_u/v` and `gt_heading` (we're predicting
+  these, not supervising).
+
+Output decoding is **best-effort**: the wrapper scans the forward
+return for the first 4D correlation map (used as the score, min-max
+normalised to `[0, 1]`) and the first three small scalar tensors
+(treated as `shift_u`, `shift_v`, `heading`). When you've verified the
+exact return schema against your downloaded checkpoint, replace the
+heuristic in `_load_bev_splat_inference._run` with explicit indices
+and the wrapper will report calibrated values.
+
+For tests and offline sanity checks, `MockBevSplatInference` is a
+weight-free NCC-based stand-in that exercises the integration end to
+end (see `tests/test_bev_splat_match.py`).
+
+---
+
+## Tests
+
+```bash
+pytest -q
+```
+
+Tests cover the parts of the pipeline that don't need a network or a long
+video: the trajectory geometry, shape descriptors, OSM graph utilities,
+and end-to-end matching on synthetic trajectories with known ground truth.
+
+The download and full-VO tests are skipped automatically if the network
+or video file is unavailable, but run if you've already done one full
+`python main.py`.
+
+---
+
+## Visual outputs
+
+| | |
+|---|---|
+| **Recovered VO trajectory** (top-down) — the path the car drove, scale-free | ![trajectory](docs/screenshots/trajectory.png) |
+| **Sparse splat** (ORB triangulation) — `output/splat.ply` and `output/splat_topdown.png` | ![sparse splat](docs/screenshots/splat_sparse_topdown.png) |
+| **Dense splat from Depth Anything 3** — `output/splat_da3.ply` (~63k points), open `output/splat_da3.html` in a browser to rotate/zoom | ![DA3 splat](docs/screenshots/splat_da3_topdown.png) |
+| **Inverse Perspective Mapping** — road-plane BEV stitch, the "synthetic satellite" of the route | ![IPM](docs/screenshots/ipm_bev.png) |
+| **Top-K candidate streets overlaid on the Ulm road graph** | ![match](docs/screenshots/match_5min.png) |
+
+## Results on the reference Ulm video
+
+Running on [`youtube.com/watch?v=ULl8s4qydrk`](https://www.youtube.com/watch?v=ULl8s4qydrk),
+across multiple VO windows:
+
+| VO window | Top-1 by composite score | Bearing corr | GT distance for top-1 | GT route in top-10? |
+|-----------|--------------------------|--------------|-----------------------|----|
+| `0:60` (1 min) | Stuttgarter Straße | 0.44 | not evaluated (only 1 turn captured) | – |
+| `0:300` (5 min) | Stuttgarter Straße | 0.62 | not evaluated | – |
+| `120:240` (turn window) | Stuttgarter Straße / Lehrer Straße at #4 | 0.64 | not evaluated | – |
+| `0:420` (7 min, **GT-evaluated**) | Böfinger Steige / Eberhard-Finckh-Straße | 0.347 | 2017 m off | **yes — at shape rank #6, 0 m on Olgastraße** |
+
+For the 7-minute GT-evaluated run, the actual route covers **Neutorstraße → Keltergasse → Olgastraße** (central Ulm). The pipeline's top-10 contains the correct candidate at rank #6 (the walk through Sammlungsgasse / Frauenstraße / Neue Straße that physically traverses **Olgastraße** — distance to GT geometry: **0 m**). The shape matcher cannot reliably promote this candidate to #1 because, with 7 minutes of accumulated VO drift, the warped trajectory has similarly-good Procrustes fits to several parallel streets across Ulm.
+
+**Honest scope limitation.** The PoC reliably *recovers the right area* (top-10 always contains the correct walk) but the final #1 ranking is unstable when many streets fit the drifted trajectory shape. The three levers that close that gap are now all wired in:
+
+1. **DA3 poses as the matching trajectory** *(implemented: `--use-da3-trajectory`)*. Depth Anything 3's globally-consistent multi-frame poses replace monocular VO as the shape-matcher input, shrinking the accumulated drift that let parallel streets compete. VO is still used for the splat/IPM renders; one DA3 run is shared when `--use-da3` is also set.
+2. **Sliding-window segment matching folded into the consensus** *(implemented)*. Each trajectory segment is matched independently; the per-candidate sliding-window rank — the strongest secondary signal on GT runs — is now part of the final rank fusion (previously computed but unused). The aerial geometry score also switched from raw Jaccard IoU (≈0.02 → noise) to the **overlap coefficient** (coverage), which actually discriminates, and ORB was dropped from the score. *(Now partially done: the sliding-window rank is fused into the final consensus alongside shape and aerial-coverage rank — it was previously computed but unused. On GT-evaluated runs it is the strongest secondary signal.)*
+
+### Consensus rank fusion
+
+The final pick is a weighted rank fusion (lower = better) over the channels
+that ran. The rule and its weights live in `monocular_osm/fusion.py`; every run
+writes the per-candidate inputs to `output/<slug>/fusion_features.json` and the
+effective weights to `result["fusion"]`, and `--fusion-weights '{"sliding": 0}'`
+overrides any weight for an ablation (`scripts/ablate.py` re-scores such
+variants offline).
+
+| Channel | Weight | Robust to | Notes |
+|---|---|---|---|
+| Shape (Procrustes RMS + bearing) | 1.0 (**effectively 2.0** by default — see next row) | — | primary geometric fit |
+| Sliding-window support | 1.0 | local mismatch | off by default; its rank then **falls back to the shape rank**, so shape is counted twice |
+| Turn-sequence (`monocular_osm/turn_matching.py`) | 0.0 (diagnostic) | VO drift | discrete L/S/R turn events matched by edit distance. Computed and stored, but **not fused**: on GT it didn't improve ranking (a turn pattern isn't unique in a dense grid). |
+| **OCR anchor** (`monocular_osm/text_anchor.py`) | 2.0 (when present) | **VO drift** | distance from each candidate to the nearest geocoded POI read off the video. The only **absolute** signal, so it dominates when available — and it also *seeds enumeration* (below). |
+| Aerial coverage | 0.5 | — | trajectory-raster overlap coefficient — re-scores the same aligned-trajectory/walk pair the shape fit scored, so it is **not** an independent channel |
+| BevSplat appearance | 0.75 | — | **rank-capped**: only reorders the geometric top-5, so appearance can't promote a geometrically-implausible candidate to #1 |
+
+The BevSplat cap is a guardrail learned from a 10-minute run where unconstrained appearance fusion promoted a candidate 2.3 km from ground truth.
+
+**Why re-ranking has a ceiling — and how the OCR anchor breaks it.** GT runs showed that on long (10–15 min) clips the *candidate enumeration* itself fails: VO drift corrupts the global shape enough that `match_trajectory` returns walks all in the wrong district — the true corridor is never in the pool, and no fusion channel can fix a pool that doesn't contain the answer. The **OCR-anchor channel** (`--enable-ocr-anchor`) attacks this directly: it OCRs scene text (`monocular_osm/scene_text.py`, easyocr), geocodes the names that land inside the city (`monocular_osm/text_anchor.py`, Nominatim, bbox-filtered), and uses the resulting absolute points to (a) **seed enumeration** with extra walk roots near each anchor — so the anchored area is in the pool regardless of drift — and (b) re-rank candidates by anchor proximity. On the Ulm clip the sign "Sedelhöfe" (OCR confidence 1.00) geocodes to 69 m from the true route. Both OCR and geocoding are cached to `data/<slug>/`.
+
+**Metric scale recovery (the extent problem).** Densely-sampled ground truth showed the residual error is *scale/extent*, not place: the predicted route is correct through the centre (13–131 m) but compressed, so it can't reach the bridge start or the eastern tail. Four scale-recovery methods are implemented (`monocular_osm/scale_recovery.py`, `monocular_osm/speed_scale.py`), each gated against the duration-based length prior (the stable reference):
+
+- **Anchor scale lock + time-anchored georeferencing** (ideas 1+2, on by default): fit a similarity VO→world from anchor (sighting-time → geocoded-location) correspondences via RANSAC. Sound, but needs anchors well-spread in time; on Ulm the reliable sign-anchors cluster (~70 m apart) while distant ones carry 100s-of-metres error (signs read from afar), so the fit is rejected by the sanity gate and the result falls back unchanged.
+- **Ground-plane optical-flow speed** (idea 3, `--use-ipm-scale`, off): exact geometry, but the metric scale is wildly sensitive to the (unknown) camera pitch/height on an uncalibrated clip — degrades the result, so off by default.
+- **DA3 metric length** (idea 4, with `--use-da3-trajectory`): DA3's reconstruction is metric, so its arc length sets the prior — but its pose solve is rejected by the plausibility guard on this sparse-keyframe clip.
+
+Net: on this uncalibrated, sparsely-signed clip the simple duration prior already matches the true length well and beats all four; they would help with better-spread sign anchors, real camera calibration, or a clip where DA3 locks. **The gating lesson encoded in the pipeline:** sanity-check every noisy scale source against the *stable* duration prior, never against the running prior, or one bad source opens the gate for the next.
+3. **Deep cross-domain appearance** *(implemented)*. The embedding and BevSplat channels can now compare against **real RGB satellite imagery** (`--embedding-sources esri`, `--bev-splat-source esri`, via `contextily` Esri World Imagery) using a **DINOv2** backbone (`--embedding-model dinov2_vits14`) — the AnyLoc-style VPR setup, far stronger than ORB on synthetic line drawings or GeoTessera PCA false-colour.
+
+All three are opt-in flags so the default offline run is unchanged. The shape matcher also exposes `bearing_corr_weight` for tuning composite-score behavior.
+
+Three independent VO windows converging on the same street is
+considerably stronger evidence than any one of them alone. Bearing
+correlation (the scale- and rotation-free shape similarity) is 0.6+ on
+the runs that include real turns — i.e., the trajectory's tangent
+directions follow Stuttgarter Straße's geometry as it bends through
+northern Ulm. The full result (top-K candidates, lat/lon, street names,
+match overlay) is in `output/result.json` and `output/match.png`.
+
+The 60-second window scores numerically best on RMS but only because
+that segment is mostly straight — a straight line aligns perfectly to
+*many* candidate roads, so the residual is artificially small. The
+longer windows have more shape information but accumulate VO drift, so
+RMS goes up while correlation stays high. Triangulating across windows
+is how we pick out the true match.
+
+## Final results — multi-clip ground-truth benchmark
+
+Beyond the single Ulm reference clip, the pipeline is evaluated against a
+**9-clip ground-truth fleet** spanning six cities on two continents and four
+independent GPS sources:
+
+- **Ulm** (×2) — YouTube dashcam, hand-labelled GPS waypoints. A central,
+  sign-rich 4K drive and a peripheral drive (called "held-out" in 0.1.x, but it
+  was used to tune defaults).
+- **Berlin** — YouTube 4K dashcam, hand-labelled; central mega-city drive.
+- **KITTI raw** (×2) — cvlibs.net, OXTS INS/GNSS lat/lon. Adapter `monocular_osm/kitti_raw.py`;
+  Karlsruhe drives `0009` (46 s) and `0033` (165 s, a 1.7 km loop); 2011 low-res footage.
+- **comma2k19** — comma.ai, a tightly-coupled INS/GNSS/Vision global pose (the
+  highest-quality GT here). Adapter `monocular_osm/comma2k19.py`; a Daly City surface-street
+  stretch through a self-similar suburb.
+- **London** — YouTube dashcam, hand-labelled, Bloomsbury / Fitzrovia.
+- **Málaga** — Málaga Urban Dataset (Spain), GPS/IMU; a western-district
+  residential drive. Adapter `monocular_osm/ext_datasets.py`.
+- **Boreas** — Canadian AV dataset, Applanix GNSS; Glen Shields, Vaughan (a
+  self-similar Toronto suburb). Adapter `monocular_osm/ext_datasets.py`.
+
+Each dataset's GPS is converted to the project's `ground_truth/*.json` schema by
+its adapter, the front-camera frames feed the standard pipeline, and per-waypoint
+metric errors are reported.
+
+### The overlay fleet — ground truth for free, from any dashcam clip
+
+The nine clips above cost either manual labelling or a licensed dataset. There
+is a third source that costs neither: **consumer dashcams burn the live position
+into the frame.** A clip stamped `000MPH  N:41.8933 W:87.6216` is carrying its
+own ground truth — OCR it and you have a GPS track, no labelling, no dataset
+agreement, no GPS in the pipeline (the stamp is read *for evaluation only*, never
+fed to the localizer).
+
+```bash
+pip install -e ".[ocr]"                        # rapidocr, the default OCR engine
+python scripts/build_overlay_fleet.py          # URL in -> ground_truth/*.json out
+python scripts/check_overlay_gt.py --map       # audit what came out
+python scripts/run_all_gt.py --overlay         # evaluate against it
+```
+
+`scripts/build_overlay_fleet.py` downloads each clip's analysis window, OCRs the
+stamp, reverse-geocodes the track midpoint into a `--city` string, and writes
+`ground_truth/overlay_<id>.json`. Adding a clip is one entry in
+`scripts/overlay_clips.py` — video id, which band the stamp sits in, and the
+seconds to analyse.
+
+**Why this is a separate fleet.** These clips are *not* folded into the nine
+above. Their GT provenance is different — OCR of a stamp whose own precision
+varies from 6 decimal places (~0.1 m) down to one arcsecond (~31 m) — so mixing
+them into the core fleet's mean would quietly change a published number for a
+reason that has nothing to do with the pipeline. `run_all_gt.py --overlay` runs
+them alone; `--all-fleets` runs both and reports them together.
+
+**Reading a burned-in stamp is not a solved problem, and the code says so.** Five
+camera families appear in this fleet and each mangles differently under OCR: the
+degree sign reads as an `8` (`W83°` → `W838`), the DMS apostrophe reads as a `1`
+and the spaces vanish (`42 22'59"N` → `4222159"N`), the decimal point disappears
+(`W:87 6216`), the fraction splits across two detection boxes (`84.43164 1`), and
+the hemisphere letter sits before the degrees on some cameras and after it on
+others. `monocular_osm/gps_overlay.py` normalises each of these before parsing,
+and every string above is a regression test taken verbatim from real easyocr
+output. Each frame's band is read under three preprocessing variants and a
+consensus taken where two agree — no single variant reads every camera.
+
+**And the ground truth is audited, not trusted.** `scripts/check_overlay_gt.py`
+re-derives implied speeds, flags out-and-back detours (what a surviving digit
+misread looks like), and reports the coordinate precision actually present — the
+floor on any error number measured against that clip.
+
+The fleet as built (2026-08-12, `--ocr-engine rapidocr`, `interval=5 s` so
+121 sampled frames per clip):
+
+| clip | city | camera / stamp | OCR yield | analysed | route | dp |
+|---|---|---|---|---|---|---|
+| `vCSEG6KaFng` | Chicago | VIOFO A229 Pro | 118/121 (98%) | 5–595 s | 1.46 km | 4 |
+| `LmIHvLMLqFk` | Chicago (night, wet) | VIOFO | 120/121 (99%) | 0–595 s | 1.64 km | 4 |
+| `Wrn4_uCxRCQ` | Newcastle upon Tyne, UK | Nextbase NBDVR402G | 115/121 (95%) | 0–595 s | 4.09 km | 6 |
+| `1nF_7l07i-E` | Detroit (into downtown) | DOD LS460W | 120/121 (99%) | 0–595 s | 3.17 km | 6 |
+| `g5lnpYCk1Ec` | Detroit → Roseville | YouTube Capture, **top band** | 110/121 (91%) | 4–599 s | 10.55 km | 6 |
+| `kxEDNj5L_yQ` | Atlanta (freeway) | WolfBox i07 | 109/121 (90%) | 0–595 s | 12.52 km | 6 |
+| `y66ZkRpUh4k` | Atlanta (dusk) | WolfBox i07 | 97/121 (80%) | 0–295 s | 1.18 km | 6 |
+| `ZhGb8q1kliY` | Detroit (downtown → NW) | DOD LS460W | 116/121 (96%) | 0–275 s | 1.58 km | 6 |
+| `wJsEQTCAg1c` | Scottsdale, AZ | ROVE R2-4K | 70/121 (58%) | 400–595 s | 0.94 km | 5 |
+
+`dp` is decimal places actually present in the stamp — the clip's own precision
+floor. The Chicago pair's 4 dp is ~11 m; nothing measured against them can
+honestly claim better. Three clips are *edited uploads* and were narrowed to
+their longest continuous stretch (Scottsdale lost 17 fixes, Atlanta 39 and 19) —
+a compilation's cut is a teleport that neither the ground truth nor the VO can
+absorb. Yield varies with stamp contrast, not with difficulty of the drive: the
+39% clip is thin yellow text on a dark dashboard, and 47 fixes still fill 20
+waypoints comfortably.
+
+### Accuracy — deployable (GPS-free)
+
+> **Status: the 0.1.x numbers below were not reproducible and are being
+> re-measured.** The table that stood here (measured 2026-07-23) came from at
+> least two code states, used city strings chosen with knowledge of the route
+> for two clips ("Daly City", "Vaughan"), recorded no commit or configuration,
+> and one of its rows (comma2k19) has no committed source. Repeated runs of the
+> same clip differed by hundreds of metres (Ulm 4K: 48 m in one sweep, 228 m in
+> another). It is kept at the end of this section for the record; **do not cite
+> it.** What replaces it is a benchmark that cannot leak ground truth, records
+> its own provenance, repeats every clip, and always reports a trivial baseline.
+
+**How it is measured.** `python scripts/benchmark.py run` hands the pipeline
+*only* the video, the `--city` string a user would type (named in the video's
+title or the dataset, listed in [`benchmarks/manifest.json`](benchmarks/manifest.json))
+and the analysis window; ground truth is applied offline by
+`python scripts/benchmark.py aggregate`, which also refuses any run whose
+recorded argv or configuration shows a ground-truth input, or whose search disc
+was not derived from the video. Every run records the commit, configuration,
+library versions, OSM snapshot, retrieval backbone and reference source in
+`result.json`. Metrics are two-directional (`monocular_osm/metrics.py`):
+start error, GT→route, route→GT, their mean ("symmetric"), Hausdorff and Fréchet,
+plus the fraction of clips within 25/50/100/250/500/1000 m, with bootstrap
+confidence intervals over clips and a per-clip run-health table that flags runs
+where retrieval silently did nothing.
+
+#### The floor: guess the centre of the named city
+
+Any claim has to beat the answer "it is in the city you told me it is in, at its
+geocoded centre". Computed offline from the committed geocode snapshots, with the
+manifest's user-level city strings (symmetric mean route error in metres):
+
+| Clip | City string | Centre guess |
+|---|---|---|
+| Ulm 4K (0-300 s) | Ulm, Germany | 445 |
+| Ulm #2 | Ulm, Germany | 350 |
+| Berlin (0-420 s) | Berlin, Germany | 909 |
+| London | London, UK | 1,501 |
+| KITTI 0009 | Karlsruhe, Germany | 2,563 |
+| KITTI 0033 | Karlsruhe, Germany | 6,709 |
+| Málaga | Málaga, Spain | 5,307 |
+| comma2k19 | San Francisco Peninsula, USA | 16,458 |
+| Boreas | Toronto, Canada | 17,261 |
+| Chicago ×2 | Chicago, USA | 1,924 / 1,230 |
+| Phoenix | Phoenix, USA | 14,802 |
+| Detroit ×3 | Detroit, USA | 403 / 491 / 8,206 |
+| Atlanta ×2 | Atlanta, USA | 2,958 / 7,280 |
+| Newcastle | Newcastle upon Tyne, UK | 887 |
+
+Median over the 9 core clips 2.6 km, over the 9 overlay clips 1.9 km; no clip is
+within 250 m. Two consequences worth stating:
+
+* With the metro-level names a user would actually type, comma2k19 and Boreas lie
+  16-17 km from the centroid, far outside the pipeline's 8 km coarse disc, so
+  they fail *by construction*. The 0.1.x runs used narrower strings ("Daly City",
+  "Vaughan") that a user would not know to give.
+* Measured against the centre of the city string each 0.1.x run was actually
+  given, five of its eight clips were no better than guessing: London (2,496 m vs
+  1,751 m for the centre), comma2k19 (5,063 vs 2,067, "Daly City"), KITTI 0009
+  (5,568 vs 2,645), KITTI 0033 (7,126 vs 6,843) and Boreas (7,446 vs 3,795,
+  "Vaughan"); only Málaga, Ulm 4K and Ulm #2 clearly beat it.
+
+#### Re-measured results (v2)
+
+<!-- RESULTS-V2:BEGIN (from output/benchmark_runs/v2/summary.md) -->
+Run `v2`: default configuration, `MLY_TOKEN` set (Mapillary references, MegaLoc
+retrieval), three repetitions per clip with **cold** retrieval caches (every rep
+re-downloads its street-level references), package code `18e65ae` (Ulm 4K rep 0:
+`4747814`, the same package tree). All 18 reps
+completed with retrieval healthy (no degraded run). comma2k19, Málaga and Boreas
+are not on the benchmark machine and were not run. Symmetric mean route error in
+metres, median over the three reps [IQR]:
+
+| Clip | Pipeline (symmetric) | Pipeline (start) | Centre guess | Retrieval prior alone | Matcher alone | Retrieval confidence |
+|---|---|---|---|---|---|---|
+| Ulm 4K, 0-300 s | **27** [26–30] | 56 | 445 | 101 | 1,219 | 0.23–0.28 |
+| London | **83** [70–94] | 369 | 1,501 | 191 | 719 | 0.19–0.21 |
+| Berlin, 0-420 s | 3,356 [3,274–3,427] | 5,712 | **909** | 3,495 | 4,058 | 0.13 |
+| KITTI 0009 | 5,346 [5,346–5,346] | 5,423 | **2,563** | 5,533 | 5,830 | 0.12 |
+| KITTI 0033 | 7,094 [7,080–7,111] | 7,249 | **6,709** | 7,099 | 6,921 | 0.11 |
+| Ulm #2 | 7,662 [7,662–7,662] | 8,634 | **350** | 7,986 | 8,406 | none recorded |
+
+Over the six clips (95% bootstrap CI over clips): median of clip medians
+**4,351 m** (55–7,378) for the pipeline against **1,205 m** (398–4,636) for the
+centre guess. Paired per clip, the pipeline beats the centre guess on 2 and loses
+on 4 (sign test p = 0.69), beats the retrieval prior alone on 6 of 6 (p = 0.03,
+though on the failing clips by as little as 5 m) and the matcher alone on 5 of 6
+(p = 0.22). Repetitions agree closely (IQRs of at most 150 m), so the cold
+re-download of references is not a large source of variance; whether a clip
+localizes is decided by the clip, not by the run.
+
+What the numbers say:
+
+* **The successes are retrieval successes.** Both clips that beat the centre
+  guess are the two whose frames match their retrieved street-level photos best
+  (median top-1 cosine similarity 0.19–0.28 against 0.11–0.13 on every failing
+  clip). The trajectory matcher then refines a good retrieval centre (101 → 27 m
+  on Ulm 4K, 191 → 83 m on London); on its own it is 0.7–8.4 km off everywhere.
+* **The failures happen before matching.** Re-scoring the matcher's recorded
+  candidate table offline (`scripts/ablate.py`), even the best candidate in the
+  pool, chosen with ground truth, is 2.8 km (Berlin), 4.0 km and 4.8 km (KITTI)
+  and 8.2 km (Ulm #2) off: the right area never entered the search, so no
+  re-weighting of the fusion could fix these clips.
+* **Ulm #2 was sent to the wrong place by one word.** Its title names
+  "Napoleon"; geocoded inside Ulm, that single word became an 800 m hard search
+  gate centred 8–9 km from the route, so all three reps answered 7.7 km off,
+  while the centre guess is 350 m off. Title seeds now need two corroborating place names, as OCR seeds already
+  did (a fix chosen after seeing this clip, so it is judged on held-out clips,
+  not here).
+
+#### Knowing when it is wrong: a pre-registered abstention rule
+
+The failures are predictable from the pipeline's own evidence, which suggests a
+deployable remedy: answer only when retrieval is confident, and otherwise say
+"somewhere in this city" (the centre guess). The rule has one parameter, fixed on
+the six clips above and committed *before* the clips that test it were run
+(commit `1841961`, [`benchmarks/preregistered_rules.json`](benchmarks/preregistered_rules.json)):
+answer when the coarse-to-fine pass-2 similarity is ≥ **τ = 0.162** (the midpoint
+between the best losing rep, 0.130, and the worst winning rep, 0.194). On the
+clips it was chosen on it separates perfectly — 6 answered reps all beat the
+centre guess, 12 abstained reps all lost to it — which is a fit, not evidence.
+`scripts/benchmark.py aggregate` scores it as `pipeline_selective` on every run
+and labels the clips it was fitted on.
+
+<!-- HELDOUT:BEGIN -->
+**Held-out test: the rule did not transfer.** The nine overlay clips (Chicago
+×2, Detroit ×3, Atlanta ×2, Scottsdale, Newcastle; ground truth from the GPS
+stamp burned into each video; 1 cold rep each, 3 for Chicago `vCSEG6KaFng`)
+played no part in choosing τ. Scored mechanically by `aggregate` against the
+registered hypotheses (symmetric error, m):
+
+| Clip | Pipeline | Selective | Centre guess | Confidence | Rule |
+|---|---|---|---|---|---|
+| Atlanta (`y66ZkRpUh4k`) | **37** | **37** | 2,958 | 0.181 | answers |
+| Newcastle (`Wrn4_uCxRCQ`) | **362** | 887 | 887 | 0.153 | abstains |
+| Detroit (`ZhGb8q1kliY`) | 4,316 | **403** | 403 | 0.117 | abstains |
+| Detroit (`1nF_7l07i-E`) | 2,417 | **491** | 491 | 0.133 | abstains |
+| Chicago (`LmIHvLMLqFk`) | 8,660 | **1,230** | 1,230 | 0.119 | abstains |
+| Chicago (`vCSEG6KaFng`, 3 reps) | 3,934 | **1,924** | 1,924 | 0.131-0.132 | abstains |
+| Atlanta (`kxEDNj5L_yQ`) | **6,283** | 7,280 | 7,280 | 0.153 | abstains |
+| Detroit (`g5lnpYCk1Ec`) | **7,289** | 8,206 | 8,206 | none | abstains |
+| Scottsdale (`wJsEQTCAg1c`) | **13,289** | 14,802 | 14,802 | 0.127 | abstains |
+
+* **H1 (selective beats the pipeline on more clips than it loses): not
+  supported** — 4 better, 4 worse, 1 tie.
+* **H2 (where it answers, the pipeline beats the centre): holds, trivially** —
+  it answered on one clip (Atlanta, 37 m).
+* **H3 (answered reps beat the centre more often than abstained ones): right
+  direction, not significant** — 1/1 vs 4/10, one-sided Fisher p = 0.45.
+
+Why: the held-out confidences sit lower (0.117-0.181, against 0.106-0.284 on
+the core clips), so the rule answered on 1 of 11 reps; a threshold fitted on
+six European clips did not carry over to US/UK footage. Not registered, and
+reported as exploratory only: the two clips the pipeline got right (Atlanta
+37 m, Newcastle 362 m) are the two with the highest confidence, so the signal
+still *ranks* the clips; it is its calibration that moved. A calibration that
+adapts per domain (conformal methods such as SafeVPR, arXiv 2605.28048) is the
+natural next step; τ is not re-fitted on these clips. On the same clips the
+pipeline beats the centre guess on 5 of 9 (sign test p = 1.0) and the
+retrieval prior alone on 9 of 9 (p = 0.004).
+
+Caveats, all recorded in the run: the overlay reps ran package code `4fda123`
+(core: `18e65ae`; the decomposition in between is behaviour-preserving by
+`scripts/golden_pipeline.py`) with retrieval on the CPU (core: GPU, fp16);
+three overlay clips are flagged DEGRADED (under 50 % valid VO poses); and on
+`g5lnpYCk1Ec` the code under test still let the single title word
+"Michigan" set an 800 m search gate (fixed since, in `989e83f`). Full tables:
+`output/benchmark_runs/v2/summary.md` (regenerate with
+`scripts/benchmark.py aggregate --run-name v2 --offline`).
+<!-- HELDOUT:END -->
+
+#### After the 2026-10-17 fixes (run v3, core clips)
+
+The follow-up analysis ([`docs/experiments_2026-10.md`](docs/experiments_2026-10.md))
+found that three of the four failing core clips had searched a disc that did
+not contain the route, because of bad seeds from the title or from scene text.
+The seed rule was rewritten (a title or OCR word counts only if the geocoder's
+match *is* that place, not a business containing the word; the disc is sized to
+hold the whole drive; frame seeds must lie inside the named city). Run v3 (one
+cold rep per clip, package `6ca36a9`, retrieval on the CPU) on the same core
+clips, compared with `scripts/benchmark.py compare --base v2 --new v3`:
+
+| Clip | v2 (median of 3) | v3 | Centre guess |
+|---|---|---|---|
+| Ulm 4K, 0-300 s | 27 | 24 | 445 |
+| London | 83 | **18** | 1,501 |
+| Ulm #2 | 7,662 | **142** | 350 |
+| Berlin, 0-420 s | 3,356 | **789** | 909 |
+| KITTI 0033 | 7,094 | 6,830 | 6,709 |
+| KITTI 0009 | 5,346 | 5,346 | 2,563 |
+
+Better on 5 clips, worse on none (sign test p = 0.06); median of clip medians
+466 m (v2: 4,351 m; centre guess 1,205 m); the pipeline now beats the centre
+guess on 4 of 6. **In-sample:** these are the clips the seed rule's coverage was
+checked on, so this shows the fixes do what they were built to do, not that
+they generalise — and on the overlay clips they do not (below). The two KITTI drives
+still fail: their search covers the city, but the references kept cover too
+little of the route (section 1 of the experiments page).
+
+#### ...and on the overlay clips (run v4): no improvement
+
+The same fixes (plus the plate-seed fix, package `514b420`) on the nine overlay
+clips, one cold rep each, against v2:
+
+| Clip | v2 | v4 | Centre guess |
+|---|---|---|---|
+| Chicago (`vCSEG6KaFng`) | 3,934 | **41** | 1,924 |
+| Chicago (`LmIHvLMLqFk`) | 8,660 | **254** | 1,230 |
+| Newcastle (`Wrn4_uCxRCQ`) | 362 | 362 | 887 |
+| Phoenix (`wJsEQTCAg1c`) | 13,289 | 13,772 | 14,802 |
+| Atlanta (`kxEDNj5L_yQ`) | 6,283 | 6,829 | 7,280 |
+| Detroit (`g5lnpYCk1Ec`) | 7,289 | 8,803 | 8,206 |
+| Detroit (`ZhGb8q1kliY`) | 4,316 | 7,442 | 403 |
+| Detroit (`1nF_7l07i-E`) | 2,417 | 6,471 | 491 |
+| Atlanta (`y66ZkRpUh4k`) | **37** | 6,748 | 2,958 |
+
+Better on 2 clips, worse on 6, unchanged on 1 (sign test p = 0.29); median of
+clip medians 6,748 m against 4,316 m; the pipeline beats the centre guess on 5
+of 9 in both runs. **The core-clip gain does not generalise.** Rejecting junk
+seeds helps where their disc excluded the route (both Chicago clips: "Pro,
+Support, Tours") and hurts where a weak seed happened to contain it, leaving a
+city-wide search that the sparse reference set cannot resolve (Detroit). The
+largest loss, Atlanta `y66ZkRpUh4k` (37 m -> 6.7 km), is the rule's measured
+cost: its v2 seed came from chain-store signs read in the video (Trader Joe's,
+Starbucks), which the business filter now rejects; for a title word a business
+match is a coincidence, for a sign in view it is weak but real evidence. The
+rule is not changed after seeing this (that would tune on the test clips).
+Caveats: the overlay titles were read when writing the seed rule, and all runs
+are one rep. Comparison: `scripts/benchmark.py compare --base v2 --new v4
+--fleet overlay`.
+
+**Reproduce** (needs `MLY_TOKEN`; the YouTube clips are downloaded on first use,
+so keep `yt-dlp` current):
+
+```bash
+python scripts/benchmark.py run --run-name v2 --fleet core --repeats 3 --cold-vpr
+python scripts/benchmark.py aggregate --run-name v2 --offline
+python scripts/ablate.py --run-name v2
+```
+
+`aggregate` refuses runs whose recorded argv or configuration carries ground
+truth, or whose provenance is inconsistent; `--offline` scores the centre guess
+from the committed geocode snapshots, so the scoring itself needs no network.
+<!-- RESULTS-V2:END -->
+
+#### What the failures are, and are not
+
+The 0.1.x write-up called the clips that fail an "input limitation, not an
+algorithm one". That was a conclusion drawn from probes whose logs are not in the
+repository (the cited `scratchpad_sweep/` holds two JSON files), and the
+literature points the other way: [Brubaker et al. (CVPR 2013)](https://openaccess.thecvf.com/content_cvpr_2013/html/Brubaker_Lost_Leveraging_the_2013_CVPR_paper.html)
+localize KITTI to about 3 m from odometry and an OSM map alone, on a smaller
+(18 km²) map. The road-graph particle filter in this repo
+([`docs/graph_filter_kitti.md`](docs/graph_filter_kitti.md)) reproduces that
+with real odometry (7 m in ~25–31 s on KITTI 0033, including the whole city) and shows
+where the gap actually is: this repo's monocular VO has **no speed** (unit-length
+steps) and its heading drifts 8-14° per minute, so the *odometry*, not the map
+matching, is the bottleneck. Giving the VO steps a metric length from the road
+plane and an assumed camera height ([`monocular_osm/plane_speed.py`](monocular_osm/plane_speed.py))
+closes most of that gap in research using calibrated raw images and OXTS frame
+intervals: KITTI 0033 localizes on the whole city in 5 of 5 seeds, with final
+error around 10 m. A separate MP4-only test used generic 70° intrinsics and
+video timing: all five PF seeds localized at 76.5–79.5 s, with final mode error
+13.38 ± 0.13 m and smoothed-route symmetric error 5.02 ± 0.24 m. The normal
+`--answer filter` entry point reproduced seed 0 bit-for-bit. Early online
+modes remain wrong (whole-run error 4.36 ± 0.63 km), confidence is uncalibrated,
+and one fixed VO trajectory is not a fleet benchmark. The short 0009 drive
+still fails the historical city-map tests. The companion `--graph-filter`
+channel retains its original role beside the normal answer. A follow-up
+on the exact v2 data ([`docs/experiments_2026-10.md`](docs/experiments_2026-10.md))
+locates the other failures: on three of the four failing core clips the
+retrieval search disc did not contain the route at all (bad seeds from the
+title or scene text, since fixed), and on the fourth (KITTI 0009) the 1,200
+Mapillary images kept from 425,000 in the disc cover 3 % of the route. A newer
+retrieval backbone (SAGE, ICLR 2026), calibrated abstention (SafeVPR) and a
+feed-forward reconstruction model as odometry (LingBot-Map) did not change that
+picture. Whether the remaining failures are input-limited is
+therefore still open.
+
+<details>
+<summary>Historical 0.1.x table (measured 2026-07-23; not reproduced; do not cite)</summary>
+
+| Clip | City / scene | Start err | Mean route err | 0.1.x label |
+|---|---|---|---|---|
+| Málaga, Spain | W-district residential | 12 m | 30 m | localizes |
+| Ulm 4K, Germany | central, sign-rich | 56 m | 48 m | localizes |
+| Ulm #2, Germany | peripheral | 160 m | 156 m | localizes |
+| Berlin, Germany | mega-city centre | 3917 m | 1551 m | coarse |
+| London, UK | Bloomsbury | 4316 m | 2496 m | coarse |
+| comma2k19, Daly City | self-similar suburb | 5260 m | 5063 m | collapses |
+| KITTI 0009, Karlsruhe | 2011 low-res suburb | 5421 m | 5568 m | collapses |
+| KITTI 0033, Karlsruhe | 2011 low-res loop | 7004 m | 7126 m | collapses |
+| Boreas, Vaughan (CA) | self-similar suburb | 8309 m | 7446 m | collapses |
+
+The outcome labels were chosen after seeing the results. "Held-out" was never
+enforced: every clip here, including Ulm #2, was used to tune defaults.
+
+</details>
+
+#### Why some clips localize and others collapse
+
+A single wide-disc VPR pass from a coarse prior dilutes badly (the route is a
+needle in a city-scale haystack). **`--vpr-coarse-to-fine`** (on by default)
+fixes this: pass 1 over the wide disc yields a robust centre far tighter than the
+seed, then a tight second-pass disc around it (and a re-centred graph) localizes
+cleanly. **Dense Mapillary references (`MLY_TOKEN`) are what make pass 1 land
+right** — the sparse KartaView fallback is too thin to disambiguate a district,
+which is why the token is crucial.
+
+One prerequisite pass 1 must satisfy: the drive has to be *inside* the disc. A
+city name geocodes to the *centroid*, but a drive can be in a peripheral district
+well outside a fixed 3 km disc (Málaga's centroid is 5.4 km from its western
+test drive, Vaughan's 4.2 km from Glen Shields). So in city-name mode the coarse
+disc is auto-sized to the city's OSM bounding box (`city_extent_radius`, capped
+at 8 km, derived from the place polygon — no GT). In the v2 re-measurement this
+chain localizes Ulm 4K (27 m) and London (83 m).
+
+Where it fails, pass 1 locks onto the wrong district, and it does so with
+visibly weak evidence: on Berlin and both KITTI drives the frames match their
+best street-level photos at a median similarity of 0.11–0.13, against 0.19–0.28
+where it succeeds. Why the match is weak differs by clip and is not established
+— 2011 low-resolution KITTI frames against 2020s Mapillary photos, thin coverage,
+look-alike streets — and the 0.1.x claim that these clips fail "regardless of
+disc size" was not re-measured. What is measured is that the weakness is
+detectable, which is what the abstention rule above uses.
+
+### Fine-localization ceiling (given a location prior — *not* deployable)
+
+For contrast, the table below is the **fine-localization ceiling**: it centers
+the VPR fetch and OSM graph on `--osm-around` (a coarse **location leak** set
+near the true spot — you would not have it in deployment) and uses per-clip
+best-achievable trajectory overrides (`--vggt-best`). It measures how well the
+*fine* stage places a route once the district is already known — **not** GPS-free
+accuracy. Best-achievable sweep
+(`python scripts/run_all_gt.py --orienternet --vggt-best`, 2026-07-05, six clips,
+**fleet mean 77 m / start 147 m**):
+
+| Clip | Trajectory | Mean route err | Start err | Matcher-only (mean / start) |
+|---|---|---|---|---|
+| **Ulm**, Germany | OpenVO + OCR-anchor (4K) | **106 m** | 157 m | 319 / 1236 m |
+| **KITTI drive_0033**, Karlsruhe (1.7 km loop) | **VGGT-Long** | **118 m** | 228 m | 86 / 481 m |
+| **KITTI drive_0009**, Karlsruhe (46 s) | VO | **36 m** | 301 m | 242 / 327 m |
+| **comma2k19**, Daly City | VO | **102 m** | **15 m** | 761 / 1120 m |
+| **Ulm #2** (held-out), Germany | VO | **55 m** | 150 m | 1439 / 2526 m |
+| **London**, Bloomsbury | **VGGT-Long** + OCR-anchor (SR) | **43 m** | **31 m** | 242 / 1747 m |
+
+The gap between the two tables *is* the coarse-localization problem: fine
+placement is strong (77 m with a prior), but recovering the right district
+GPS-free is the wall. The levers behind the 77 m ceiling — Viterbi VPR-track
+decode, elastic IRLS-Huber fusion, and per-clip `--vggt-best` trajectory
+overrides — improve the *fine* stage and are documented in the git history; they
+do not change the GPS-free outcomes above, which are bounded by the coarse seed.
+
+### Calibrated multi-hypothesis output
+
+Trajectory-shape fit was **weakly related** to geographic correctness in the
+candidate pools we measured (`scripts/bench_matching.py --diag`: Pearson
+`corr(shape-RMS, GT-error)` per pool, on three clips — Ulm, KITTI 0033, comma —
+each inside a location-seeded disc). That is an observation about those three
+pools, not a proof: the pool is already filtered to near-tied shape fits, which
+by itself shrinks any correlation, and no confidence interval is reported. What
+it does show is that many walks fit the VO shape about equally well, one of them
+on the wrong parallel street. So the pipeline does not report a single
+confident pick. It collapses the candidate pool into **distinct location
+hypotheses** (`monocular_osm/hypotheses.py`) with a **confidence derived from the spatial
+agreement** of the top candidates, not the winner's RMS. The true neighbourhood is
+reliably *in the top-5 shortlist* even when shape mis-ranks the headline pick.
+
+> **These are seeded (location-prior) numbers, not GPS-free.** The table below is
+> measured *within a coarse location prior* (the `--osm-around` disc) — it shows
+> how well the shortlist behaves once the district is already known. GPS-free,
+> these same clips collapse to 5–7 km (see the deployable table above); the point
+> here is only that the true neighbourhood stays in the top-5 *given the prior*.
+
+| Clip (with a location prior) | #1 pick start err | Best of top-5 hypotheses |
+|---|---|---|
+| KITTI drive_0033 | 516 m | **140 m** |
+| comma2k19 | 1118 m | **512 m** |
+| KITTI drive_0009 | 482 m | **327 m** |
+
+### What this shows
+
+- **Fine placement is strong where there is distinctive signal — *given* the
+  right district.** Ulm (legible signage → OCR **street-name** anchors fed into
+  the scale-lock pin — this cut the 4K-OCR path from 412 m to **160 m** mean and
+  the start error by 37 %) and the KITTI loop (a distinctive multi-turn closed
+  path → **144 m from shape alone, once the search region is already seeded to
+  Karlsruhe**). Note these are seeded fine-localization numbers: GPS-free the
+  KITTI loop collapses to ~7 km because the *coarse* pass can't find Karlsruhe
+  from that 2011 footage — see the deployable table.
+- **The recurring ceiling is the environment, not the algorithm.** Shape *and*
+  cross-view appearance (BevSplat) are both non-discriminative on self-similar
+  suburban grids (comma2k19's Daly City) and on shape-only highway/grid clips with
+  no legible plates (London). More OCR or a better shape cost cannot break a tie
+  the environment doesn't provide.
+- **The output is now honest.** Tight spatial spread (Ulm, 368 m) → trustworthy;
+  large spread (comma/London, 1400 m+) → reported as **low** confidence with a
+  top-N shortlist, instead of a confident wrong answer.
+
+### Beyond shape matching: the SOTA is neural BEV→OSM (OrienterNet)
+
+A literature survey (CVPR/arXiv, 2025–2026) shows our trajectory-shape pipeline is
+the *classical* approach; the learned state of the art for "localize a monocular
+image in OpenStreetMap" is **[OrienterNet](https://github.com/facebookresearch/OrienterNet)**
+(CVPR 2023) and its 2026 successors — they encode the ground image into a neural
+**bird's-eye view** and match it against the OSM raster to predict a metric 3-DoF
+pose, reporting **recall@3 m >95 % on KITTI** with short-sequence fusion. This
+sidesteps the selection wall entirely (it uses learned semantics + appearance, not
+distinctive trajectory shape).
+
+We ran OrienterNet on our own KITTI 0033 frames (`scripts/test_orienternet*.py`).
+Single-frame is ~30 m median (residential layout is ambiguous), but with the paper's
+**sequential fusion** (`maploc`'s `RigidAligner`, using OXTS odometry over ~13 s
+chunks) it lands **median 1.9 m, recall@3 m 75 %, @5 m 100 %, @10 m 100 %**.
+
+> **This is not comparable to the shape matcher's 144 m.** The OrienterNet test
+> (`scripts/test_orienternet_seq.py`) is given the *ground-truth* OXTS positions
+> and orientation as its odometry, a prior equal to the truth plus a fixed 30 m
+> offset, and a map tile centred on the truth, over 40 frames. The 144 m figure is
+> the shape matcher running on *monocular visual odometry* with no such prior. It
+> measures how well OrienterNet refines a nearly-right pose, not how well it finds
+> one. Both numbers are kept as published; the "75× improvement" that used to
+> stand here compared the two and has been removed.
+
+The natural architecture going forward: keep this pipeline for the **coarse prior +
+OSM region + VO odometry**, and use OrienterNet as the **metric localization head**.
+An opt-in `--use-orienternet` channel is wired (`monocular_osm/orienternet_localizer.py`); it
+runs end-to-end (and degrades to a no-op without the model), but doesn't yet realise
+the ~2 m through the full pipeline — OrienterNet needs each keyframe's prior within
+~½ tile of its truth, and the shape-matcher's loop-phase ambiguity scatters per-point
+priors too far. The fix (next step) is to drive OrienterNet from the VO's native
+per-frame poses rather than the street-snapped route.
+
+**2026-07 update — the refinement is now gated.** With the anchored placement
+landing 15–31 m starts on comma/London, the unguarded neural refinement became a
+net *regression* there (London start 31 → 190 m, comma 15 → 160 m: a diffuse
+BEV→OSM belief drags a nearly-perfect prior off). `--use-orienternet` now accepts
+the refinement only when it (a) explains the per-frame VPR track at least as well
+as the route it started from AND (b) on start-pinned runs, keeps the start within
+100 m of the pin — with **no** track-fit escape hatch, because on comma's
+self-similar highway a "25 % better track fit" excuse moved a 15 m-accurate pin
+to a 160 m answer (the track median is the *noisy* statistic there; it must never
+overrule the pin). Once **elastic fusion** landed, it explains the VPR track
+better than OrienterNet's belief on all six clips, so the gate now *always*
+rejects the refinement — OrienterNet is a correct, currently-inert safety net,
+superseded by fusion on this fleet but retained for clips where fusion can't
+lock on. (A 10-agent verification pass confirmed all six rejections and that no
+default-trajectory clip silently fell back to centroid placement.)
+
+**2026-07 alternatives, measured** (`scripts/test_osmloc_kitti.py`,
+`scripts/test_vggt_long_kitti.py`): **OSMLoc** (Information Fusion 2026, the
+maploc fork with DINOv2+DepthAnything guidance) runs here on Windows but loses
+to OrienterNet-MGL on every clip under the identical oracle protocol — 1.9 vs
+1.3 m (0033), 3.4 vs 2.3 m (0009), 33–46 vs 15.2 m (comma) — its cross-area
+claim did not transfer, so OrienterNet stays. **VGGT-Long** (ICRA 2025,
+km-scale chunked VGGT) runs on Windows with loops disabled and produces a ~30 %
+better global trajectory shape than the default VO on the KITTI loop
+(148.6 vs 211.0 m Procrustes RMS) — promising as a `--trajectory-source`, but
+un-integrated: MapAnything's better-shape also failed to transfer end-to-end,
+so it needs its own gated A/B first. (For drift-free VO,
+**MASt3R-SLAM**, CVPR 2025, is the modern choice, but it needs the same `lietorch`
+CUDA build that fails on Blackwell/Windows; the 2026 successor "Coarse-to-Fine
+Monocular Re-Localization in OSM", arXiv 2603.01613, beats OrienterNet but has no
+public code yet.)
+
+## Known limitations of the PoC
+
+- **Scale ambiguity (VO path only).** Monocular VO recovers shape, not metric scale. The shape matcher is scale-invariant, so this is fine for localization, but you cannot read off speed or distance from the VO trajectory alone. The DA3 path *does* recover metric scale from per-frame predicted depths.
+- **Drift on long sequences.** Cumulative VO error eventually warps the recovered shape. Too short → straight line (no shape signal); too long → drift dominates. ~3–6 minutes is the sweet spot for the Ulm clip; the 7-minute window already shows visible drift.
+- **Featureless scenes.** Tunnels, heavy rain, night driving — ORB starves and the trajectory degenerates to noise.
+- **Geometric ambiguity in dense urban grids.** Many parallel inner-city streets share turn signatures with the trajectory. The matcher recovers the right *area* (top-10) reliably; promoting the correct candidate to #1 needs additional signal (DA3-trajectory-driven matcher, sliding-window segment match, or deep VPR — see "Honest scope limitation" above).
+- **Real 3DGS is opt-in (slow + heavy deps).** A full per-Gaussian gradient-descent fit is available behind `--train-3dgs` (see "Splat rendering" above), but it needs CUDA + `gsplat` and takes minutes per clip. The default and the `--full-splat` paths skip training and just render the existing point cloud; that's good enough for the localization pipeline, which only consumes the top-down image as one of several aerial-matching signals.
+- **IPM calibration is approximate.** Camera height (1.4 m) and pitch (6°) are reasonable defaults for windshield-mounted dashcams but not measured for this specific clip. Sweeping these parameters would improve the BEV stitch.
+
+---
