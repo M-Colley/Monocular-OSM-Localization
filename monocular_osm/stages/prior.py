@@ -92,6 +92,29 @@ def _seed_inside_city(lat: float, lon: float, radius_m: float, city: str, cache_
     return geodesic_distance_m(cen[0], cen[1], lat, lon) <= float(reach) + float(radius_m)
 
 
+def _city_may_use_german_plates(city: str, cache_dir) -> bool:
+    """Return False when a cached city centre lies clearly outside Germany's Kfz zone.
+
+    ``plate_district_anchor`` only recognizes German Kfz prefixes (``KFZ_DISTRICTS``),
+    and ``_seed_inside_city`` rejects any German district outside the target city.
+    Skipping the 200-frame ALPR video scan for non-German cities with a known cached
+    geocode saves 20-90 s per clip with zero accuracy change.
+    """
+    if cache_dir is None:
+        return True
+    cache_path = Path(cache_dir) / "geocode_cache.json"
+    if not cache_path.is_file():
+        return True
+    try:
+        cen = _city_centre(city, cache_path)
+        if cen is None:
+            return True
+        lat, lon = float(cen[0]), float(cen[1])
+        return 46.0 <= lat <= 55.8 and 5.0 <= lon <= 16.0
+    except Exception:
+        return True
+
+
 def _frame_coarse_seed(video_path, frames, city: str, *, want_vlm: bool = False,
                        vo_start: float = 0.0, vo_end: float | None = None,
                        ocr_engine: str = "rapidocr", cache_dir=None):
@@ -100,18 +123,27 @@ def _frame_coarse_seed(video_path, frames, city: str, *, want_vlm: bool = False,
     read by OCR (geocoded through the same resolver as the title) — and only
     if ``want_vlm`` a slow VLM read of the scene. Returns
     ``(lat, lon, radius_m, source)`` or None; every backend is best-effort."""
-    try:                                       # 1) license-plate district
-        from ..plate_anchor import plate_district_anchor
-        pa = plate_district_anchor(str(video_path))
-        if pa is not None:
-            rad = max(1500.0, float(getattr(pa, "radius_m", 0.0) or 0.0))
-            if _seed_inside_city(float(pa.lat), float(pa.lon), rad, city, cache_dir):
-                return (float(pa.lat), float(pa.lon), rad,
-                        f"plate:{getattr(pa, 'district', '?')}")
-            print(f"      -> [coarse] plate district {getattr(pa, 'district', '?')} lies "
-                  f"outside {city}; ignored")
-    except Exception as e:
-        print(f"      -> [coarse] plate seed unavailable ({e})")
+    if _city_may_use_german_plates(city, cache_dir):
+        try:                                       # 1) license-plate district
+            import inspect
+            from ..plate_anchor import plate_district_anchor
+            pa_kw = {}
+            if cache_dir is not None:
+                try:
+                    if "cache_path" in inspect.signature(plate_district_anchor).parameters:
+                        pa_kw["cache_path"] = Path(cache_dir) / "plate_anchor_cache.json"
+                except Exception:
+                    pass
+            pa = plate_district_anchor(str(video_path), **pa_kw)
+            if pa is not None:
+                rad = max(1500.0, float(getattr(pa, "radius_m", 0.0) or 0.0))
+                if _seed_inside_city(float(pa.lat), float(pa.lon), rad, city, cache_dir):
+                    return (float(pa.lat), float(pa.lon), rad,
+                            f"plate:{getattr(pa, 'district', '?')}")
+                print(f"      -> [coarse] plate district {getattr(pa, 'district', '?')} lies "
+                      f"outside {city}; ignored")
+        except Exception as e:
+            print(f"      -> [coarse] plate seed unavailable ({e})")
     try:                                       # 2) OCR place names -> geocode
         from ..location_prior import resolve_coarse_prior
         from ..scene_text import extract_scene_text

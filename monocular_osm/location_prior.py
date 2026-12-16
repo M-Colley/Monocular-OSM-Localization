@@ -150,55 +150,79 @@ def _median(xs: list[float]) -> float:
     return s[n // 2] if n % 2 else 0.5 * (s[n // 2 - 1] + s[n // 2])
 
 
-def _default_geocode(query: str):
-    """Nominatim's first result with what it matched, or ``None``.
+_GEOCODE_MEMO: dict[str, dict | None] = {}
+_NOMINATIM_SESS = None
+_NOMINATIM_LAST_TS: float = 0.0
 
-    Returns ``{"lat", "lon", "name", "class", "type", "place_rank"}`` via
-    osmnx's public ``geocode_to_gdf`` (its cache and throttling), falling back
-    to Nominatim JSON search when the top OSM feature is a Point or LineString
-    (e.g. a named street, tollway, or motorway exit that ``geocode_to_gdf``
-    rejects because it requires a Polygon).
-    """
+
+def _nominatim_jsonv2(query: str) -> list[dict] | None:
+    """Direct lightweight Nominatim jsonv2 query over a persistent keep-alive session."""
+    global _NOMINATIM_SESS, _NOMINATIM_LAST_TS
     import time
-    import osmnx as ox
+    import requests
+
+    if _NOMINATIM_SESS is None:
+        s = requests.Session()
+        s.headers["User-Agent"] = "MonocularOSMLocalization/1.0 (monocular-osm-localization)"
+        _NOMINATIM_SESS = s
     for attempt in range(2):
+        wait_s = 1.0 - (time.monotonic() - _NOMINATIM_LAST_TS)
+        if wait_s > 0:
+            time.sleep(wait_s)
+        _NOMINATIM_LAST_TS = time.monotonic()
         try:
-            row = ox.geocode_to_gdf(query, which_result=1).iloc[0]
-            return {"lat": float(row["lat"]), "lon": float(row["lon"]),
-                    "name": str(row.get("name") or ""), "class": str(row.get("class") or ""),
-                    "type": str(row.get("type") or ""),
-                    "place_rank": int(row.get("place_rank") or 30)}
-        except (TypeError, ValueError):
-            break
-        except Exception as exc:
-            if attempt == 0 and any(k in str(exc).lower() for k in ("429", "timeout", "timed out", "connection", "502", "503", "504")):
+            r = _NOMINATIM_SESS.get(
+                "https://nominatim.openstreetmap.org/search",
+                params={"q": query, "format": "jsonv2", "limit": 5},
+                timeout=12,
+            )
+            if r.status_code == 200:
+                data = r.json()
+                return data if isinstance(data, list) else []
+            if attempt == 0 and r.status_code in (429, 502, 503, 504):
                 time.sleep(1.5)
                 continue
             return None
-    try:
-        req_fn = getattr(getattr(ox, "_nominatim", None), "_nominatim_request", None)
-        if req_fn is None:
+        except Exception:
+            if attempt == 0:
+                time.sleep(1.5)
+                continue
             return None
-        items = req_fn(params={"q": query, "format": "jsonv2", "limit": 5},
-                       request_type="search") or []
-        for item in items:
-            cls = str(item.get("category") or item.get("class") or "")
-            typ = str(item.get("type") or "")
-            rank = int(item.get("place_rank") or 30)
-            if cls in _BUSINESS_CLASSES or (cls == "amenity" and typ in _BUSINESS_AMENITIES):
-                continue
-            if rank < _MIN_PLACE_RANK:
-                continue
-            return {
-                "lat": float(item["lat"]),
-                "lon": float(item["lon"]),
-                "name": str(item.get("name") or str(item.get("display_name", "")).split(",")[0]),
-                "class": cls,
-                "type": typ,
-                "place_rank": rank,
-            }
-    except Exception:
+    return None
+
+
+def _default_geocode(query: str):
+    """Nominatim's first matching result with metadata, or ``None``.
+
+    Uses an in-process memoization cache (including negative misses) and a
+    lightweight persistent-session ``jsonv2`` search (avoiding osmnx's heavy
+    ``polygon_geojson=1`` payloads and redundant fixed 1 s sleeps).
+    """
+    key = query.strip().casefold()
+    if key in _GEOCODE_MEMO:
+        return _GEOCODE_MEMO[key]
+    items = _nominatim_jsonv2(query)
+    if items is None:
         return None
+    for item in items:
+        cls = str(item.get("category") or item.get("class") or "")
+        typ = str(item.get("type") or "")
+        rank = int(item.get("place_rank") or 30)
+        if cls in _BUSINESS_CLASSES or (cls == "amenity" and typ in _BUSINESS_AMENITIES):
+            continue
+        if rank < _MIN_PLACE_RANK:
+            continue
+        hit = {
+            "lat": float(item["lat"]),
+            "lon": float(item["lon"]),
+            "name": str(item.get("name") or str(item.get("display_name", "")).split(",")[0]),
+            "class": cls,
+            "type": typ,
+            "place_rank": rank,
+        }
+        _GEOCODE_MEMO[key] = hit
+        return hit
+    _GEOCODE_MEMO[key] = None
     return None
 
 

@@ -73,16 +73,99 @@ def _zigzag(n: int) -> int:
     return (n >> 1) ^ -(n & 1)
 
 
+def _read_varint(buf: bytes | memoryview, pos: int, end: int) -> tuple[int, int]:
+    """Decode an unsigned protobuf base-128 varint starting at ``pos``."""
+    val = 0
+    shift = 0
+    while pos < end:
+        b = buf[pos]
+        pos += 1
+        val |= (b & 0x7F) << shift
+        if b < 0x80:
+            return val, pos
+        shift += 7
+        if shift > 63:
+            raise ValueError("malformed varint")
+    raise ValueError("truncated varint")
+
+
+def _skip_field(buf: bytes | memoryview, pos: int, end: int, wire_type: int) -> int:
+    if wire_type == 0:
+        _, pos = _read_varint(buf, pos, end)
+        return pos
+    if wire_type == 1:
+        pos += 8
+    elif wire_type == 2:
+        length, pos = _read_varint(buf, pos, end)
+        pos += length
+    elif wire_type == 5:
+        pos += 4
+    else:
+        raise ValueError(f"unsupported protobuf wire type {wire_type}")
+    if pos > end:
+        raise ValueError("truncated protobuf field")
+    return pos
+
+
+def _layer_name_bytes(layer_buf: memoryview) -> bytes | None:
+    """Return ``Layer.name`` (field 1, wire type 2) without parsing features."""
+    pos = 0
+    end = len(layer_buf)
+    while pos < end:
+        tag, pos = _read_varint(layer_buf, pos, end)
+        field_num = tag >> 3
+        wire_type = tag & 7
+        if field_num == 1 and wire_type == 2:
+            length, pos = _read_varint(layer_buf, pos, end)
+            if pos + length > end:
+                raise ValueError("truncated layer name")
+            return bytes(layer_buf[pos:pos + length])
+        pos = _skip_field(layer_buf, pos, end, wire_type)
+    return None
+
+
+def _extract_layer_bytes(data: bytes, target_name: bytes) -> bytes | None:
+    """Return raw serialized bytes of the first ``Tile.layers`` matching ``target_name``."""
+    mv = memoryview(data)
+    pos = 0
+    end = len(mv)
+    while pos < end:
+        tag, pos = _read_varint(mv, pos, end)
+        field_num = tag >> 3
+        wire_type = tag & 7
+        if field_num == 3 and wire_type == 2:
+            length, pos = _read_varint(mv, pos, end)
+            if pos + length > end:
+                raise ValueError("truncated layer message")
+            layer_mv = mv[pos:pos + length]
+            pos += length
+            if _layer_name_bytes(layer_mv) == target_name:
+                return bytes(layer_mv)
+        else:
+            pos = _skip_field(mv, pos, end, wire_type)
+    return None
+
+
 def decode_points(data: bytes, layer: str, z: int, x: int, y: int,
                   prop: str = "id") -> tuple[list, np.ndarray]:
     """``(values, latlon[N, 2])`` for every point of ``layer`` in tile z/x/y,
     where ``values[i]`` is the feature's ``prop`` property (None if absent).
     A layer missing from the tile gives empty results."""
-    t = Tile()
-    t.ParseFromString(data)
-    lyr = next((l for l in t.layers if l.name == layer), None)
-    if lyr is None:
+    if not data:
         return [], np.zeros((0, 2))
+    lyr = None
+    try:
+        raw_layer = _extract_layer_bytes(data, layer.encode("utf-8"))
+        if raw_layer is None:
+            return [], np.zeros((0, 2))
+        lyr = Tile.Layer()
+        lyr.ParseFromString(raw_layer)
+    except Exception:
+        t = Tile()
+        t.ParseFromString(data)
+        lyr = next((l for l in t.layers if l.name == layer), None)
+        if lyr is None:
+            return [], np.zeros((0, 2))
     extent = lyr.extent or 4096
     try:
         key = list(lyr.keys).index(prop)

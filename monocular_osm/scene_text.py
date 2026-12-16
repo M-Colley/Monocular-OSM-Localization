@@ -202,9 +202,19 @@ class RapidOcrReader:
     RapidOCR runs fine on the headless build.
     """
 
-    def __init__(self, **kwargs):
+    def __init__(self, *, use_gpu: bool = False, **kwargs):
         from rapidocr import RapidOCR
 
+        if use_gpu and "params" not in kwargs:
+            try:
+                import onnxruntime as ort
+                if "CUDAExecutionProvider" in ort.get_available_providers():
+                    self._engine = RapidOCR(
+                        params={"EngineConfig.onnxruntime.use_cuda": True}, **kwargs
+                    )
+                    return
+            except Exception:
+                pass
         self._engine = RapidOCR(**kwargs)
 
     def readtext(self, image) -> list:
@@ -228,6 +238,17 @@ def _easyocr_reader(languages: tuple[str, ...], use_gpu: bool) -> OcrReader:
     return easyocr.Reader(list(languages), gpu=use_gpu, verbose=False)
 
 
+def _build_rapid_reader(use_gpu: bool) -> OcrReader:
+    if use_gpu:
+        import inspect
+        try:
+            if "use_gpu" in inspect.signature(RapidOcrReader).parameters:
+                return RapidOcrReader(use_gpu=True)
+        except (TypeError, ValueError):
+            pass
+    return RapidOcrReader()
+
+
 def _default_reader(languages: tuple[str, ...], use_gpu: bool,
                     engine: str = "rapidocr") -> OcrReader:
     """Build the configured OCR engine, degrading rather than failing.
@@ -245,7 +266,7 @@ def _default_reader(languages: tuple[str, ...], use_gpu: bool,
     errors = []
     for name in order:
         try:
-            return (RapidOcrReader() if name == "rapidocr"
+            return (_build_rapid_reader(use_gpu) if name == "rapidocr"
                     else _easyocr_reader(languages, use_gpu))
         except ImportError as e:
             errors.append(f"{name}: {e}")

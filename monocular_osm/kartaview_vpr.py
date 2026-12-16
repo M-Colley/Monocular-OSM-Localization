@@ -24,8 +24,11 @@ import hashlib
 import heapq
 import json
 import os
+import queue
+import sqlite3
 import threading
 import time
+import weakref
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from copy import deepcopy
 
@@ -39,6 +42,9 @@ _STD = None
 _MODEL = None
 _MODEL_NAME = None   # backbone actually resident in _MODEL (survives fallback)
 _MODEL_DEVICE = None  # device the resident model runs on ("cuda" | "cpu")
+_NORM_DEVICE_CACHE: dict[str, tuple[object, object]] = {}
+_REF_GPU_CACHE: dict[str, tuple[object, int, tuple[int, ...], object]] = {}
+_GLOBAL_EMB_LOCK = threading.Lock()
 
 # torch.hub sources, pinned to commits so an upstream change to a backbone
 # cannot silently change results (recorded via backbone_info()).
@@ -453,7 +459,7 @@ def _fetch_refs_mapillary(center, radius_m, cache_dir, cap=1500, token=None,
     import requests
     sess = requests.Session()
     if hasattr(sess, "mount"):
-        sess.mount("https://", requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16))
+        sess.mount("https://", requests.adapters.HTTPAdapter(pool_connections=32, pool_maxsize=32))
     stats = {"listing": listing, "tiles": 0, "split": 0, "lost": 0}
     lock = threading.Lock()
 
@@ -603,7 +609,7 @@ def _mly_tile_listing(center, radius_m, token, sess, count, stats,
     if dedup:
         all_ids: list[str] = []
         all_ll: list[np.ndarray] = []
-        with ThreadPoolExecutor(max_workers=12) as ex:
+        with ThreadPoolExecutor(max_workers=24) as ex:
             for packed, _ in ex.map(one, tiles):
                 if packed is None:
                     continue
@@ -620,7 +626,7 @@ def _mly_tile_listing(center, radius_m, token, sess, count, stats,
         return {ks: [float(la), float(lo)] for ks, (la, lo) in zip(final_ids, final_ll)}
 
     refs = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         for ids, ll in ex.map(one, tiles):
             if not len(ll):
                 continue
@@ -632,9 +638,9 @@ def _mly_tile_listing(center, radius_m, token, sess, count, stats,
     return refs
 
 
-def _mly_lookup_urls(ids, token, sess, batch=200) -> dict:
+def _mly_lookup_urls(ids, token, sess, batch=250) -> dict:
     """``{id: thumb_1024_url}`` for ``ids`` via the Graph API (at most 300 ids
-    per call; 200 halves round-trips). Ids it cannot resolve are left out."""
+    per call; 250 reduces round-trips). Ids it cannot resolve are left out."""
     chunks = [ids[k:k + batch] for k in range(0, len(ids), batch)]
 
     def one(chunk):
@@ -653,7 +659,7 @@ def _mly_lookup_urls(ids, token, sess, batch=200) -> dict:
         return {}
 
     out = {}
-    with ThreadPoolExecutor(max_workers=12) as ex:
+    with ThreadPoolExecutor(max_workers=24) as ex:
         for got in ex.map(one, chunks):
             out.update(got)
     return out
@@ -916,9 +922,21 @@ def _prep(bgr, size=(512, 512)):
     import cv2
     import torch
     rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-    rgb = cv2.resize(rgb, size)
+    if rgb.shape[1] != size[0] or rgb.shape[0] != size[1]:
+        rgb = cv2.resize(rgb, size)
     t = torch.from_numpy(rgb).permute(2, 0, 1).float() / 255.0
     return (t - _MEAN) / _STD
+
+
+def _norm_tensors_for_device(device):
+    key = str(device)
+    cached = _NORM_DEVICE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    mean_d = _MEAN.to(device).unsqueeze(0)
+    std_d = _STD.to(device).unsqueeze(0)
+    _NORM_DEVICE_CACHE[key] = (mean_d, std_d)
+    return mean_d, std_d
 
 
 def _embed(device, imgs, *, batch_size=24, prepare=None):
@@ -927,19 +945,44 @@ def _embed(device, imgs, *, batch_size=24, prepare=None):
     The array form preps lazily PER BATCH: materializing all prepped float32
     tensors up front is ~3.15 MB each — ~9.4 GB at the 3000-ref deployable
     cap, on top of the 2.4 GB raw array (audit round-4 f3/R2). Lazy prep
-    holds ~75 MB per 24-batch instead; results are identical.
+    holds ~75 MB per 24-batch instead; results are identical. When ``imgs`` is
+    a contiguous uint8 ``[N, 512, 512, 3]`` BGR array and no custom ``prepare``
+    hook is supplied, BGR->RGB conversion and ImageNet normalization run
+    directly on ``device`` to eliminate CPU float32 allocation overhead.
     """
     import torch
+    fast_u8 = (
+        prepare is None
+        and isinstance(imgs, np.ndarray)
+        and imgs.ndim == 4
+        and imgs.shape[1:] == (512, 512, 3)
+        and imgs.dtype == np.uint8
+        and _MEAN is not None
+        and _STD is not None
+    )
     lazy = prepare is not None or not isinstance(imgs, list)
     prep = prepare or _prep
+    dev_str = str(device)
+    use_amp = dev_str.startswith("cuda")
+    mean_d = std_d = None
+    if fast_u8:
+        mean_d, std_d = _norm_tensors_for_device(device)
     out = []
     for i in range(0, len(imgs), batch_size):
         chunk = imgs[i:i + batch_size]
-        if lazy:
-            chunk = [prep(chunk[j]) for j in range(len(chunk))]
-        batch = torch.stack(chunk).to(device)
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16,
-                                           enabled=str(device).startswith("cuda")):
+        if fast_u8:
+            t_u8 = torch.from_numpy(np.ascontiguousarray(chunk))
+            if use_amp:
+                t_u8 = t_u8.to(device, non_blocking=True)
+            else:
+                t_u8 = t_u8.to(device)
+            batch = t_u8[..., [2, 1, 0]].permute(0, 3, 1, 2).float()
+            batch.mul_(1.0 / 255.0).sub_(mean_d).div_(std_d)
+        else:
+            if lazy:
+                chunk = [prep(chunk[j]) for j in range(len(chunk))]
+            batch = torch.stack(chunk).to(device)
+        with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
             f = _MODEL(batch).float()
         out.append(torch.nn.functional.normalize(f, dim=1).cpu())
     return torch.cat(out)
@@ -1133,18 +1176,54 @@ def _query_similarities(frames, indices, ref_emb, device, *, mode="warp", batch_
             views = _QueryViews(frames, indices, mode)
             prep = (lambda im: _prep(im, _aspect_query_size(im))) if mode == "aspect" else _prep
             q_emb = _embed(device, views, batch_size=batch_size or 4, prepare=prep)
-        if query_cache is not None and q_emb.numel() * q_emb.element_size() < 10_000_000:
+        if query_cache is not None and q_emb.numel() * q_emb.element_size() < 128_000_000:
             # One input grid per model/mode bounds memory even if a caller
-            # replaces frames or changes sampling during the stage.
+            # replaces frames or changes sampling during the stage. 128 MB
+            # comfortably holds 4-view horizon descriptors (~10.8 MB at 80x4x8448).
             for previous in list(query_cache):
                 if previous[1:] == key[1:]:
                     del query_cache[previous]
             query_cache[key] = q_emb
     if audit is not None:
         _audit_query(audit, frames, indices, q_emb, mode)
-    scores = (q_emb @ ref_emb.T).numpy()
+    scores = _matmul_scores(q_emb, ref_emb, device)
     n_views = 4 if mode == "horizon" else (3 if mode == "crops" else 1)
     return scores if n_views == 1 else scores.reshape(len(indices), n_views, -1).max(axis=1)
+
+
+def _matmul_scores(q_emb, ref_emb, device) -> np.ndarray:
+    """Compute ``(q_emb @ ref_emb.T).numpy()``, accelerating large pools on CUDA."""
+    import torch
+    dev_str = str(device)
+    if (
+        dev_str.startswith("cuda")
+        and torch.cuda.is_available()
+        and ref_emb.ndim == 2
+        and ref_emb.shape[0] >= 1024
+        and q_emb.device.type == "cpu"
+        and ref_emb.device.type == "cpu"
+    ):
+        try:
+            ref_ptr = int(ref_emb.data_ptr())
+            ref_shape = tuple(int(s) for s in ref_emb.shape)
+            cached = _REF_GPU_CACHE.get(dev_str)
+            ref_gpu = None
+            if cached is not None:
+                wref, c_ptr, c_shape, c_gpu = cached
+                if wref() is ref_emb and c_ptr == ref_ptr and c_shape == ref_shape:
+                    ref_gpu = c_gpu
+            if ref_gpu is None:
+                _REF_GPU_CACHE.pop(dev_str, None)
+                ref_gpu = ref_emb.to(device)
+                try:
+                    _REF_GPU_CACHE[dev_str] = (weakref.ref(ref_emb), ref_ptr, ref_shape, ref_gpu)
+                except TypeError:
+                    pass
+            with torch.no_grad():
+                return (q_emb.to(device) @ ref_gpu.T).cpu().numpy()
+        except Exception:
+            _REF_GPU_CACHE.pop(dev_str, None)
+    return (q_emb @ ref_emb.T).numpy()
 
 
 def _load_ref_images(refs, cache_dir):
@@ -1362,16 +1441,113 @@ def _fetch_ref_pixels(sess, ref):
     return None
 
 
+def _global_emb_lookup(global_emb_dir: str, keys: list[str]) -> dict[str, np.ndarray]:
+    """Read cached float32 embeddings by photo key from the shared append-only store."""
+    db_path = os.path.join(global_emb_dir, "index.sqlite")
+    vec_path = os.path.join(global_emb_dir, "vectors.f32")
+    if not (keys and os.path.exists(db_path) and os.path.exists(vec_path)):
+        return {}
+    found: dict[str, np.ndarray] = {}
+    with _GLOBAL_EMB_LOCK:
+        con = None
+        try:
+            con = sqlite3.connect(db_path, timeout=15.0)
+            rows: list[tuple[str, int, int]] = []
+            # Chunk IN-clauses below SQLite's 999-parameter bound.
+            for start in range(0, len(keys), 500):
+                batch = keys[start:start + 500]
+                ph = ",".join("?" for _ in batch)
+                rows.extend(con.execute(
+                    f"SELECT id, offset, dim FROM emb WHERE id IN ({ph})", batch
+                ).fetchall())
+            if not rows:
+                return {}
+            rows.sort(key=lambda r: r[1])
+            fsize = os.path.getsize(vec_path)
+            with open(vec_path, "rb") as fh:
+                for key, offset, dim in rows:
+                    nbytes = int(dim) * 4
+                    if offset < 0 or dim <= 0 or offset + nbytes > fsize:
+                        continue
+                    fh.seek(offset)
+                    buf = fh.read(nbytes)
+                    if len(buf) == nbytes:
+                        found[key] = np.frombuffer(buf, dtype=np.float32).copy()
+        except Exception:
+            return {}
+        finally:
+            if con is not None:
+                con.close()
+    return found
+
+
+def _global_emb_store(global_emb_dir: str, items: list[tuple[str, np.ndarray]]) -> None:
+    """Append newly computed float32 embeddings into the shared per-photo-ID store."""
+    if not items:
+        return
+    os.makedirs(global_emb_dir, exist_ok=True)
+    db_path = os.path.join(global_emb_dir, "index.sqlite")
+    vec_path = os.path.join(global_emb_dir, "vectors.f32")
+    with _GLOBAL_EMB_LOCK:
+        con = None
+        try:
+            con = sqlite3.connect(db_path, timeout=15.0)
+            con.execute("PRAGMA journal_mode=WAL")
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS emb "
+                "(id TEXT PRIMARY KEY, offset INTEGER NOT NULL, dim INTEGER NOT NULL)"
+            )
+            existing: set[str] = set()
+            keys = [k for k, _ in items]
+            for start in range(0, len(keys), 500):
+                batch = keys[start:start + 500]
+                ph = ",".join("?" for _ in batch)
+                for (eid,) in con.execute(f"SELECT id FROM emb WHERE id IN ({ph})", batch):
+                    existing.add(eid)
+            to_write: list[tuple[str, np.ndarray]] = []
+            seen_new: set[str] = set()
+            for key, vec in items:
+                if key in existing or key in seen_new:
+                    continue
+                seen_new.add(key)
+                to_write.append((key, np.asarray(vec, dtype=np.float32).reshape(-1)))
+            if not to_write:
+                return
+            meta_rows: list[tuple[str, int, int]] = []
+            with open(vec_path, "ab") as fh:
+                fh.seek(0, os.SEEK_END)
+                offset = fh.tell()
+                for key, arr in to_write:
+                    raw = arr.tobytes()
+                    fh.write(raw)
+                    meta_rows.append((key, offset, int(arr.size)))
+                    offset += len(raw)
+                fh.flush()
+            con.executemany(
+                "INSERT OR IGNORE INTO emb (id, offset, dim) VALUES (?, ?, ?)",
+                meta_rows,
+            )
+            con.commit()
+        except Exception:
+            pass
+        finally:
+            if con is not None:
+                con.close()
+
+
 def _embed_refs_streaming(refs, device, cache_dir, model_name="model", *, batch_size=24,
-                          chunk=1024):
+                          chunk=1024, global_emb_dir: str | None = None,
+                          id_prefix: str = ""):
     """Descriptors for a large reference set without a pixel store.
 
     Above ``_STREAM_MIN_REFS`` the per-id image store would hold
     N x 512 x 512 x 3 bytes in RAM and on disk (about 19 GB at 24,000
-    references). Here each chunk is downloaded, resized exactly as
-    ``_load_ref_images`` does, embedded and dropped; only descriptors and
-    coordinates are kept, cached under the fingerprint of the requested set.
-    References without a URL are skipped (there is no store to serve them).
+    references). Here thumbnails are downloaded concurrently and streamed
+    through a bounded queue directly into GPU embedding batches so network I/O
+    and model inference overlap continuously; only descriptors and coordinates
+    are kept, cached under the fingerprint of the requested set (and optionally
+    reused across overlapping discs via ``global_emb_dir``). References without
+    a URL are skipped unless already cached in ``global_emb_dir``.
     """
     import requests
     import torch
@@ -1386,27 +1562,122 @@ def _embed_refs_streaming(refs, device, cache_dir, model_name="model", *, batch_
                             np.asarray(d["xy"], float))
         except Exception:
             pass   # corrupt cache -> recompute
-    sess = requests.Session()
-    if hasattr(sess, "mount"):   # one pooled connection per download thread
-        sess.mount("https://", requests.adapters.HTTPAdapter(pool_connections=32, pool_maxsize=32))
-    todo = [r for r in refs if r.get("url")]
-    embs, xy, ids = [], [], []
-    with ThreadPoolExecutor(max_workers=32) as ex:
-        for start in range(0, len(todo), chunk):
-            part = todo[start:start + chunk]
-            pixels = list(ex.map(lambda r: _fetch_ref_pixels(sess, r), part))
-            ok = [(r, p) for r, p in zip(part, pixels) if p is not None]
-            if not ok:
+
+    def _gkey(ref_id: str) -> str:
+        return f"{id_prefix}:{ref_id}" if id_prefix else ref_id
+
+    cached_by_key: dict[str, np.ndarray] = {}
+    if global_emb_dir and refs:
+        all_gkeys = [_gkey(str(r["id"])) for r in refs]
+        cached_by_key = _global_emb_lookup(global_emb_dir, all_gkeys)
+
+    # Map original position in `refs` -> (embedding_1d_np_float32, latlon, ref_id)
+    results_by_pos: dict[int, tuple[np.ndarray, list[float], str]] = {}
+    misses: list[tuple[int, dict]] = []
+    expected_dim: int | None = None
+    for pos, r in enumerate(refs):
+        rid = str(r["id"])
+        vec = cached_by_key.get(_gkey(rid))
+        if vec is not None:
+            if expected_dim is None:
+                expected_dim = int(vec.size)
+            if int(vec.size) == expected_dim:
+                results_by_pos[pos] = (vec, [float(r["lat"]), float(r["lon"])], rid)
                 continue
-            embs.append(_embed(device, np.stack([p for _, p in ok]), batch_size=batch_size))
-            xy += [[float(r["lat"]), float(r["lon"])] for r, _ in ok]
-            ids += [str(r["id"]) for r, _ in ok]
-    if not embs:
+        if r.get("url"):
+            misses.append((pos, r))
+
+    new_store_items: list[tuple[str, np.ndarray]] = []
+    if misses:
+        sess = requests.Session()
+        n_workers = min(48, max(8, len(misses)))
+        if hasattr(sess, "mount"):   # one pooled connection per download thread
+            sess.mount("https://", requests.adapters.HTTPAdapter(
+                pool_connections=n_workers, pool_maxsize=n_workers))
+
+        ready_q: queue.Queue = queue.Queue(maxsize=max(96, batch_size * 4))
+        _DONE = object()
+
+        def _producer():
+            try:
+                with ThreadPoolExecutor(max_workers=n_workers) as ex:
+                    pending = {}
+                    it = iter(misses)
+
+                    def _submit():
+                        nxt = next(it, None)
+                        if nxt is not None:
+                            p_idx, ref_obj = nxt
+                            pending[ex.submit(_fetch_ref_pixels, sess, ref_obj)] = (p_idx, ref_obj)
+
+                    for _ in range(n_workers):
+                        _submit()
+                    while pending:
+                        done_futs, _ = wait(pending, return_when=FIRST_COMPLETED)
+                        for fut in done_futs:
+                            p_idx, ref_obj = pending.pop(fut)
+                            pix = None
+                            try:
+                                pix = fut.result()
+                            except Exception:
+                                pix = None
+                            if pix is not None:
+                                ready_q.put((p_idx, ref_obj, pix))
+                            _submit()
+            finally:
+                ready_q.put(_DONE)
+
+        prod_thread = threading.Thread(target=_producer, daemon=True)
+        prod_thread.start()
+
+        buf_pos: list[int] = []
+        buf_ref: list[dict] = []
+        buf_pix: list[np.ndarray] = []
+
+        def _flush():
+            if not buf_pix:
+                return
+            arr = np.stack(buf_pix)
+            e_batch = _embed(device, arr, batch_size=batch_size).numpy()
+            for p_idx, ref_obj, e_vec in zip(buf_pos, buf_ref, e_batch):
+                rid = str(ref_obj["id"])
+                results_by_pos[p_idx] = (
+                    e_vec, [float(ref_obj["lat"]), float(ref_obj["lon"])], rid
+                )
+                if global_emb_dir:
+                    new_store_items.append((_gkey(rid), e_vec))
+            buf_pos.clear()
+            buf_ref.clear()
+            buf_pix.clear()
+
+        try:
+            while True:
+                item = ready_q.get()
+                if item is _DONE:
+                    break
+                p_idx, ref_obj, pix = item
+                buf_pos.append(p_idx)
+                buf_ref.append(ref_obj)
+                buf_pix.append(pix)
+                if len(buf_pix) >= batch_size:
+                    _flush()
+            _flush()
+        finally:
+            prod_thread.join(timeout=30.0)
+
+    if not results_by_pos:
         return None, None
-    emb, ref_xy = torch.cat(embs), np.asarray(xy, float)
+    if global_emb_dir and new_store_items:
+        _global_emb_store(global_emb_dir, new_store_items)
+
+    ordered_pos = sorted(results_by_pos)
+    emb_np = np.stack([results_by_pos[p][0] for p in ordered_pos]).astype(np.float32, copy=False)
+    ref_xy = np.asarray([results_by_pos[p][1] for p in ordered_pos], float)
+    ids = [results_by_pos[p][2] for p in ordered_pos]
+    emb = torch.from_numpy(emb_np)
     if path:
         os.makedirs(cache_dir, exist_ok=True)
-        _atomic_savez(path, emb=emb.numpy(), xy=ref_xy, ids=np.array(ids),
+        _atomic_savez(path, emb=emb_np, xy=ref_xy, ids=np.array(ids),
                       request_fingerprint=np.array(req_fp))
     return emb, ref_xy
 
@@ -1918,10 +2189,11 @@ def _viterbi_decode_torch(sims: np.ndarray, ref_latlon: np.ndarray, dt_s: float,
                           device="cuda", *, block_size: int = 2048) -> np.ndarray:
     """``_viterbi_decode``'s exact float32 arithmetic in torch on ``device``.
 
-    For moderate sets (``<= 8,192``) the full ``n x n`` transition matrix is
-    reused across query steps; for larger metro-scale sets it tiles destination
-    columns in blocks of ``block_size`` so identical exact paths are decoded in
-    ``O(n * block_size)`` memory (< 500 MB VRAM at 60,000+ references).
+    When the full ``n x n`` transition matrix fits in available memory (checked
+    dynamically via ``torch.cuda.mem_get_info`` on CUDA or ``<= 8,192`` on CPU),
+    pairwise distances are computed once and reused across all query steps;
+    otherwise destination columns are tiled in blocks of ``block_size`` so
+    identical exact paths are decoded in bounded memory.
     """
     import torch
     sims = np.asarray(sims)
@@ -1932,38 +2204,62 @@ def _viterbi_decode_torch(sims: np.ndarray, ref_latlon: np.ndarray, dt_s: float,
     xy = torch.from_numpy(np.column_stack(frame.to_xy(ref_latlon[:, 0], ref_latlon[:, 1])
                                           ).astype(np.float32)).to(device)
     free = 30.0 + 40.0 * max(float(dt_s), 0.5)
+    use_full = n_r <= _VITERBI_TILE_THRESHOLD and n_r <= block_size * 4
+    if not use_full and str(device).startswith("cuda") and torch.cuda.is_available() and n_r <= 36000:
+        try:
+            free_vram, _ = torch.cuda.mem_get_info(device)
+            # trans + cand (2 * n_r^2 * 4 bytes) with 1.4x headroom
+            if 2 * n_r * n_r * 4 * 1.4 <= free_vram:
+                use_full = True
+        except Exception:
+            pass
+
+    def _run_tiled(q_sims_t, score_t, back_t):
+        step = max(64, int(block_size))
+        next_score = torch.empty(n_r, dtype=torch.float32, device=device)
+        for q in range(1, n_q):
+            for j0 in range(0, n_r, step):
+                j1 = min(j0 + step, n_r)
+                dx = xy[:, None, 0] - xy[None, j0:j1, 0]
+                dy = xy[:, None, 1] - xy[None, j0:j1, 1]
+                dx.mul_(dx).add_(dy.mul_(dy)).sqrt_()
+                del dy
+                dx.sub_(free).clamp_(min=0.0).mul_(-0.02)
+                dx.add_(score_t[:, None])
+                best, arg = torch.max(dx, dim=0)
+                back_t[q, j0:j1] = arg
+                next_score[j0:j1] = best + q_sims_t[q, j0:j1]
+                del dx
+            score_t.copy_(next_score)
+        return score_t
+
     with torch.no_grad():
         q_sims = torch.from_numpy(sims.astype(np.float32)).to(device)
         score = q_sims[0].clone()
         back = torch.zeros((n_q, n_r), dtype=torch.int64, device=device)
-        if n_r <= _VITERBI_TILE_THRESHOLD and n_r <= block_size * 4:
-            trans = xy[:, None, 0] - xy[None, :, 0]
-            dy = xy[:, None, 1] - xy[None, :, 1]
-            trans.mul_(trans).add_(dy.mul_(dy)).sqrt_()       # d, as np.linalg.norm
-            del dy
-            trans.sub_(free).clamp_(min=0.0).mul_(-0.02)       # -0.02 * max(0, d - free)
-            cand = torch.empty_like(trans)
-            for q in range(1, n_q):
-                torch.add(score[:, None], trans, out=cand)
-                best, back[q] = torch.max(cand, dim=0)
-                score = best + q_sims[q]
+        if use_full:
+            try:
+                trans = xy[:, None, 0] - xy[None, :, 0]
+                dy = xy[:, None, 1] - xy[None, :, 1]
+                trans.mul_(trans).add_(dy.mul_(dy)).sqrt_()       # d, as np.linalg.norm
+                del dy
+                trans.sub_(free).clamp_(min=0.0).mul_(-0.02)       # -0.02 * max(0, d - free)
+                cand = torch.empty_like(trans)
+                for q in range(1, n_q):
+                    torch.add(score[:, None], trans, out=cand)
+                    best, back[q] = torch.max(cand, dim=0)
+                    score = best + q_sims[q]
+                del trans, cand
+            except RuntimeError as exc:
+                if "out of memory" not in str(exc).lower():
+                    raise
+                if str(device).startswith("cuda") and torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                score = q_sims[0].clone()
+                back.zero_()
+                score = _run_tiled(q_sims, score, back)
         else:
-            step = max(64, int(block_size))
-            next_score = torch.empty(n_r, dtype=torch.float32, device=device)
-            for q in range(1, n_q):
-                for j0 in range(0, n_r, step):
-                    j1 = min(j0 + step, n_r)
-                    dx = xy[:, None, 0] - xy[None, j0:j1, 0]
-                    dy = xy[:, None, 1] - xy[None, j0:j1, 1]
-                    dx.mul_(dx).add_(dy.mul_(dy)).sqrt_()
-                    del dy
-                    dx.sub_(free).clamp_(min=0.0).mul_(-0.02)
-                    dx.add_(score[:, None])
-                    best, arg = torch.max(dx, dim=0)
-                    back[q, j0:j1] = arg
-                    next_score[j0:j1] = best + q_sims[q, j0:j1]
-                    del dx
-                score.copy_(next_score)
+            score = _run_tiled(q_sims, score, back)
         back = back.cpu().numpy()
         last = int(torch.argmax(score).item())
     path = np.zeros(n_q, dtype=np.int32)

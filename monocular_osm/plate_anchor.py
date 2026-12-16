@@ -20,9 +20,12 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -74,12 +77,18 @@ class PlateAnchor:
     tally: dict
 
 
+_ALPR_SINGLETON = None
+
+
 def _alpr():
-    from fast_alpr import ALPR
-    return ALPR(
-        detector_model="yolo-v9-t-384-license-plate-end2end",
-        ocr_model="global-plates-mobile-vit-v2-model",
-    )
+    global _ALPR_SINGLETON
+    if _ALPR_SINGLETON is None:
+        from fast_alpr import ALPR
+        _ALPR_SINGLETON = ALPR(
+            detector_model="yolo-v9-t-384-license-plate-end2end",
+            ocr_model="global-plates-mobile-vit-v2-model",
+        )
+    return _ALPR_SINGLETON
 
 
 def _read_prefixes(frames, alpr, min_conf: float = 0.55):
@@ -111,15 +120,43 @@ def _sample_frames(video_path: str, every_sec: float, max_frames: int):
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     step = max(1, int(round(every_sec * fps)))
     out = []
-    for fi in range(0, n, step):
-        cap.set(cv2.CAP_PROP_POS_FRAMES, fi)
-        ok, f = cap.read()
-        if ok:
-            out.append(f)
-        if len(out) >= max_frames:
-            break
+    can_grab = callable(getattr(cap, "grab", None)) and callable(getattr(cap, "retrieve", None))
+    if can_grab and step <= 180 and n > 0:
+        for fi in range(n):
+            if fi % step == 0:
+                ok, f = cap.read()
+                if not ok:
+                    break
+                out.append(f)
+                if len(out) >= max_frames:
+                    break
+            else:
+                if not cap.grab():
+                    break
+    else:
+        for fi in range(0, n, step):
+            cap.set(cv2.CAP_PROP_POS_FRAMES, fi)
+            ok, f = cap.read()
+            if ok:
+                out.append(f)
+            if len(out) >= max_frames:
+                break
     cap.release()
     return out
+
+
+def _plate_cache_sig(video_path: str, every_sec: float, max_frames: int) -> dict | None:
+    try:
+        st = os.stat(video_path)
+        return {
+            "v": 1,
+            "size": int(st.st_size),
+            "mtime_ns": int(st.st_mtime_ns),
+            "every_sec": round(float(every_sec), 3),
+            "max_frames": int(max_frames),
+        }
+    except OSError:
+        return None
 
 
 def plate_district_anchor(
@@ -129,6 +166,7 @@ def plate_district_anchor(
     max_frames: int = 200,
     geocode_fn=None,
     frames=None,
+    cache_path: str | Path | None = None,
 ) -> PlateAnchor | None:
     """Read plates across the clip, vote on the registration district, and return
     a coarse region anchor (district centroid + radius). None if no confident
@@ -136,6 +174,21 @@ def plate_district_anchor(
 
     geocode_fn(name)->(lat,lon) defaults to osmnx/Nominatim.
     """
+    sig = _plate_cache_sig(video_path, every_sec, max_frames) if (
+        cache_path is not None and frames is None
+    ) else None
+    cpath = Path(cache_path) if (cache_path is not None and sig is not None) else None
+    if cpath is not None and cpath.is_file():
+        try:
+            blob = json.loads(cpath.read_text(encoding="utf-8"))
+            if isinstance(blob, dict) and blob.get("signature") == sig:
+                rec = blob.get("anchor")
+                if rec is None:
+                    return None
+                return PlateAnchor(**rec)
+        except Exception:
+            pass
+
     if frames is None:
         frames = _sample_frames(video_path, every_sec, max_frames)
     if not frames:
@@ -156,8 +209,28 @@ def plate_district_anchor(
         unique_plates.add(phash)
         votes[code] += 1
 
+    def _save_cache(anchor: PlateAnchor | None) -> PlateAnchor | None:
+        if cpath is not None and sig is not None:
+            try:
+                cpath.parent.mkdir(parents=True, exist_ok=True)
+                payload = {
+                    "signature": sig,
+                    "anchor": None if anchor is None else {
+                        "lat": anchor.lat, "lon": anchor.lon, "radius_m": anchor.radius_m,
+                        "code": anchor.code, "district": anchor.district, "votes": anchor.votes,
+                        "total_unique": anchor.total_unique, "margin": anchor.margin,
+                        "tally": anchor.tally,
+                    },
+                }
+                tmp = cpath.with_suffix(".tmp")
+                tmp.write_text(json.dumps(payload), encoding="utf-8")
+                os.replace(tmp, cpath)
+            except Exception:
+                pass
+        return anchor
+
     if not votes:
-        return None
+        return _save_cache(None)
     ranked = votes.most_common()
     code, n = ranked[0]
     second = ranked[1][1] if len(ranked) > 1 else 0
@@ -166,7 +239,7 @@ def plate_district_anchor(
     # harm than none (it drives the wrong-district penalty downstream). Require
     # at least 2 votes and a clear winner over the runner-up.
     if n < 2 or (second and n <= 1.5 * second):
-        return None
+        return _save_cache(None)
     district = KFZ_DISTRICTS[code]
 
     if geocode_fn is None:
@@ -178,13 +251,13 @@ def plate_district_anchor(
     try:
         lat, lon = geocode_fn(f"{district}, Germany")
     except Exception:
-        return None
+        return _save_cache(None)
 
     # District radius: German Landkreise are ~15-30 km across; use a generous
     # gate so the true area is inside even for a city-edge drive.
-    return PlateAnchor(
+    return _save_cache(PlateAnchor(
         lat=float(lat), lon=float(lon), radius_m=20000.0,
         code=code, district=district, votes=int(n),
         total_unique=len(unique_plates), margin=float(margin),
         tally=dict(ranked),
-    )
+    ))

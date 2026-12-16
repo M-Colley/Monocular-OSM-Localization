@@ -106,7 +106,7 @@ def project_cameras_to_ground(camera_to_world: np.ndarray) -> np.ndarray:
 
 
 def _orb_trajectory(video_path: Path, s0: float, s1: float | None, stride: int, max_width: int):
-    from .frame_extraction import extract_frames
+    from .fast_frame_extract import extract_frames_fast as extract_frames
     from .visual_odometry import estimate_trajectory
 
     fr = extract_frames(Path(video_path), stride=stride, start_sec=s0, end_sec=s1,

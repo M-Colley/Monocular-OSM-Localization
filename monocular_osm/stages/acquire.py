@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ..download import download_video
-from ..frame_extraction import extract_frames
+from ..fast_frame_extract import extract_frames_fast as extract_frames
 from .context import RunContext
 
 if TYPE_CHECKING:  # pragma: no cover - typing only

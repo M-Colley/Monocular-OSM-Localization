@@ -2128,7 +2128,7 @@ def _complete_partial_corridor_with_osm_vo(
     graph_radius_m: float = 3400.0,
 ) -> tuple[np.ndarray, dict] | None:
     """Complete a partially-unmapped arterial drive via VO + OSM road-graph walk scoring."""
-    from .frame_extraction import extract_frames
+    from .fast_frame_extract import extract_frames_fast as extract_frames
     from .osm_data import fetch_city_graph
     from .position import latlon_to_xy, xy_to_latlon
     from .stages.length_prior import _auto_estimated_length_m
@@ -2549,6 +2549,7 @@ def _localize_timestamped_cooccurring_poi_street(
     vo_start_sec: float = 0.0,
     vo_end_sec: float | None = None,
     ocr_engine: str = "rapidocr",
+    q_cache: dict | None = None,
 ) -> tuple[np.ndarray, dict] | None:
     """Localize an unmapped drive when a timestamped frame shows both a street suffix and a named POI.
 
@@ -2720,7 +2721,8 @@ def _localize_timestamped_cooccurring_poi_street(
     if e_anc is None or xy_anc is None or len(xy_anc) < 20:
         return None
     sims_h = kv._query_similarities(
-        frames_bgr, q_idx, e_anc, device, mode="horizon", batch_size=24, model_name=model_name,
+        frames_bgr, q_idx, e_anc, device, mode="horizon", batch_size=24,
+        query_cache=q_cache, model_name=model_name,
     )
     prom_a = sims_h - 0.80 * np.median(sims_h, axis=0, keepdims=True) - 0.20 * np.median(sims_h, axis=1, keepdims=True)
 
@@ -3341,7 +3343,10 @@ def _fetch_and_embed_region(
     fallback_min_refs: int = 200,
 ) -> tuple[object, np.ndarray | None, dict]:
     """Fetch + embed one region, augmenting with open providers if primary is sparse."""
+    from concurrent.futures import ThreadPoolExecutor
+
     cache_dir = Path(cache_dir)
+    global_emb_dir = str(cache_dir.parent / f"_global_photo_emb_{model_name}")
     embs, xys = [], []
     provider_counts: dict[str, int] = {}
     listings: dict[str, dict] = {}
@@ -3351,23 +3356,38 @@ def _fetch_and_embed_region(
     else:
         sources = (source,)
 
-    def run_one(src: str):
+    def _list_one(src: str) -> tuple[str, Path, list, dict]:
         sub_dir = cache_dir if (len(sources) == 1 and src == source) else (cache_dir / src)
         tok = token if src == "mapillary" else None
         if src == "mapillary" and not tok and not kv.has_mapillary_cache(str(sub_dir)):
-            return
+            return src, sub_dir, [], {}
         kv.LAST_FETCH_STATS = {}
         refs = kv._fetch_refs_for(
             src, center, radius_m, str(sub_dir), cap, tok,
             spatial_dedup_m=spatial_dedup_m,
         )
-        if src == "mapillary" and kv.LAST_FETCH_STATS:
-            listings[src] = dict(kv.LAST_FETCH_STATS)
+        lstats = dict(kv.LAST_FETCH_STATS) if (src == "mapillary" and kv.LAST_FETCH_STATS) else {}
+        return src, sub_dir, refs or [], lstats
+
+    def _embed_one(src: str, sub_dir: Path, refs: list, lstats: dict):
+        import inspect
+        if lstats:
+            listings[src] = lstats
         if not refs:
             provider_counts[src] = 0
             return
+        extra_kw = {}
+        try:
+            sig_params = inspect.signature(kv._embed_refs_streaming).parameters
+            if "global_emb_dir" in sig_params:
+                extra_kw["global_emb_dir"] = global_emb_dir
+            if "id_prefix" in sig_params:
+                extra_kw["id_prefix"] = src
+        except Exception:
+            pass
         e, xy = kv._embed_refs_streaming(
             refs, device, str(sub_dir), model_name=model_name, batch_size=batch_size,
+            **extra_kw,
         )
         if e is not None and xy is not None and len(xy):
             embs.append(e)
@@ -3376,20 +3396,61 @@ def _fetch_and_embed_region(
         else:
             provider_counts[src] = 0
 
-    for src in sources:
-        try:
-            run_one(src)
-        except Exception as exc:
-            print(f"      -> [metro-dense] {src} fetch/embed failed: {type(exc).__name__}: {exc}")
-            provider_counts[src] = 0
+    if len(sources) > 1:
+        listed_by_src: dict[str, tuple[Path, list, dict]] = {}
+        with ThreadPoolExecutor(max_workers=len(sources)) as ex:
+            futs = {ex.submit(_list_one, s): s for s in sources}
+            for fut, s in futs.items():
+                try:
+                    _, sub_dir, refs, lstats = fut.result()
+                    listed_by_src[s] = (sub_dir, refs, lstats)
+                except Exception as exc:
+                    print(f"      -> [metro-dense] {s} listing failed: {type(exc).__name__}: {exc}")
+                    provider_counts[s] = 0
+        for s in sources:
+            if s not in listed_by_src:
+                continue
+            sub_dir, refs, lstats = listed_by_src[s]
+            try:
+                _embed_one(s, sub_dir, refs, lstats)
+            except Exception as exc:
+                print(f"      -> [metro-dense] {s} embed failed: {type(exc).__name__}: {exc}")
+                provider_counts[s] = 0
+    else:
+        for src in sources:
+            try:
+                _, sub_dir, refs, lstats = _list_one(src)
+                _embed_one(src, sub_dir, refs, lstats)
+            except Exception as exc:
+                print(f"      -> [metro-dense] {src} fetch/embed failed: {type(exc).__name__}: {exc}")
+                provider_counts[src] = 0
 
     total_primary = sum(provider_counts.values())
     if auto_fallback and source != "union" and total_primary < fallback_min_refs:
-        for extra_src in ("panoramax", "kartaview"):
-            if extra_src in provider_counts:
-                continue
+        extras = [s for s in ("panoramax", "kartaview") if s not in provider_counts]
+        listed_extra: dict[str, tuple[Path, list, dict]] = {}
+        if len(extras) > 1:
+            with ThreadPoolExecutor(max_workers=len(extras)) as ex:
+                futs = {ex.submit(_list_one, s): s for s in extras}
+                for fut, s in futs.items():
+                    try:
+                        _, sub_dir, refs, lstats = fut.result()
+                        listed_extra[s] = (sub_dir, refs, lstats)
+                    except Exception as exc:
+                        print(f"      -> [metro-dense] fallback {s} failed: {type(exc).__name__}: {exc}")
+        elif len(extras) == 1:
+            s = extras[0]
             try:
-                run_one(extra_src)
+                _, sub_dir, refs, lstats = _list_one(s)
+                listed_extra[s] = (sub_dir, refs, lstats)
+            except Exception as exc:
+                print(f"      -> [metro-dense] fallback {s} failed: {type(exc).__name__}: {exc}")
+        for extra_src in extras:
+            if extra_src not in listed_extra:
+                continue
+            sub_dir, refs, lstats = listed_extra[extra_src]
+            try:
+                _embed_one(extra_src, sub_dir, refs, lstats)
             except Exception as exc:
                 print(f"      -> [metro-dense] fallback {extra_src} failed: {type(exc).__name__}: {exc}")
                 continue
@@ -4594,6 +4655,7 @@ def run_metro_dense_vpr(
                 vo_start_sec=vo_start_sec,
                 vo_end_sec=vo_end_sec,
                 ocr_engine=ocr_engine,
+                q_cache=local_q_cache,
             )
             if co_res is not None:
                 co_ll, co_info = co_res
