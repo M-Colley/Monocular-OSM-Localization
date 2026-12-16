@@ -1,0 +1,110 @@
+{
+  "video_id": "mlsbG3OFUNY",
+  "video_url": "https://www.youtube.com/watch?v=mlsbG3OFUNY",
+  "city": "Jakarta, Indonesia",
+  "vo_segment": "5:595",
+  "description": "test8 blind unseen-city screen pass (asia): Jakarta, Indonesia query '\"Jakarta\" 70mai' rank 0. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 117 OCR fixes over 5-595 s (7.44 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 5.0,
+      "lat": -6.24752,
+      "lon": 106.8745
+    },
+    {
+      "t_sec": 35.0,
+      "lat": -6.24612,
+      "lon": 106.8716
+    },
+    {
+      "t_sec": 65.0,
+      "lat": -6.24482,
+      "lon": 106.8686
+    },
+    {
+      "t_sec": 95.0,
+      "lat": -6.24352,
+      "lon": 106.8649
+    },
+    {
+      "t_sec": 125.0,
+      "lat": -6.24332,
+      "lon": 106.8621
+    },
+    {
+      "t_sec": 160.0,
+      "lat": -6.24342,
+      "lon": 106.8587
+    },
+    {
+      "t_sec": 190.0,
+      "lat": -6.24332,
+      "lon": 106.8558
+    },
+    {
+      "t_sec": 220.0,
+      "lat": -6.24332,
+      "lon": 106.8523
+    },
+    {
+      "t_sec": 250.0,
+      "lat": -6.24352,
+      "lon": 106.8487
+    },
+    {
+      "t_sec": 280.0,
+      "lat": -6.24352,
+      "lon": 106.8445
+    },
+    {
+      "t_sec": 310.0,
+      "lat": -6.24252,
+      "lon": 106.8403
+    },
+    {
+      "t_sec": 340.0,
+      "lat": -6.24172,
+      "lon": 106.8373
+    },
+    {
+      "t_sec": 370.0,
+      "lat": -6.24092,
+      "lon": 106.8341
+    },
+    {
+      "t_sec": 400.0,
+      "lat": -6.23992,
+      "lon": 106.8318
+    },
+    {
+      "t_sec": 430.0,
+      "lat": -6.23852,
+      "lon": 106.8296
+    },
+    {
+      "t_sec": 465.0,
+      "lat": -6.23642,
+      "lon": 106.8264
+    },
+    {
+      "t_sec": 500.0,
+      "lat": -6.23432,
+      "lon": 106.823
+    },
+    {
+      "t_sec": 530.0,
+      "lat": -6.23162,
+      "lon": 106.8204
+    },
+    {
+      "t_sec": 560.0,
+      "lat": -6.22812,
+      "lon": 106.818
+    },
+    {
+      "t_sec": 595.0,
+      "lat": -6.22452,
+      "lon": 106.8155
+    }
+  ]
+}

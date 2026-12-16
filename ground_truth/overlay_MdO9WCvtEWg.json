@@ -1,0 +1,110 @@
+{
+  "video_id": "MdO9WCvtEWg",
+  "video_url": "https://www.youtube.com/watch?v=MdO9WCvtEWg",
+  "city": "Lima, Peru",
+  "vo_segment": "0:595",
+  "description": "test8 blind unseen-city screen pass (latin_america): Lima, Peru query '\"Lima\" 70mai' rank 2. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 116 OCR fixes over 0-595 s (1.53 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": -12.05731,
+      "lon": -77.0172
+    },
+    {
+      "t_sec": 30.0,
+      "lat": -12.05731,
+      "lon": -77.0172
+    },
+    {
+      "t_sec": 60.0,
+      "lat": -12.0557,
+      "lon": -77.018
+    },
+    {
+      "t_sec": 90.0,
+      "lat": -12.0545,
+      "lon": -77.0191
+    },
+    {
+      "t_sec": 120.0,
+      "lat": -12.0543,
+      "lon": -77.0202
+    },
+    {
+      "t_sec": 150.0,
+      "lat": -12.0539,
+      "lon": -77.0218
+    },
+    {
+      "t_sec": 180.0,
+      "lat": -12.0537,
+      "lon": -77.0229
+    },
+    {
+      "t_sec": 210.0,
+      "lat": -12.0537,
+      "lon": -77.0235
+    },
+    {
+      "t_sec": 240.0,
+      "lat": -12.0536,
+      "lon": -77.0241
+    },
+    {
+      "t_sec": 270.0,
+      "lat": -12.0535,
+      "lon": -77.0242
+    },
+    {
+      "t_sec": 305.0,
+      "lat": -12.0536,
+      "lon": -77.0244
+    },
+    {
+      "t_sec": 335.0,
+      "lat": -12.05421,
+      "lon": -77.0246
+    },
+    {
+      "t_sec": 385.0,
+      "lat": -12.0548,
+      "lon": -77.0246
+    },
+    {
+      "t_sec": 415.0,
+      "lat": -12.055,
+      "lon": -77.0243
+    },
+    {
+      "t_sec": 445.0,
+      "lat": -12.05511,
+      "lon": -77.0237
+    },
+    {
+      "t_sec": 475.0,
+      "lat": -12.05511,
+      "lon": -77.0236
+    },
+    {
+      "t_sec": 505.0,
+      "lat": -12.05511,
+      "lon": -77.0236
+    },
+    {
+      "t_sec": 535.0,
+      "lat": -12.0552,
+      "lon": -77.0229
+    },
+    {
+      "t_sec": 565.0,
+      "lat": -12.05544,
+      "lon": -77.0222
+    },
+    {
+      "t_sec": 595.0,
+      "lat": -12.05544,
+      "lon": -77.0221
+    }
+  ]
+}

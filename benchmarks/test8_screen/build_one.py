@@ -27,22 +27,110 @@ def screen_pass(vid: str) -> dict:
     return passes[-1]
 
 
+def _ocr_frame_chunk(args_tuple):
+    import os
+    for _t in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        os.environ[_t] = "2"
+    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+    import cv2
+    cv2.setNumThreads(1)
+    from monocular_osm.gps_overlay import (
+        GpsFix, _AGREE_M, _consensus, _geodesic_m, _read_fix,
+    )
+    from monocular_osm.scene_text import RapidOcrReader, _upscale_sharpen
+    frames_chunk, region, variants, min_confidence = args_tuple
+    reader = RapidOcrReader(params={
+        "EngineConfig.onnxruntime.intra_op_num_threads": 4,
+        "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+    })
+    out = []
+    for t_sec, orig_h, base_crop in frames_chunk:
+        read = []
+        for _name, frac, scale in variants:
+            if region == "bottom":
+                rows = max(1, orig_h - int(orig_h * (1.0 - frac)))
+                sub = base_crop[-rows:, :]
+            elif region == "top":
+                rows = max(1, int(orig_h * frac))
+                sub = base_crop[:rows, :]
+            else:
+                sub = base_crop
+            band = sub if scale <= 1.0 else _upscale_sharpen(sub, scale)
+            ll = _read_fix(reader, band, min_confidence)
+            if ll is not None:
+                read.append(ll)
+                if len(read) >= 2 and _geodesic_m(GpsFix(0.0, *read[0]), GpsFix(0.0, *read[1])) <= _AGREE_M:
+                    break
+        if read:
+            lat, lon = _consensus(read)
+            out.append((float(t_sec), float(lat), float(lon)))
+    return out
+
+
+def _fast_extract_gps_track(
+    video_path, *, sample_interval_sec=2.0, start_sec=0.0, end_sec=None,
+    region="bottom", languages=("en",), min_confidence=0.2, ocr_reader=None,
+    use_gpu=True, frame_reader=None, max_jump_m=400.0, variants=None,
+    cache_path=None, engine="rapidocr",
+):
+    import concurrent.futures
+    from monocular_osm.gps_overlay import (
+        GpsFix, _VARIANTS, _crop_region, _load_track_cache, _reject_jumps, _track_cache_signature,
+    )
+    from monocular_osm.scene_text import _sample_frames
+
+    variants = variants or _VARIANTS
+    sig = _track_cache_signature(
+        video_path, sample_interval_sec, start_sec, end_sec, region,
+        min_confidence, max_jump_m, variants, engine,
+    )
+    if cache_path is not None:
+        cached = _load_track_cache(Path(cache_path), sig)
+        if cached is not None:
+            return cached
+
+    max_frac = max(float(f) for (_n, f, _s) in variants)
+    frames = [
+        (float(t_sec), int(image.shape[0]), _crop_region(image, region, max_frac).copy())
+        for (t_sec, image) in (frame_reader or _sample_frames)(
+            video_path, start_sec, end_sec, sample_interval_sec
+        )
+    ]
+    n_workers = min(4, max(1, len(frames) // 16))
+    chunks = [frames[i::n_workers] for i in range(n_workers)]
+    raw_tuples = []
+    if n_workers <= 1:
+        raw_tuples = _ocr_frame_chunk((frames, region, variants, min_confidence))
+    else:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as ex:
+            for part in ex.map(_ocr_frame_chunk, [(c, region, variants, min_confidence) for c in chunks]):
+                raw_tuples.extend(part)
+    raw_tuples.sort(key=lambda x: x[0])
+    raw = [GpsFix(t, la, lo) for (t, la, lo) in raw_tuples]
+    track = _reject_jumps(raw, max_jump_m)
+    if cache_path is not None:
+        cp = Path(cache_path)
+        cp.parent.mkdir(parents=True, exist_ok=True)
+        cp.write_text(
+            json.dumps(
+                {"signature": sig, "fixes": [{"t_sec": f.t_sec, "lat": f.lat, "lon": f.lon} for f in track]},
+                indent=1,
+            ),
+            encoding="utf-8",
+        )
+    return track
+
+
 def main(vid: str) -> int:
     import socket
-    from functools import partial
     import cv2
     import build_overlay_fleet as b
     import check_overlay_gt as q
     from overlay_clips import OverlayClip
-    from monocular_osm.scene_text import RapidOcrReader
 
     socket.setdefaulttimeout(60)
     cv2.setNumThreads(4)
-    cpu_reader = RapidOcrReader(params={
-        "EngineConfig.onnxruntime.intra_op_num_threads": 8,
-        "EngineConfig.onnxruntime.inter_op_num_threads": 2,
-    })
-    b.extract_gps_track = partial(b.extract_gps_track, ocr_reader=cpu_reader)
+    b.extract_gps_track = _fast_extract_gps_track
 
     receipt = json.loads((HERE / "preregistration_receipt.json").read_text(encoding="utf-8"))
     assert hashlib.sha256((HERE / "selection_preregistration.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest() == receipt["selection_sha256"]

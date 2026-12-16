@@ -1,0 +1,110 @@
+{
+  "video_id": "jMOo_JieVEs",
+  "video_url": "https://www.youtube.com/watch?v=jMOo_JieVEs",
+  "city": "Izmir, Turkey",
+  "vo_segment": "5:595",
+  "description": "test8 blind unseen-city screen pass (middle_east_africa): Izmir, Turkey query '\"Izmir\" VIOFO' rank 5. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 114 OCR fixes over 5-595 s (6.16 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 5.0,
+      "lat": 38.508797,
+      "lon": 27.078898
+    },
+    {
+      "t_sec": 35.0,
+      "lat": 38.509172,
+      "lon": 27.078487
+    },
+    {
+      "t_sec": 65.0,
+      "lat": 38.510498,
+      "lon": 27.07664
+    },
+    {
+      "t_sec": 95.0,
+      "lat": 38.507825,
+      "lon": 27.076778
+    },
+    {
+      "t_sec": 135.0,
+      "lat": 38.505265,
+      "lon": 27.078743
+    },
+    {
+      "t_sec": 165.0,
+      "lat": 38.503825,
+      "lon": 27.079362
+    },
+    {
+      "t_sec": 195.0,
+      "lat": 38.504321,
+      "lon": 27.082625
+    },
+    {
+      "t_sec": 225.0,
+      "lat": 38.501851,
+      "lon": 27.083415
+    },
+    {
+      "t_sec": 255.0,
+      "lat": 38.499691,
+      "lon": 27.080949
+    },
+    {
+      "t_sec": 285.0,
+      "lat": 38.497803,
+      "lon": 27.079708
+    },
+    {
+      "t_sec": 310.0,
+      "lat": 38.496688,
+      "lon": 27.081087
+    },
+    {
+      "t_sec": 345.0,
+      "lat": 38.495101,
+      "lon": 27.085563
+    },
+    {
+      "t_sec": 380.0,
+      "lat": 38.494063,
+      "lon": 27.08398
+    },
+    {
+      "t_sec": 410.0,
+      "lat": 38.493424,
+      "lon": 27.081038
+    },
+    {
+      "t_sec": 440.0,
+      "lat": 38.490637,
+      "lon": 27.077181
+    },
+    {
+      "t_sec": 470.0,
+      "lat": 38.488184,
+      "lon": 27.076172
+    },
+    {
+      "t_sec": 505.0,
+      "lat": 38.486865,
+      "lon": 27.076152
+    },
+    {
+      "t_sec": 535.0,
+      "lat": 38.483793,
+      "lon": 27.076933
+    },
+    {
+      "t_sec": 565.0,
+      "lat": 38.482914,
+      "lon": 27.071769
+    },
+    {
+      "t_sec": 595.0,
+      "lat": 38.48256,
+      "lon": 27.0658
+    }
+  ]
+}

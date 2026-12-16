@@ -1,0 +1,20 @@
+{
+  "id": "r_lCvfz6LU0",
+  "pool_city": "Dunedin, New Zealand",
+  "city": "Dunedin, New Zealand",
+  "title": "Driving New Zealand: Ocean View, North Dunedin, Brighton. Southern Excursion Part 3",
+  "region": "bottom",
+  "query": "\"Dunedin\" VIOFO",
+  "rank": 5,
+  "continent_region": "oceania",
+  "split": "test8",
+  "attempt": 1,
+  "started_utc": "2026-12-16T01:42:21.362011+00:00",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-16T01:54:09.689227+00:00",
+  "qc_log_sha256": "e6ed0f5178e48f57b1c4961f7889f2478ad8ec60733fb5d5449ac96183543801"
+}

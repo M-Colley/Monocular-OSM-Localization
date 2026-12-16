@@ -1,0 +1,110 @@
+{
+  "video_id": "YIm8G1LVtFs",
+  "video_url": "https://www.youtube.com/watch?v=YIm8G1LVtFs",
+  "city": "Minneapolis, Minnesota, USA",
+  "vo_segment": "4:477",
+  "description": "test8 blind unseen-city screen pass (north_america): Minneapolis, Minnesota, USA query '\"Minneapolis\" VIOFO' rank 8. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 87 OCR fixes over 5-477 s (3.27 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 5.0,
+      "lat": 44.96053,
+      "lon": -93.269377
+    },
+    {
+      "t_sec": 29.8,
+      "lat": 44.96623,
+      "lon": -93.269535
+    },
+    {
+      "t_sec": 49.7,
+      "lat": 44.96991,
+      "lon": -93.269134
+    },
+    {
+      "t_sec": 74.6,
+      "lat": 44.97073,
+      "lon": -93.269795
+    },
+    {
+      "t_sec": 94.5,
+      "lat": 44.97154,
+      "lon": -93.272002
+    },
+    {
+      "t_sec": 124.3,
+      "lat": 44.9724,
+      "lon": -93.27388
+    },
+    {
+      "t_sec": 144.2,
+      "lat": 44.97292,
+      "lon": -93.273631
+    },
+    {
+      "t_sec": 174.0,
+      "lat": 44.97417,
+      "lon": -93.27252
+    },
+    {
+      "t_sec": 203.8,
+      "lat": 44.97536,
+      "lon": -93.271622
+    },
+    {
+      "t_sec": 233.7,
+      "lat": 44.97661,
+      "lon": -93.270571
+    },
+    {
+      "t_sec": 253.6,
+      "lat": 44.97751,
+      "lon": -93.27033
+    },
+    {
+      "t_sec": 283.4,
+      "lat": 44.97736,
+      "lon": -93.268898
+    },
+    {
+      "t_sec": 303.3,
+      "lat": 44.97711,
+      "lon": -93.267379
+    },
+    {
+      "t_sec": 333.1,
+      "lat": 44.97786,
+      "lon": -93.266092
+    },
+    {
+      "t_sec": 353.0,
+      "lat": 44.97824,
+      "lon": -93.265861
+    },
+    {
+      "t_sec": 382.8,
+      "lat": 44.97936,
+      "lon": -93.264622
+    },
+    {
+      "t_sec": 402.7,
+      "lat": 44.98008,
+      "lon": -93.263932
+    },
+    {
+      "t_sec": 427.6,
+      "lat": 44.98088,
+      "lon": -93.26329
+    },
+    {
+      "t_sec": 447.4,
+      "lat": 44.98091,
+      "lon": -93.26326
+    },
+    {
+      "t_sec": 477.3,
+      "lat": 44.97993,
+      "lon": -93.260771
+    }
+  ]
+}

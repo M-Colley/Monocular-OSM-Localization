@@ -1,0 +1,20 @@
+{
+  "id": "gn4eN5N_pRI",
+  "pool_city": "Dunedin, New Zealand",
+  "city": "Dunedin, New Zealand",
+  "title": "Driving New Zealand: Kaka Point to Dunedin, Southern Excursion Part 6",
+  "region": "bottom",
+  "query": "\"Dunedin\" VIOFO",
+  "rank": 4,
+  "continent_region": "oceania",
+  "split": "test8",
+  "attempt": 1,
+  "started_utc": "2026-12-16T01:31:10.991877+00:00",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-16T01:41:52.476737+00:00",
+  "qc_log_sha256": "df46fadbdaaed98c940da60ee1bc8bbeee2040e1d9bf3ca875d037a4caa833d5"
+}

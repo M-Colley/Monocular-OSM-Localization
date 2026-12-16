@@ -1,0 +1,20 @@
+{
+  "id": "ZMWPMBShOZ4",
+  "pool_city": "Perth, Australia",
+  "city": "Perth, Australia",
+  "title": "Stupid Perth Drivers Mix #92 (dashcam)",
+  "region": "bottom",
+  "query": "\"Perth\" dashcam GPS",
+  "rank": 4,
+  "continent_region": "oceania",
+  "split": "test8",
+  "attempt": 1,
+  "started_utc": "2026-12-15T20:54:33.798507+00:00",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-15T21:11:10.377451+00:00",
+  "qc_log_sha256": "9e405e2a29a1472972b92f97f6844544642243cbfdbaaff1425e177267a3f33e"
+}

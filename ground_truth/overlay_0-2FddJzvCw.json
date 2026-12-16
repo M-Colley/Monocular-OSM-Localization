@@ -1,0 +1,110 @@
+{
+  "video_id": "0-2FddJzvCw",
+  "video_url": "https://www.youtube.com/watch?v=0-2FddJzvCw",
+  "city": "Ankara, Turkey",
+  "vo_segment": "0:305",
+  "description": "test8 blind unseen-city screen pass (middle_east_africa): Ankara, Turkey query '\"Ankara\" VIOFO' rank 0. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 62 OCR fixes over 0-305 s (5.42 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 39.9652,
+      "lon": 32.638
+    },
+    {
+      "t_sec": 15.0,
+      "lat": 39.9645,
+      "lon": 32.6418
+    },
+    {
+      "t_sec": 30.0,
+      "lat": 39.9639,
+      "lon": 32.6453
+    },
+    {
+      "t_sec": 50.0,
+      "lat": 39.9635,
+      "lon": 32.6499
+    },
+    {
+      "t_sec": 65.0,
+      "lat": 39.963,
+      "lon": 32.6541
+    },
+    {
+      "t_sec": 80.0,
+      "lat": 39.9627,
+      "lon": 32.6586
+    },
+    {
+      "t_sec": 95.0,
+      "lat": 39.9628,
+      "lon": 32.6632
+    },
+    {
+      "t_sec": 110.0,
+      "lat": 39.9629,
+      "lon": 32.6672
+    },
+    {
+      "t_sec": 130.0,
+      "lat": 39.9631,
+      "lon": 32.6722
+    },
+    {
+      "t_sec": 145.0,
+      "lat": 39.9632,
+      "lon": 32.6763
+    },
+    {
+      "t_sec": 160.0,
+      "lat": 39.9635,
+      "lon": 32.681
+    },
+    {
+      "t_sec": 175.0,
+      "lat": 39.9641,
+      "lon": 32.685
+    },
+    {
+      "t_sec": 195.0,
+      "lat": 39.9649,
+      "lon": 32.6898
+    },
+    {
+      "t_sec": 210.0,
+      "lat": 39.9651,
+      "lon": 32.6935
+    },
+    {
+      "t_sec": 225.0,
+      "lat": 39.9651,
+      "lon": 32.6945
+    },
+    {
+      "t_sec": 240.0,
+      "lat": 39.9651,
+      "lon": 32.6947
+    },
+    {
+      "t_sec": 255.0,
+      "lat": 39.965,
+      "lon": 32.6972
+    },
+    {
+      "t_sec": 275.0,
+      "lat": 39.965,
+      "lon": 32.6983
+    },
+    {
+      "t_sec": 290.0,
+      "lat": 39.9637,
+      "lon": 32.6985
+    },
+    {
+      "t_sec": 305.0,
+      "lat": 39.9631,
+      "lon": 32.6985
+    }
+  ]
+}

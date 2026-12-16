@@ -168,7 +168,7 @@ def geocode_city(q: str) -> tuple[float, float] | None:
 
 
 def ytdlp_call(args: list[str], timeout: int = 120) -> tuple[int, str, str]:
-    time.sleep(4.5)
+    time.sleep(6.0)
     js = ["--js-runtimes", "node"] if shutil.which("node") else []
     proc = subprocess.run(
         [sys.executable, "-m", "yt_dlp", *js, *args],

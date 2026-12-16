@@ -81,6 +81,11 @@ SPLITS = {
              "Metro-Dense v3 (monocular_osm tree 18303e0cfe84f15ef89f8ffb195c98143e07eb88, "
              "rule test7_blind_holdout_2026_12) before any search, download, GT extraction, "
              "or localization. `run` requires explicit --split test7.",
+    "test8": "Blind 20-city worldwide unseen-city holdout split selected under "
+             "benchmarks/test8_screen/selection_preregistration.json after freezing "
+             "Metro-Dense v4 (monocular_osm tree e73bed934d8693b2dc15704c264c58386d277aa3, "
+             "rule test8_blind_holdout_2026_12) before any search, download, GT extraction, "
+             "or localization. `run` requires explicit --split test8.",
 }
 
 #: The core fleet. Strings only — no coordinates are maintained here; the
@@ -315,6 +320,27 @@ OVERLAY_TITLE_CITY: dict[str, str] = {
     "keY8mFKQiXU": "Hyderabad, India",
     "-Adst03RLKA": "Rome, Italy",
     "4Kgamfy_ugg": "San Antonio, Texas, USA",
+    # Test8 blind unseen-city holdout, fixed before localization (2026-12-16).
+    "1wjZTkT-Esc": "Brisbane, Australia",
+    "duiar44g2Sk": "Lisbon, Portugal",
+    "MdO9WCvtEWg": "Lima, Peru",
+    "RNiWQVxRHU8": "Wellington, New Zealand",
+    "qjZT4JKaIaM": "Los Angeles, California, USA",
+    "73cGTjIXEVM": "Osaka, Japan",
+    "0-2FddJzvCw": "Ankara, Turkey",
+    "YIm8G1LVtFs": "Minneapolis, Minnesota, USA",
+    "mlsbG3OFUNY": "Jakarta, Indonesia",
+    "JAlCmdL3u0U": "Riyadh, Saudi Arabia",
+    "4HIs4fWT3ZI": "Mumbai, India",
+    "7fA_vyT_c60": "Hamilton, New Zealand",
+    "jMOo_JieVEs": "Izmir, Turkey",
+    "UvPiqbkDTbE": "Washington, D.C., USA",
+    "5GcDRjrOiZ4": "Dunedin, New Zealand",
+    "kaQg4b_VtTo": "Durban, South Africa",
+    "uPgvsv75cyw": "Sapporo, Japan",
+    "se4I9stEis0": "Tauranga, New Zealand",
+    "uz2eh33l0XU": "Townsville, Australia",
+    "RJUz8uQvBLo": "Antalya, Turkey",
 }
 
 
@@ -399,7 +425,7 @@ def _overlay_entries(root: Path, *, video_ids: set[str] | None = None) -> list[d
                             f"to edit cuts)."),
             "city": city,
             "city_basis": ("the fixed screen's title-named city (intercity titles may name other places)"
-                           if clip.split in ("test4", "test5", "test6", "test7") else "the first place the upload title names"),
+                           if clip.split in ("test4", "test5", "test6", "test7", "test8") else "the first place the upload title names"),
             "city_alternatives": alts, "city_alternatives_notes": notes,
             "legacy_city": c["city"],
             "available_locally": True,

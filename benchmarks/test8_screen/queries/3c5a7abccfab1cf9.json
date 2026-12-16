@@ -1,0 +1,57 @@
+{
+  "id": "\"Taichung\" Rove dashcam",
+  "title": "\"Taichung\" Rove dashcam",
+  "_type": "playlist",
+  "entries": [
+    {
+      "_type": "url",
+      "ie_key": "Youtube",
+      "id": "_LZ4CO-btCE",
+      "url": "https://www.youtube.com/watch?v=_LZ4CO-btCE",
+      "title": "全視線 B8 防水型後鏡頭",
+      "description": "白天室內停車場.",
+      "duration": 152,
+      "channel_id": "UCun-wH0aoETuZAQIMips9Kg",
+      "channel": "Ryan kuo",
+      "channel_url": "https://www.youtube.com/channel/UCun-wH0aoETuZAQIMips9Kg",
+      "uploader": "Ryan kuo",
+      "uploader_id": "@ryankuo9857",
+      "uploader_url": "https://www.youtube.com/@ryankuo9857",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/_LZ4CO-btCE/hq720.jpg?sqp=-oaymwE2COgCEMoBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhkIGQoZDAP&rs=AOn4CLDYaFhOx0mMWShjtIfj4RLW73mt_A",
+          "height": 202,
+          "width": 360
+        },
+        {
+          "url": "https://i.ytimg.com/vi/_LZ4CO-btCE/hq720.jpg?sqp=-oaymwE2CNAFEJQDSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhkIGQoZDAP&rs=AOn4CLCoitUaKBEMXXHG8FdoFZXIt91jtw",
+          "height": 404,
+          "width": 720
+        }
+      ],
+      "timestamp": null,
+      "release_timestamp": null,
+      "availability": null,
+      "view_count": 389,
+      "live_status": null,
+      "channel_is_verified": null,
+      "__x_forwarded_for_ip": null
+    }
+  ],
+  "webpage_url": "ytsearch12:\"Taichung\" Rove dashcam",
+  "original_url": "ytsearch12:\"Taichung\" Rove dashcam",
+  "webpage_url_basename": "\"Taichung\" Rove dashcam",
+  "webpage_url_domain": null,
+  "extractor": "youtube:search",
+  "extractor_key": "YoutubeSearch",
+  "release_year": null,
+  "playlist_count": 1,
+  "epoch": 1797391725,
+  "__files_to_move": {},
+  "_version": {
+    "version": "2026.12.12",
+    "current_git_head": null,
+    "release_git_head": "0a046790f7f0bbf3b8e8e5d518ed3e1d4f7beb2e",
+    "repository": "yt-dlp/yt-dlp"
+  }
+}

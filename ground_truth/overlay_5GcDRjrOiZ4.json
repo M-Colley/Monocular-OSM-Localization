@@ -1,0 +1,110 @@
+{
+  "video_id": "5GcDRjrOiZ4",
+  "video_url": "https://www.youtube.com/watch?v=5GcDRjrOiZ4",
+  "city": "Dunedin, New Zealand",
+  "vo_segment": "15:595",
+  "description": "test8 blind unseen-city screen pass (oceania): Dunedin, New Zealand query '\"Dunedin\" VIOFO' rank 6. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 117 OCR fixes over 15-595 s (12.50 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 15.0,
+      "lat": -45.602287,
+      "lon": 170.668652
+    },
+    {
+      "t_sec": 45.0,
+      "lat": -45.601261,
+      "lon": 170.667871
+    },
+    {
+      "t_sec": 75.0,
+      "lat": -45.599186,
+      "lon": 170.666634
+    },
+    {
+      "t_sec": 105.0,
+      "lat": -45.596834,
+      "lon": 170.665234
+    },
+    {
+      "t_sec": 135.0,
+      "lat": -45.59755,
+      "lon": 170.6611
+    },
+    {
+      "t_sec": 170.0,
+      "lat": -45.60057,
+      "lon": 170.652799
+    },
+    {
+      "t_sec": 200.0,
+      "lat": -45.605583,
+      "lon": 170.650456
+    },
+    {
+      "t_sec": 230.0,
+      "lat": -45.611328,
+      "lon": 170.646419
+    },
+    {
+      "t_sec": 260.0,
+      "lat": -45.616553,
+      "lon": 170.641341
+    },
+    {
+      "t_sec": 290.0,
+      "lat": -45.619604,
+      "lon": 170.634115
+    },
+    {
+      "t_sec": 320.0,
+      "lat": -45.623739,
+      "lon": 170.626628
+    },
+    {
+      "t_sec": 350.0,
+      "lat": -45.626571,
+      "lon": 170.617936
+    },
+    {
+      "t_sec": 380.0,
+      "lat": -45.630062,
+      "lon": 170.609049
+    },
+    {
+      "t_sec": 410.0,
+      "lat": -45.633219,
+      "lon": 170.599642
+    },
+    {
+      "t_sec": 440.0,
+      "lat": -45.639632,
+      "lon": 170.594173
+    },
+    {
+      "t_sec": 475.0,
+      "lat": -45.647257,
+      "lon": 170.589388
+    },
+    {
+      "t_sec": 505.0,
+      "lat": -45.653369,
+      "lon": 170.584277
+    },
+    {
+      "t_sec": 535.0,
+      "lat": -45.660441,
+      "lon": 170.581478
+    },
+    {
+      "t_sec": 565.0,
+      "lat": -45.666496,
+      "lon": 170.576074
+    },
+    {
+      "t_sec": 595.0,
+      "lat": -45.67238,
+      "lon": 170.571191
+    }
+  ]
+}

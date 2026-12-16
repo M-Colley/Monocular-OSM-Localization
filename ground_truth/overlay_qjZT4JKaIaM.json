@@ -1,0 +1,110 @@
+{
+  "video_id": "qjZT4JKaIaM",
+  "video_url": "https://www.youtube.com/watch?v=qjZT4JKaIaM",
+  "city": "Los Angeles, California, USA",
+  "vo_segment": "0:295",
+  "description": "test8 blind unseen-city screen pass (north_america): Los Angeles, California, USA query '\"Los Angeles\" VIOFO' rank 2. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 60 OCR fixes over 0-295 s (3.61 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 34.0941,
+      "lon": -118.3764
+    },
+    {
+      "t_sec": 15.0,
+      "lat": 34.093465,
+      "lon": -118.377832
+    },
+    {
+      "t_sec": 30.0,
+      "lat": 34.092257,
+      "lon": -118.380062
+    },
+    {
+      "t_sec": 45.0,
+      "lat": 34.091353,
+      "lon": -118.382454
+    },
+    {
+      "t_sec": 60.0,
+      "lat": 34.090747,
+      "lon": -118.384261
+    },
+    {
+      "t_sec": 80.0,
+      "lat": 34.090755,
+      "lon": -118.384277
+    },
+    {
+      "t_sec": 95.0,
+      "lat": 34.090759,
+      "lon": -118.385742
+    },
+    {
+      "t_sec": 110.0,
+      "lat": 34.090763,
+      "lon": -118.387679
+    },
+    {
+      "t_sec": 125.0,
+      "lat": 34.090702,
+      "lon": -118.389453
+    },
+    {
+      "t_sec": 140.0,
+      "lat": 34.090706,
+      "lon": -118.389567
+    },
+    {
+      "t_sec": 155.0,
+      "lat": 34.090702,
+      "lon": -118.391357
+    },
+    {
+      "t_sec": 170.0,
+      "lat": 34.090141,
+      "lon": -118.393115
+    },
+    {
+      "t_sec": 185.0,
+      "lat": 34.088798,
+      "lon": -118.395426
+    },
+    {
+      "t_sec": 200.0,
+      "lat": 34.087785,
+      "lon": -118.3979
+    },
+    {
+      "t_sec": 215.0,
+      "lat": 34.087793,
+      "lon": -118.397965
+    },
+    {
+      "t_sec": 235.0,
+      "lat": 34.086829,
+      "lon": -118.400977
+    },
+    {
+      "t_sec": 250.0,
+      "lat": 34.086711,
+      "lon": -118.404362
+    },
+    {
+      "t_sec": 265.0,
+      "lat": 34.08584,
+      "lon": -118.407503
+    },
+    {
+      "t_sec": 280.0,
+      "lat": 34.083858,
+      "lon": -118.409635
+    },
+    {
+      "t_sec": 295.0,
+      "lat": 34.082678,
+      "lon": -118.410889
+    }
+  ]
+}

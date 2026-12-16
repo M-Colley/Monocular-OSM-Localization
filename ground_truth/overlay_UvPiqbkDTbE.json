@@ -1,0 +1,110 @@
+{
+  "video_id": "UvPiqbkDTbE",
+  "video_url": "https://www.youtube.com/watch?v=UvPiqbkDTbE",
+  "city": "Washington, D.C., USA",
+  "vo_segment": "0:315",
+  "description": "test8 blind unseen-city screen pass (north_america): Washington, D.C., USA query '\"Washington\" Rove dashcam' rank 10. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 64 OCR fixes over 0-315 s (7.15 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 38.87436,
+      "lon": -76.97704
+    },
+    {
+      "t_sec": 15.0,
+      "lat": 38.87318,
+      "lon": -76.97977
+    },
+    {
+      "t_sec": 35.0,
+      "lat": 38.87115,
+      "lon": -76.98428
+    },
+    {
+      "t_sec": 50.0,
+      "lat": 38.87045,
+      "lon": -76.98793
+    },
+    {
+      "t_sec": 65.0,
+      "lat": 38.87226,
+      "lon": -76.98986
+    },
+    {
+      "t_sec": 85.0,
+      "lat": 38.87575,
+      "lon": -76.9909
+    },
+    {
+      "t_sec": 100.0,
+      "lat": 38.87806,
+      "lon": -76.99159
+    },
+    {
+      "t_sec": 115.0,
+      "lat": 38.87875,
+      "lon": -76.99475
+    },
+    {
+      "t_sec": 135.0,
+      "lat": 38.8802,
+      "lon": -77.00057
+    },
+    {
+      "t_sec": 150.0,
+      "lat": 38.88099,
+      "lon": -77.00549
+    },
+    {
+      "t_sec": 165.0,
+      "lat": 38.88199,
+      "lon": -77.01007
+    },
+    {
+      "t_sec": 180.0,
+      "lat": 38.88252,
+      "lon": -77.01459
+    },
+    {
+      "t_sec": 200.0,
+      "lat": 38.88251,
+      "lon": -77.02015
+    },
+    {
+      "t_sec": 215.0,
+      "lat": 38.88257,
+      "lon": -77.02419
+    },
+    {
+      "t_sec": 230.0,
+      "lat": 38.88247,
+      "lon": -77.02772
+    },
+    {
+      "t_sec": 250.0,
+      "lat": 38.88026,
+      "lon": -77.0312
+    },
+    {
+      "t_sec": 265.0,
+      "lat": 38.87906,
+      "lon": -77.03433
+    },
+    {
+      "t_sec": 280.0,
+      "lat": 38.87912,
+      "lon": -77.03822
+    },
+    {
+      "t_sec": 300.0,
+      "lat": 38.87585,
+      "lon": -77.04189
+    },
+    {
+      "t_sec": 315.0,
+      "lat": 38.87304,
+      "lon": -77.04453
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "zZqiM297POc",
+  "pool_city": "Perth, Australia",
+  "city": "Perth, Australia",
+  "title": "InPerth Dashcam - Perth Drivers (Episode 2) Golf Buggy",
+  "region": "bottom",
+  "query": "\"Perth\" 70mai",
+  "rank": 11,
+  "continent_region": "oceania",
+  "split": "test8",
+  "attempt": 1,
+  "started_utc": "2026-12-15T21:29:14.479086+00:00",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-15T21:40:50.343830+00:00",
+  "qc_log_sha256": "01292e9558a9ab46e43d9d4998512689aa1b179e916ff1048437ba0f9f65a8f3"
+}

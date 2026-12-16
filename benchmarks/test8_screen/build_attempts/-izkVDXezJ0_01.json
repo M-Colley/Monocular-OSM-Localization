@@ -1,0 +1,20 @@
+{
+  "id": "-izkVDXezJ0",
+  "pool_city": "Vienna, Austria",
+  "city": "Vienna, Austria",
+  "title": "Driving through Vienna during lockdown / vožnja kroz Beč u vreme lockdown-a",
+  "region": "bottom",
+  "query": "\"Vienna\" dashcam GPS",
+  "rank": 5,
+  "continent_region": "europe",
+  "split": "test8",
+  "attempt": 1,
+  "started_utc": "2026-12-15T20:19:36.522593+00:00",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "localization_executed": false,
+  "new_labels_restricted_to_data_qc": true,
+  "status": "GT_BUILD_DECLINED",
+  "available": false,
+  "completed_utc": "2026-12-15T20:39:32.648752+00:00",
+  "qc_log_sha256": "6dfaef69209673d284f6ed81f1f4942a942bbcf2a6371c66aafd8f7fe17b6cb2"
+}

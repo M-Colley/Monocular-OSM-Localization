@@ -50,7 +50,7 @@ def last_was_bot_check() -> bool:
     return bool(atts and atts[-1].get("bot_check"))
 
 
-def run_sub(args: list[str], timeout_s: int = 900) -> int:
+def run_sub(args: list[str], timeout_s: int = 1800) -> int:
     print("$", sys.executable, *args, flush=True)
     proc = subprocess.Popen([sys.executable, *args])
     try:

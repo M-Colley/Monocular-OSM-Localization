@@ -1,0 +1,110 @@
+{
+  "video_id": "4HIs4fWT3ZI",
+  "video_url": "https://www.youtube.com/watch?v=4HIs4fWT3ZI",
+  "city": "Mumbai, India",
+  "vo_segment": "10:120",
+  "description": "test8 blind unseen-city screen pass (asia): Mumbai, India query '\"Mumbai\" VIOFO' rank 6. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 23 OCR fixes over 10-120 s (1.50 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 10.0,
+      "lat": 18.942,
+      "lon": 73.0324
+    },
+    {
+      "t_sec": 15.0,
+      "lat": 18.9417,
+      "lon": 73.0324
+    },
+    {
+      "t_sec": 20.0,
+      "lat": 18.9411,
+      "lon": 73.0322
+    },
+    {
+      "t_sec": 25.0,
+      "lat": 18.9406,
+      "lon": 73.0321
+    },
+    {
+      "t_sec": 35.0,
+      "lat": 18.9395,
+      "lon": 73.032
+    },
+    {
+      "t_sec": 40.0,
+      "lat": 18.939,
+      "lon": 73.0319
+    },
+    {
+      "t_sec": 45.0,
+      "lat": 18.9384,
+      "lon": 73.0318
+    },
+    {
+      "t_sec": 50.0,
+      "lat": 18.9379,
+      "lon": 73.0317
+    },
+    {
+      "t_sec": 55.0,
+      "lat": 18.9373,
+      "lon": 73.0317
+    },
+    {
+      "t_sec": 60.0,
+      "lat": 18.9368,
+      "lon": 73.0319
+    },
+    {
+      "t_sec": 70.0,
+      "lat": 18.9367,
+      "lon": 73.0328
+    },
+    {
+      "t_sec": 75.0,
+      "lat": 18.9371,
+      "lon": 73.0331
+    },
+    {
+      "t_sec": 80.0,
+      "lat": 18.9375,
+      "lon": 73.0331
+    },
+    {
+      "t_sec": 85.0,
+      "lat": 18.9379,
+      "lon": 73.0328
+    },
+    {
+      "t_sec": 90.0,
+      "lat": 18.9381,
+      "lon": 73.0322
+    },
+    {
+      "t_sec": 95.0,
+      "lat": 18.9382,
+      "lon": 73.0315
+    },
+    {
+      "t_sec": 105.0,
+      "lat": 18.9387,
+      "lon": 73.0297
+    },
+    {
+      "t_sec": 110.0,
+      "lat": 18.9388,
+      "lon": 73.0287
+    },
+    {
+      "t_sec": 115.0,
+      "lat": 18.939,
+      "lon": 73.0277
+    },
+    {
+      "t_sec": 120.0,
+      "lat": 18.9394,
+      "lon": 73.0268
+    }
+  ]
+}

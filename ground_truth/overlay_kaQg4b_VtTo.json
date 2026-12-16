@@ -1,0 +1,110 @@
+{
+  "video_id": "kaQg4b_VtTo",
+  "video_url": "https://www.youtube.com/watch?v=kaQg4b_VtTo",
+  "city": "Durban, South Africa",
+  "vo_segment": "95:595",
+  "description": "test8 blind unseen-city screen pass (middle_east_africa): Durban, South Africa query '\"Durban\" dashcam GPS' rank 4. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 94 OCR fixes over 95-595 s (13.98 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 95.0,
+      "lat": -29.7218,
+      "lon": 31.0593
+    },
+    {
+      "t_sec": 125.0,
+      "lat": -29.7277,
+      "lon": 31.0576
+    },
+    {
+      "t_sec": 150.0,
+      "lat": -29.7324,
+      "lon": 31.0557
+    },
+    {
+      "t_sec": 175.0,
+      "lat": -29.736,
+      "lon": 31.0521
+    },
+    {
+      "t_sec": 200.0,
+      "lat": -29.7397,
+      "lon": 31.0468
+    },
+    {
+      "t_sec": 220.0,
+      "lat": -29.7425,
+      "lon": 31.0428
+    },
+    {
+      "t_sec": 245.0,
+      "lat": -29.7461,
+      "lon": 31.0377
+    },
+    {
+      "t_sec": 270.0,
+      "lat": -29.7486,
+      "lon": 31.0319
+    },
+    {
+      "t_sec": 295.0,
+      "lat": -29.7507,
+      "lon": 31.0258
+    },
+    {
+      "t_sec": 320.0,
+      "lat": -29.7552,
+      "lon": 31.0193
+    },
+    {
+      "t_sec": 345.0,
+      "lat": -29.7594,
+      "lon": 31.0134
+    },
+    {
+      "t_sec": 370.0,
+      "lat": -29.764,
+      "lon": 31.007
+    },
+    {
+      "t_sec": 395.0,
+      "lat": -29.7684,
+      "lon": 31.0007
+    },
+    {
+      "t_sec": 420.0,
+      "lat": -29.7746,
+      "lon": 30.9985
+    },
+    {
+      "t_sec": 450.0,
+      "lat": -29.7825,
+      "lon": 30.9974
+    },
+    {
+      "t_sec": 470.0,
+      "lat": -29.788,
+      "lon": 30.9961
+    },
+    {
+      "t_sec": 515.0,
+      "lat": -29.7982,
+      "lon": 30.9885
+    },
+    {
+      "t_sec": 540.0,
+      "lat": -29.8022,
+      "lon": 30.9822
+    },
+    {
+      "t_sec": 570.0,
+      "lat": -29.8083,
+      "lon": 30.9769
+    },
+    {
+      "t_sec": 595.0,
+      "lat": -29.8149,
+      "lon": 30.9735
+    }
+  ]
+}

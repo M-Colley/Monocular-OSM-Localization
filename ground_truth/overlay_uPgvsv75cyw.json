@@ -1,0 +1,110 @@
+{
+  "video_id": "uPgvsv75cyw",
+  "video_url": "https://www.youtube.com/watch?v=uPgvsv75cyw",
+  "city": "Sapporo, Japan",
+  "vo_segment": "0:596",
+  "description": "test8 blind unseen-city screen pass (asia): Sapporo, Japan query '\"札幌\" ドラレコ GPS' rank 5. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 110 OCR fixes over 0-597 s (3.23 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 0.0,
+      "lat": 43.048472,
+      "lon": 141.362139
+    },
+    {
+      "t_sec": 29.8,
+      "lat": 43.044889,
+      "lon": 141.361167
+    },
+    {
+      "t_sec": 54.7,
+      "lat": 43.041722,
+      "lon": 141.360611
+    },
+    {
+      "t_sec": 84.5,
+      "lat": 43.039667,
+      "lon": 141.359333
+    },
+    {
+      "t_sec": 114.3,
+      "lat": 43.039667,
+      "lon": 141.359333
+    },
+    {
+      "t_sec": 144.2,
+      "lat": 43.038583,
+      "lon": 141.358556
+    },
+    {
+      "t_sec": 169.0,
+      "lat": 43.036064,
+      "lon": 141.357222
+    },
+    {
+      "t_sec": 198.9,
+      "lat": 43.035972,
+      "lon": 141.357194
+    },
+    {
+      "t_sec": 228.7,
+      "lat": 43.034828,
+      "lon": 141.357
+    },
+    {
+      "t_sec": 258.5,
+      "lat": 43.031278,
+      "lon": 141.357222
+    },
+    {
+      "t_sec": 293.3,
+      "lat": 43.0295,
+      "lon": 141.356694
+    },
+    {
+      "t_sec": 333.1,
+      "lat": 43.0295,
+      "lon": 141.356694
+    },
+    {
+      "t_sec": 367.9,
+      "lat": 43.029639,
+      "lon": 141.355028
+    },
+    {
+      "t_sec": 422.6,
+      "lat": 43.031,
+      "lon": 141.352439
+    },
+    {
+      "t_sec": 447.4,
+      "lat": 43.031,
+      "lon": 141.352439
+    },
+    {
+      "t_sec": 482.2,
+      "lat": 43.031028,
+      "lon": 141.352353
+    },
+    {
+      "t_sec": 512.1,
+      "lat": 43.030972,
+      "lon": 141.349056
+    },
+    {
+      "t_sec": 541.9,
+      "lat": 43.03075,
+      "lon": 141.345639
+    },
+    {
+      "t_sec": 566.8,
+      "lat": 43.030722,
+      "lon": 141.345194
+    },
+    {
+      "t_sec": 596.6,
+      "lat": 43.030722,
+      "lon": 141.345194
+    }
+  ]
+}

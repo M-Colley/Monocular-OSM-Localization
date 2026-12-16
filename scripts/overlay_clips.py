@@ -552,6 +552,107 @@ CLIPS: tuple[OverlayClip, ...] = (
         city_override="San Antonio, Texas, USA", overlay="GPS coordinate stamp (bottom)",
         note="test7 blind unseen-city screen pass (north_america): San Antonio, Texas, USA query '\"San Antonio\" dashcam GPS' rank 0; GT QC passed before any localization.",
     ),
+    # Test8, 20-city blind unseen-city holdout selected under benchmarks/test8_screen before any localization (2026-12-16).
+    OverlayClip(
+        video_id="1wjZTkT-Esc", region="bottom", window=_W, split="test8",
+        city_override="Brisbane, Australia", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (oceania): Brisbane, Australia; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="duiar44g2Sk", region="bottom", window=_W, split="test8",
+        city_override="Lisbon, Portugal", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (europe): Lisbon, Portugal; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="MdO9WCvtEWg", region="bottom", window=_W, split="test8",
+        city_override="Lima, Peru", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (latin_america): Lima, Peru; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="RNiWQVxRHU8", region="bottom", window=_W, split="test8",
+        city_override="Wellington, New Zealand", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (oceania): Wellington, New Zealand; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="qjZT4JKaIaM", region="bottom", window=_W, split="test8",
+        city_override="Los Angeles, California, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (north_america): Los Angeles, California, USA; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="73cGTjIXEVM", region="bottom", window=_W, split="test8",
+        city_override="Osaka, Japan", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (asia): Osaka, Japan; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="0-2FddJzvCw", region="bottom", window=_W, split="test8",
+        city_override="Ankara, Turkey", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (middle_east_africa): Ankara, Turkey; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="YIm8G1LVtFs", region="bottom", window=_W, split="test8",
+        city_override="Minneapolis, Minnesota, USA", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (north_america): Minneapolis, Minnesota, USA; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="mlsbG3OFUNY", region="bottom", window=_W, split="test8",
+        city_override="Jakarta, Indonesia", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (asia): Jakarta, Indonesia; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="JAlCmdL3u0U", region="bottom", window=_W, split="test8",
+        city_override="Riyadh, Saudi Arabia", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (middle_east_africa): Riyadh, Saudi Arabia; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="4HIs4fWT3ZI", region="bottom", window=_W, split="test8",
+        city_override="Mumbai, India", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (asia): Mumbai, India; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="7fA_vyT_c60", region="bottom", window=_W, split="test8",
+        city_override="Hamilton, New Zealand", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (oceania): Hamilton, New Zealand; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="jMOo_JieVEs", region="bottom", window=_W, split="test8",
+        city_override="Izmir, Turkey", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (middle_east_africa): Izmir, Turkey; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="UvPiqbkDTbE", region="bottom", window=_W, split="test8",
+        city_override="Washington, D.C., USA", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (north_america): Washington, D.C., USA; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="5GcDRjrOiZ4", region="bottom", window=_W, split="test8",
+        city_override="Dunedin, New Zealand", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (oceania): Dunedin, New Zealand; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="kaQg4b_VtTo", region="bottom", window=_W, split="test8",
+        city_override="Durban, South Africa", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (middle_east_africa): Durban, South Africa; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="uPgvsv75cyw", region="bottom", window=_W, split="test8",
+        city_override="Sapporo, Japan", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (asia): Sapporo, Japan; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="se4I9stEis0", region="bottom", window=_W, split="test8",
+        city_override="Tauranga, New Zealand", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (oceania): Tauranga, New Zealand; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="uz2eh33l0XU", region="bottom", window=_W, split="test8",
+        city_override="Townsville, Australia", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (oceania): Townsville, Australia; GT QC passed before any localization.",
+    ),
+    OverlayClip(
+        video_id="RJUz8uQvBLo", region="bottom", window=_W, split="test8",
+        city_override="Antalya, Turkey", overlay="GPS coordinate stamp (bottom)",
+        note="test8 blind unseen-city screen pass (middle_east_africa): Antalya, Turkey; GT QC passed before any localization.",
+    ),
 )
 
 BY_ID = {c.video_id: c for c in CLIPS}

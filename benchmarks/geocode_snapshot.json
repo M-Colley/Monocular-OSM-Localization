@@ -20,6 +20,20 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-06T01:22:51+00:00"
   },
+  "Ankara, Turkey": {
+    "lat": 39.9207759,
+    "lon": 32.8540497,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
+  "Antalya, Turkey": {
+    "lat": 36.8865728,
+    "lon": 30.7030242,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Athens, Greece": {
     "lat": 37.9755648,
     "lon": 23.7348324,
@@ -104,6 +118,13 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-08T02:34:33+00:00"
   },
+  "Brisbane, Australia": {
+    "lat": -27.4689623,
+    "lon": 153.0235009,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Bristol, UK": {
     "lat": 51.4538022,
     "lon": -2.5972985,
@@ -174,6 +195,20 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-10-10T13:00:53+00:00"
   },
+  "Dunedin, New Zealand": {
+    "lat": -45.8740984,
+    "lon": 170.5035755,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
+  "Durban, South Africa": {
+    "lat": -29.8618145,
+    "lon": 31.009909,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Düsseldorf, Germany": {
     "lat": 51.2254018,
     "lon": 6.7763137,
@@ -209,6 +244,13 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-18T04:22:54+00:00"
   },
+  "Hamilton, New Zealand": {
+    "lat": -37.7878809,
+    "lon": 175.281788,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Helsinki, Finland": {
     "lat": 60.1666204,
     "lon": 24.9435408,
@@ -236,6 +278,20 @@
     "geocoder": "osmnx.geocode (Nominatim)",
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-12-03T18:29:40+00:00"
+  },
+  "Izmir, Turkey": {
+    "lat": 38.4192537,
+    "lon": 27.128469,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
+  "Jakarta, Indonesia": {
+    "lat": -6.1754049,
+    "lon": 106.827168,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
   },
   "Johor Bahru, Malaysia": {
     "lat": 1.4581986,
@@ -272,6 +328,27 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-12-03T18:29:40+00:00"
   },
+  "Lima, Peru": {
+    "lat": -12.0459808,
+    "lon": -77.0305912,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
+  "Lisbon, Portugal": {
+    "lat": 38.7077507,
+    "lon": -9.1365919,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
+  "Los Angeles, California, USA": {
+    "lat": 34.0536923,
+    "lon": -118.2427676,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Madrid, Spain": {
     "lat": 40.416782,
     "lon": -3.703507,
@@ -307,12 +384,26 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-12-03T18:29:40+00:00"
   },
+  "Minneapolis, Minnesota, USA": {
+    "lat": 44.9772995,
+    "lon": -93.2654692,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Montreal, Canada": {
     "lat": 45.5031824,
     "lon": -73.5698065,
     "geocoder": "osmnx.geocode (Nominatim)",
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-06T01:22:52+00:00"
+  },
+  "Mumbai, India": {
+    "lat": 19.054999,
+    "lon": 72.8692035,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
   },
   "Munich, Germany": {
     "lat": 48.1371079,
@@ -349,6 +440,13 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-10-10T13:00:55+00:00"
   },
+  "Osaka, Japan": {
+    "lat": 34.6937569,
+    "lon": 135.5014539,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Ottawa, Canada": {
     "lat": 45.4208777,
     "lon": -75.6901106,
@@ -383,6 +481,13 @@
     "geocoder": "osmnx.geocode (Nominatim)",
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-08T02:34:41+00:00"
+  },
+  "Riyadh, Saudi Arabia": {
+    "lat": 24.638916,
+    "lon": 46.7160104,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
   },
   "Rome, Italy": {
     "lat": 41.8933203,
@@ -426,6 +531,13 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-21T11:21:16+00:00"
   },
+  "Sapporo, Japan": {
+    "lat": 43.061936,
+    "lon": 141.3542924,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Scottsdale, Arizona, USA": {
     "lat": 33.4942189,
     "lon": -111.926018,
@@ -461,12 +573,26 @@
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-12-03T18:29:40+00:00"
   },
+  "Tauranga, New Zealand": {
+    "lat": -37.6829866,
+    "lon": 176.1680617,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
   "Toronto, Ontario, Canada": {
     "lat": 43.6534817,
     "lon": -79.3839347,
     "geocoder": "osmnx.geocode (Nominatim)",
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-10-10T13:01:03+00:00"
+  },
+  "Townsville, Australia": {
+    "lat": -19.2569391,
+    "lon": 146.8239537,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
   },
   "Trondheim, Norway": {
     "lat": 63.4304475,
@@ -481,6 +607,20 @@
     "geocoder": "osmnx.geocode (Nominatim)",
     "osmnx": "2.1.1",
     "retrieved_utc": "2026-11-06T01:22:55+00:00"
+  },
+  "Washington, D.C., USA": {
+    "lat": 38.8950982,
+    "lon": -77.0363849,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
+  },
+  "Wellington, New Zealand": {
+    "lat": -41.2887953,
+    "lon": 174.7772114,
+    "geocoder": "osmnx.geocode (Nominatim)",
+    "osmnx": "2.1.1",
+    "retrieved_utc": "2026-12-16T03:52:30+00:00"
   },
   "Zagreb, Croatia": {
     "lat": 45.8130967,

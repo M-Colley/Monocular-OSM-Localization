@@ -1,0 +1,110 @@
+{
+  "video_id": "duiar44g2Sk",
+  "video_url": "https://www.youtube.com/watch?v=duiar44g2Sk",
+  "city": "Lisbon, Portugal",
+  "vo_segment": "375:570",
+  "description": "test8 blind unseen-city screen pass (europe): Lisbon, Portugal query '\"Lisbon\" Rove dashcam' rank 1. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 27 OCR fixes over 375-570 s (2.35 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 375.0,
+      "lat": 38.670839,
+      "lon": -9.165561
+    },
+    {
+      "t_sec": 400.0,
+      "lat": 38.672417,
+      "lon": -9.176561
+    },
+    {
+      "t_sec": 415.0,
+      "lat": 38.672222,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 420.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 425.0,
+      "lat": 38.672222,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 440.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 450.0,
+      "lat": 38.672222,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 460.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 465.0,
+      "lat": 38.672222,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 475.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 485.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 490.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 495.0,
+      "lat": 38.67231,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 505.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 510.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 520.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 525.0,
+      "lat": 38.672397,
+      "lon": -9.176608
+    },
+    {
+      "t_sec": 555.0,
+      "lat": 38.664572,
+      "lon": -9.185156
+    },
+    {
+      "t_sec": 565.0,
+      "lat": 38.664553,
+      "lon": -9.185178
+    },
+    {
+      "t_sec": 570.0,
+      "lat": 38.664347,
+      "lon": -9.185667
+    }
+  ]
+}

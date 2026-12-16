@@ -1,0 +1,110 @@
+{
+  "video_id": "7fA_vyT_c60",
+  "video_url": "https://www.youtube.com/watch?v=7fA_vyT_c60",
+  "city": "Hamilton, New Zealand",
+  "vo_segment": "14:538",
+  "description": "test8 blind unseen-city screen pass (oceania): Hamilton, New Zealand query '\"Hamilton\" VIOFO' rank 8. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 106 OCR fixes over 15-538 s (15.29 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 14.9,
+      "lat": -37.500647,
+      "lon": 175.164355
+    },
+    {
+      "t_sec": 44.8,
+      "lat": -37.508618,
+      "lon": 175.166471
+    },
+    {
+      "t_sec": 69.7,
+      "lat": -37.514535,
+      "lon": 175.169857
+    },
+    {
+      "t_sec": 99.6,
+      "lat": -37.52179,
+      "lon": 175.1736
+    },
+    {
+      "t_sec": 124.5,
+      "lat": -37.525631,
+      "lon": 175.180013
+    },
+    {
+      "t_sec": 154.4,
+      "lat": -37.529313,
+      "lon": 175.188932
+    },
+    {
+      "t_sec": 179.3,
+      "lat": -37.535856,
+      "lon": 175.191504
+    },
+    {
+      "t_sec": 209.2,
+      "lat": -37.543648,
+      "lon": 175.190658
+    },
+    {
+      "t_sec": 234.1,
+      "lat": -37.549634,
+      "lon": 175.188672
+    },
+    {
+      "t_sec": 264.0,
+      "lat": -37.557471,
+      "lon": 175.190234
+    },
+    {
+      "t_sec": 288.9,
+      "lat": -37.563639,
+      "lon": 175.190072
+    },
+    {
+      "t_sec": 318.8,
+      "lat": -37.571545,
+      "lon": 175.189193
+    },
+    {
+      "t_sec": 343.7,
+      "lat": -37.577588,
+      "lon": 175.185579
+    },
+    {
+      "t_sec": 373.6,
+      "lat": -37.584672,
+      "lon": 175.190202
+    },
+    {
+      "t_sec": 398.5,
+      "lat": -37.587415,
+      "lon": 175.19668
+    },
+    {
+      "t_sec": 428.4,
+      "lat": -37.593522,
+      "lon": 175.20293
+    },
+    {
+      "t_sec": 453.3,
+      "lat": -37.59939,
+      "lon": 175.20625
+    },
+    {
+      "t_sec": 483.2,
+      "lat": -37.607145,
+      "lon": 175.205111
+    },
+    {
+      "t_sec": 508.1,
+      "lat": -37.613684,
+      "lon": 175.204883
+    },
+    {
+      "t_sec": 538.0,
+      "lat": -37.62111,
+      "lon": 175.205534
+    }
+  ]
+}

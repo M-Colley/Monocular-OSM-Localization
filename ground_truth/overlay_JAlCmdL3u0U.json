@@ -1,0 +1,110 @@
+{
+  "video_id": "JAlCmdL3u0U",
+  "video_url": "https://www.youtube.com/watch?v=JAlCmdL3u0U",
+  "city": "Riyadh, Saudi Arabia",
+  "vo_segment": "19:596",
+  "description": "test8 blind unseen-city screen pass (middle_east_africa): Riyadh, Saudi Arabia query '\"Riyadh\" 70mai' rank 3. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 117 OCR fixes over 20-597 s (6.72 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 19.9,
+      "lat": 24.724,
+      "lon": 46.6163
+    },
+    {
+      "t_sec": 49.7,
+      "lat": 24.7248,
+      "lon": 46.6158
+    },
+    {
+      "t_sec": 79.5,
+      "lat": 24.7274,
+      "lon": 46.6158
+    },
+    {
+      "t_sec": 109.4,
+      "lat": 24.7286,
+      "lon": 46.617
+    },
+    {
+      "t_sec": 139.2,
+      "lat": 24.7283,
+      "lon": 46.6202
+    },
+    {
+      "t_sec": 174.0,
+      "lat": 24.7285,
+      "lon": 46.6219
+    },
+    {
+      "t_sec": 203.8,
+      "lat": 24.7248,
+      "lon": 46.6246
+    },
+    {
+      "t_sec": 233.7,
+      "lat": 24.7202,
+      "lon": 46.6257
+    },
+    {
+      "t_sec": 263.5,
+      "lat": 24.71867,
+      "lon": 46.6262
+    },
+    {
+      "t_sec": 293.3,
+      "lat": 24.718,
+      "lon": 46.6273
+    },
+    {
+      "t_sec": 323.2,
+      "lat": 24.7153,
+      "lon": 46.631
+    },
+    {
+      "t_sec": 353.0,
+      "lat": 24.714,
+      "lon": 46.6326
+    },
+    {
+      "t_sec": 382.8,
+      "lat": 24.7108,
+      "lon": 46.6295
+    },
+    {
+      "t_sec": 412.6,
+      "lat": 24.7081,
+      "lon": 46.627
+    },
+    {
+      "t_sec": 442.5,
+      "lat": 24.7045,
+      "lon": 46.6239
+    },
+    {
+      "t_sec": 477.3,
+      "lat": 24.7013,
+      "lon": 46.6246
+    },
+    {
+      "t_sec": 507.1,
+      "lat": 24.6967,
+      "lon": 46.6277
+    },
+    {
+      "t_sec": 536.9,
+      "lat": 24.6945,
+      "lon": 46.6306
+    },
+    {
+      "t_sec": 566.8,
+      "lat": 24.6958,
+      "lon": 46.6342
+    },
+    {
+      "t_sec": 596.6,
+      "lat": 24.6958,
+      "lon": 46.6342
+    }
+  ]
+}

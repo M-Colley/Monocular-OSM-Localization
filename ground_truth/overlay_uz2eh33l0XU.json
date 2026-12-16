@@ -1,0 +1,110 @@
+{
+  "video_id": "uz2eh33l0XU",
+  "video_url": "https://www.youtube.com/watch?v=uz2eh33l0XU",
+  "city": "Townsville, Australia",
+  "vo_segment": "4:596",
+  "description": "test8 blind unseen-city screen pass (oceania): Townsville, Australia query '\"Townsville\" dashcam GPS' rank 1. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 93 OCR fixes over 5-597 s (2.79 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 5.0,
+      "lat": -19.278139,
+      "lon": 146.757139
+    },
+    {
+      "t_sec": 34.8,
+      "lat": -19.278389,
+      "lon": 146.757111
+    },
+    {
+      "t_sec": 64.6,
+      "lat": -19.278528,
+      "lon": 146.758
+    },
+    {
+      "t_sec": 89.5,
+      "lat": -19.278639,
+      "lon": 146.758694
+    },
+    {
+      "t_sec": 114.3,
+      "lat": -19.278639,
+      "lon": 146.758694
+    },
+    {
+      "t_sec": 139.2,
+      "lat": -19.280111,
+      "lon": 146.759222
+    },
+    {
+      "t_sec": 164.1,
+      "lat": -19.280111,
+      "lon": 146.759222
+    },
+    {
+      "t_sec": 188.9,
+      "lat": -19.280111,
+      "lon": 146.759222
+    },
+    {
+      "t_sec": 213.8,
+      "lat": -19.280917,
+      "lon": 146.759444
+    },
+    {
+      "t_sec": 238.6,
+      "lat": -19.284636,
+      "lon": 146.760361
+    },
+    {
+      "t_sec": 268.5,
+      "lat": -19.28925,
+      "lon": 146.761472
+    },
+    {
+      "t_sec": 298.3,
+      "lat": -19.293556,
+      "lon": 146.762083
+    },
+    {
+      "t_sec": 343.0,
+      "lat": -19.296083,
+      "lon": 146.761194
+    },
+    {
+      "t_sec": 372.9,
+      "lat": -19.29675,
+      "lon": 146.760056
+    },
+    {
+      "t_sec": 477.3,
+      "lat": -19.296722,
+      "lon": 146.759556
+    },
+    {
+      "t_sec": 502.1,
+      "lat": -19.298306,
+      "lon": 146.759389
+    },
+    {
+      "t_sec": 522.0,
+      "lat": -19.298306,
+      "lon": 146.759389
+    },
+    {
+      "t_sec": 546.9,
+      "lat": -19.298306,
+      "lon": 146.759389
+    },
+    {
+      "t_sec": 571.7,
+      "lat": -19.298306,
+      "lon": 146.759389
+    },
+    {
+      "t_sec": 596.6,
+      "lat": -19.298306,
+      "lon": 146.759389
+    }
+  ]
+}

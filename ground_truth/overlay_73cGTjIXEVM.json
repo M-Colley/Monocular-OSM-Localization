@@ -1,0 +1,110 @@
+{
+  "video_id": "73cGTjIXEVM",
+  "video_url": "https://www.youtube.com/watch?v=73cGTjIXEVM",
+  "city": "Osaka, Japan",
+  "vo_segment": "19:593",
+  "description": "test8 blind unseen-city screen pass (asia): Osaka, Japan query '\"Osaka\" VIOFO' rank 9. No localization used. Overlay: GPS coordinate stamp (bottom). Auto-extracted from the burned-in GPS stamp by scripts/build_overlay_fleet.py: 116 OCR fixes over 20-594 s (4.42 km of route) subsampled to 20 waypoints. NOT hand-verified — the stamp's own precision bounds it.",
+  "source": "gps_overlay_ocr",
+  "waypoints": [
+    {
+      "t_sec": 20.0,
+      "lat": 34.683398,
+      "lon": 135.453727
+    },
+    {
+      "t_sec": 49.9,
+      "lat": 34.681498,
+      "lon": 135.454834
+    },
+    {
+      "t_sec": 79.8,
+      "lat": 34.677958,
+      "lon": 135.457031
+    },
+    {
+      "t_sec": 109.7,
+      "lat": 34.674923,
+      "lon": 135.458789
+    },
+    {
+      "t_sec": 139.7,
+      "lat": 34.672115,
+      "lon": 135.460449
+    },
+    {
+      "t_sec": 169.6,
+      "lat": 34.671065,
+      "lon": 135.4611
+    },
+    {
+      "t_sec": 199.5,
+      "lat": 34.669218,
+      "lon": 135.462191
+    },
+    {
+      "t_sec": 229.5,
+      "lat": 34.668628,
+      "lon": 135.462549
+    },
+    {
+      "t_sec": 259.4,
+      "lat": 34.666113,
+      "lon": 135.463981
+    },
+    {
+      "t_sec": 289.3,
+      "lat": 34.664836,
+      "lon": 135.46473
+    },
+    {
+      "t_sec": 324.2,
+      "lat": 34.662748,
+      "lon": 135.465869
+    },
+    {
+      "t_sec": 354.2,
+      "lat": 34.662683,
+      "lon": 135.466829
+    },
+    {
+      "t_sec": 384.1,
+      "lat": 34.664575,
+      "lon": 135.469027
+    },
+    {
+      "t_sec": 414.0,
+      "lat": 34.666215,
+      "lon": 135.471305
+    },
+    {
+      "t_sec": 444.0,
+      "lat": 34.66733,
+      "lon": 135.473438
+    },
+    {
+      "t_sec": 473.9,
+      "lat": 34.668103,
+      "lon": 135.474886
+    },
+    {
+      "t_sec": 503.8,
+      "lat": 34.667045,
+      "lon": 135.476644
+    },
+    {
+      "t_sec": 533.7,
+      "lat": 34.667196,
+      "lon": 135.478044
+    },
+    {
+      "t_sec": 563.7,
+      "lat": 34.667448,
+      "lon": 135.479281
+    },
+    {
+      "t_sec": 593.6,
+      "lat": 34.667993,
+      "lon": 135.482275
+    }
+  ]
+}
