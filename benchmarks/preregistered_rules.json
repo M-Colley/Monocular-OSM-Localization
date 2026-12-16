@@ -1346,11 +1346,49 @@
         "T8_generalization": "Descriptive blind <= 200 m, <= 100 m, <= 50 m, and <= 25 m recall with Wilson 95 % CIs, median symmetric route error, selective calibration AUROC at tau = 0.162, and transparent observability analysis of any blind miss."
       },
       "screening_status": {
-        "date": "2026-12-14",
-        "status": "HALTED_YOUTUBE_BOT_CHECK_NOT_BYPASSED",
-        "acquired": 0,
+        "date": "2026-12-16",
+        "status": "COMPLETE",
+        "acquired": 20,
         "target": 20,
-        "detail": "benchmarks/test8_screen/drive.py halted cleanly (exit 75, bot_check=True) on the first eligible stream inspection (iYTjQudinoM, Prague); anti-bot/sign-in gate was not bypassed or retried. Pre-registration remains frozen at 2bb296c (tree e73bed934d86) ready to resume once sanctioned YouTube access or local videos are provided."
+        "detail": "After upgrading yt-dlp to 2026.12.12 (fixing the upstream YouTube JS player parser error), benchmarks/test8_screen/drive.py acquired 20/20 QC-passed unseen-city clips with zero bot checks and registered them at commit d2157fe before any localization (frozen monocular_osm tree e73bed934d86)."
+      },
+      "infra_check": {
+        "recorded": "2026-12-16",
+        "run": "output/benchmark_runs/{mdv4_test8,ord_test8} at clean commit d2157fe2db (dirty=False, provenance consistent, monocular_osm tree e73bed934d8693b2dc15704c264c58386d277aa3)",
+        "runs": "40/40 runs (20 mdv4_test8 + 20 ord_test8) exit 0 with 0 leak warnings and 0 degraded channels in mdv4_test8 (1 degraded ordinary clip in Townsville due to 9 refs within 3 km)",
+        "decision": "all 20/20 paired unseen-city clips valid; scored offline"
+      },
+      "outcome_recorded": {
+        "date": "2026-12-16",
+        "commit": "d2157fe2db",
+        "monocular_osm_tree": "e73bed934d8693b2dc15704c264c58386d277aa3",
+        "n_clips": 20,
+        "within_25_mdv4": "5/20 (25.0 %, Wilson 95 % 11.2-46.9 %)",
+        "within_50_mdv4": "9/20 (45.0 %, Wilson 95 % 25.8-65.8 %)",
+        "within_100_mdv4": "13/20 (65.0 %, Wilson 95 % 43.3-81.9 %)",
+        "within_200_mdv4": "13/20 (65.0 %, Wilson 95 % 43.3-81.9 %)",
+        "within_500_mdv4": "15/20 (75.0 %, Wilson 95 % 53.1-88.8 %)",
+        "within_1000_mdv4": "16/20 (80.0 %, Wilson 95 % 58.4-91.9 %)",
+        "within_200_ordinary": "3/20 (15.0 %, Wilson 95 % 5.2-36.0 %)",
+        "median_symmetric_m": {
+          "city_centroid": 8937.0,
+          "ordinary": 8391.4,
+          "metro_dense_v4": 76.8
+        },
+        "vs_ordinary_10pct_band": {
+          "better": 14,
+          "worse": 4,
+          "tie": 2,
+          "sign_test_one_sided_p": 0.015442,
+          "wilcoxon_log_ratio_one_sided_p": 0.000508
+        },
+        "selective_calibration_tau_0_162": "AUROC = 0.912 for <= 200 m (0.844 for <= 1000 m); 11/13 clips with track_sim_median >= 0.162 achieved <= 200 m and 12/13 achieved <= 1000 m",
+        "T8_no_harm": "holds: 0 losses across 200 m (all three ordinary hits stayed <= 61 m: Brisbane 5.2 -> 5.4 m, Minneapolis 57.7 -> 33.3 m, Sapporo 13.9 -> 61.0 m)",
+        "T8_blind_benefit": "holds: +10 gains / 0 losses across 200 m (13/20 vs 3/20, exact one-sided McNemar p = 0.000977 < 0.001)",
+        "pooled_blind_test7_test8_n40": "25/40 (62.5 %, Wilson 95 % 47.0-75.8 %) <= 200 m, 32/40 (80.0 %) <= 1000 m, median 52.5 m vs 5/40 (12.5 %, median 6224.9 m) ordinary (+20/-0, exact one-sided McNemar p = 9.54e-7; Wilcoxon p = 5.82e-8)",
+        "pooled_all86": "78/86 (90.7 %, Wilson 95 % 82.7-95.2 %) <= 200 m across 80 distinct cities, 81/86 (94.2 %) <= 1000 m, median 33.4 m vs 17/85 (20.0 %, median 3773.3 m) ordinary (+60/-0, McNemar p = 8.67e-19)",
+        "report": "docs/heldout_test8_2026-12.md",
+        "json": "docs/heldout_test8_2026-12.json"
       }
     },
     "metro_dense_v4_all66_2026_12": {

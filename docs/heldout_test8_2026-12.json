@@ -1,0 +1,634 @@
+{
+  "schema": "heldout-test8-v1",
+  "date": "2026-12-16",
+  "commit": "d2157fe2db",
+  "monocular_osm_tree": "e73bed934d8693b2dc15704c264c58386d277aa3",
+  "dirty": false,
+  "preregistration_commit": "2bb296cc0dc0c447e1ab19239ef266f9d38da60c",
+  "selection_sha256": "ab208e7b24e2a45a0b059c9422730a5984a075b394d75b40cd3435f7d610747d",
+  "n_clips": 20,
+  "summary": {
+    "within_25_m": {
+      "mdv4": 5,
+      "ordinary": 2,
+      "wilson_95_pct": [
+        11.2,
+        46.9
+      ],
+      "mcnemar_p": 0.1875
+    },
+    "within_50_m": {
+      "mdv4": 9,
+      "ordinary": 2,
+      "wilson_95_pct": [
+        25.8,
+        65.8
+      ],
+      "mcnemar_p": 0.019531
+    },
+    "within_100_m": {
+      "mdv4": 13,
+      "ordinary": 3,
+      "wilson_95_pct": [
+        43.3,
+        81.9
+      ],
+      "mcnemar_p": 0.000977
+    },
+    "within_200_m": {
+      "mdv4": 13,
+      "ordinary": 3,
+      "wilson_95_pct": [
+        43.3,
+        81.9
+      ],
+      "ordinary_wilson_95_pct": [
+        5.2,
+        36.0
+      ],
+      "gains": 10,
+      "losses": 0,
+      "mcnemar_p": 0.000977
+    },
+    "within_250_m": {
+      "mdv4": 14,
+      "ordinary": 3,
+      "wilson_95_pct": [
+        48.1,
+        85.5
+      ],
+      "mcnemar_p": 0.000488
+    },
+    "within_500_m": {
+      "mdv4": 15,
+      "ordinary": 5,
+      "wilson_95_pct": [
+        53.1,
+        88.8
+      ],
+      "mcnemar_p": 0.000977
+    },
+    "within_1000_m": {
+      "mdv4": 16,
+      "ordinary": 5,
+      "wilson_95_pct": [
+        58.4,
+        91.9
+      ],
+      "gains": 11,
+      "losses": 0,
+      "mcnemar_p": 0.000488
+    },
+    "median_symmetric_m": {
+      "city_centroid": 8937.0,
+      "ordinary": 8391.4,
+      "mdv4": 76.8
+    },
+    "vs_ordinary_10pct_band": {
+      "better": 14,
+      "worse": 4,
+      "tie": 2,
+      "sign_test_p": 0.015442,
+      "wilcoxon_log_ratio_p": 0.000508
+    },
+    "selective_auroc_200m": 0.9121,
+    "selective_auroc_1000m": 0.8438
+  },
+  "pooled_blind_test7_test8_n40": {
+    "n_clips": 40,
+    "within_25_m": {
+      "md": 15,
+      "ordinary": 3,
+      "mcnemar_p": 0.000916
+    },
+    "within_50_m": {
+      "md": 20,
+      "ordinary": 4,
+      "mcnemar_p": 7.25e-05
+    },
+    "within_100_m": {
+      "md": 24,
+      "ordinary": 5,
+      "gains": 19,
+      "losses": 0,
+      "mcnemar_p": 1.91e-06
+    },
+    "within_200_m": {
+      "md": 25,
+      "ordinary": 5,
+      "wilson_95_pct": [
+        47.0,
+        75.8
+      ],
+      "gains": 20,
+      "losses": 0,
+      "mcnemar_p": 9.54e-07
+    },
+    "within_1000_m": {
+      "md": 32,
+      "ordinary": 11,
+      "wilson_95_pct": [
+        65.2,
+        89.5
+      ],
+      "gains": 21,
+      "losses": 0,
+      "mcnemar_p": 4.77e-07
+    },
+    "median_symmetric_m": {
+      "city_centroid": 8908.8,
+      "ordinary": 6224.9,
+      "md": 52.5
+    },
+    "vs_ordinary_10pct_band": {
+      "better": 31,
+      "worse": 5,
+      "tie": 4,
+      "sign_test_p": 6.46e-06,
+      "wilcoxon_log_ratio_p": 5.82e-08
+    }
+  },
+  "pooled_all86": {
+    "n_clips": 86,
+    "n_distinct_cities": 80,
+    "within_200_m": 78,
+    "within_200_pct": 90.7,
+    "within_200_wilson_95_pct": [
+      82.7,
+      95.2
+    ],
+    "within_100_m": 65,
+    "within_50_m": 52,
+    "within_25_m": 35,
+    "within_1000_m": 81,
+    "median_m": 33.4,
+    "ordinary_n_paired": 85,
+    "ordinary_within_200_m": 17,
+    "ordinary_median_m": 3773.3,
+    "vs_ordinary_gains": 60,
+    "vs_ordinary_losses": 0,
+    "vs_ordinary_mcnemar_p": 8.673617379884035e-19
+  },
+  "clips": [
+    {
+      "id": "overlay_1wjZTkT-Esc",
+      "split": "test8",
+      "city": "Brisbane, Australia",
+      "region": "Oceania",
+      "gt_latlon": [
+        -27.4745,
+        153.12194
+      ],
+      "gt_dist_from_city_km": [
+        7.9,
+        10.5
+      ],
+      "city_centroid_m": 8745.8,
+      "ordinary_m": 5.2,
+      "mdv4_m": 5.4,
+      "mdv4_gt_to_pred_m": 5.6,
+      "mdv4_pred_to_gt_m": 5.1,
+      "mdv4_start_m": 42.2,
+      "track_sim_median": 0.2303,
+      "kept": "pass-2-corridor",
+      "wall_s": 995.1
+    },
+    {
+      "id": "overlay_se4I9stEis0",
+      "split": "test8",
+      "city": "Tauranga, New Zealand",
+      "region": "Oceania",
+      "gt_latlon": [
+        -37.62489,
+        175.95462
+      ],
+      "gt_dist_from_city_km": [
+        19.1,
+        20.7
+      ],
+      "city_centroid_m": 19499.5,
+      "ordinary_m": 23116.7,
+      "mdv4_m": 7.2,
+      "mdv4_gt_to_pred_m": 8.9,
+      "mdv4_pred_to_gt_m": 5.5,
+      "mdv4_start_m": 86.1,
+      "track_sim_median": 0.3462,
+      "kept": "pass-2-corridor",
+      "wall_s": 743.7
+    },
+    {
+      "id": "overlay_UvPiqbkDTbE",
+      "split": "test8",
+      "city": "Washington, D.C., USA",
+      "region": "North America",
+      "gt_latlon": [
+        38.88199,
+        -77.01007
+      ],
+      "gt_dist_from_city_km": [
+        1.6,
+        5.6
+      ],
+      "city_centroid_m": 2446.1,
+      "ordinary_m": 452.5,
+      "mdv4_m": 13.1,
+      "mdv4_gt_to_pred_m": 12.2,
+      "mdv4_pred_to_gt_m": 14.1,
+      "mdv4_start_m": 24.3,
+      "track_sim_median": 0.2604,
+      "kept": "semimarkov-horizon-corridor",
+      "wall_s": 3644.4
+    },
+    {
+      "id": "overlay_qjZT4JKaIaM",
+      "split": "test8",
+      "city": "Los Angeles, California, USA",
+      "region": "North America",
+      "gt_latlon": [
+        34.0907,
+        -118.39136
+      ],
+      "gt_dist_from_city_km": [
+        13.1,
+        15.8
+      ],
+      "city_centroid_m": 13748.5,
+      "ordinary_m": 9309.9,
+      "mdv4_m": 18.5,
+      "mdv4_gt_to_pred_m": 28.7,
+      "mdv4_pred_to_gt_m": 8.4,
+      "mdv4_start_m": 305.4,
+      "track_sim_median": 0.1993,
+      "kept": "semimarkov-horizon-corridor",
+      "wall_s": 649.9
+    },
+    {
+      "id": "overlay_kaQg4b_VtTo",
+      "split": "test8",
+      "city": "Durban, South Africa",
+      "region": "Middle East & Africa",
+      "gt_latlon": [
+        -29.7594,
+        31.0134
+      ],
+      "gt_dist_from_city_km": [
+        6.3,
+        16.3
+      ],
+      "city_centroid_m": 8790.3,
+      "ordinary_m": 7848.8,
+      "mdv4_m": 22.1,
+      "mdv4_gt_to_pred_m": 24.4,
+      "mdv4_pred_to_gt_m": 19.9,
+      "mdv4_start_m": 265.5,
+      "track_sim_median": 0.1326,
+      "kept": "pass-2-corridor",
+      "wall_s": 1853.6
+    },
+    {
+      "id": "overlay_7fA_vyT_c60",
+      "split": "test8",
+      "city": "Hamilton, New Zealand",
+      "region": "Oceania",
+      "gt_latlon": [
+        -37.56364,
+        175.19007
+      ],
+      "gt_dist_from_city_km": [
+        19.7,
+        33.6
+      ],
+      "city_centroid_m": 23122.9,
+      "ordinary_m": 14080.3,
+      "mdv4_m": 29.5,
+      "mdv4_gt_to_pred_m": 37.3,
+      "mdv4_pred_to_gt_m": 21.7,
+      "mdv4_start_m": 216.1,
+      "track_sim_median": 0.3016,
+      "kept": "pass-2-corridor",
+      "wall_s": 1549.6
+    },
+    {
+      "id": "overlay_YIm8G1LVtFs",
+      "split": "test8",
+      "city": "Minneapolis, Minnesota, USA",
+      "region": "North America",
+      "gt_latlon": [
+        44.97751,
+        -93.27033
+      ],
+      "gt_dist_from_city_km": [
+        0.1,
+        1.9
+      ],
+      "city_centroid_m": 335.4,
+      "ordinary_m": 57.7,
+      "mdv4_m": 33.3,
+      "mdv4_gt_to_pred_m": 31.7,
+      "mdv4_pred_to_gt_m": 35.0,
+      "mdv4_start_m": 108.3,
+      "track_sim_median": 0.2252,
+      "kept": "pass-2-corridor",
+      "wall_s": 1608.3
+    },
+    {
+      "id": "overlay_mlsbG3OFUNY",
+      "split": "test8",
+      "city": "Jakarta, Indonesia",
+      "region": "Asia",
+      "gt_latlon": [
+        -6.24252,
+        106.8403
+      ],
+      "gt_dist_from_city_km": [
+        5.6,
+        9.6
+      ],
+      "city_centroid_m": 6600.3,
+      "ordinary_m": 321.4,
+      "mdv4_m": 33.5,
+      "mdv4_gt_to_pred_m": 49.1,
+      "mdv4_pred_to_gt_m": 17.8,
+      "mdv4_start_m": 271.0,
+      "track_sim_median": 0.1612,
+      "kept": "pass-2-corridor",
+      "wall_s": 4287.8
+    },
+    {
+      "id": "overlay_RNiWQVxRHU8",
+      "split": "test8",
+      "city": "Wellington, New Zealand",
+      "region": "Oceania",
+      "gt_latlon": [
+        -41.10784,
+        175.25752
+      ],
+      "gt_dist_from_city_km": [
+        41.6,
+        49.7
+      ],
+      "city_centroid_m": 43432.8,
+      "ordinary_m": 41870.6,
+      "mdv4_m": 43.8,
+      "mdv4_gt_to_pred_m": 42.8,
+      "mdv4_pred_to_gt_m": 44.7,
+      "mdv4_start_m": 2.8,
+      "track_sim_median": 0.2946,
+      "kept": "pass-2-corridor",
+      "wall_s": 1700.7
+    },
+    {
+      "id": "overlay_uPgvsv75cyw",
+      "split": "test8",
+      "city": "Sapporo, Japan",
+      "region": "Asia",
+      "gt_latlon": [
+        43.0295,
+        141.35669
+      ],
+      "gt_dist_from_city_km": [
+        1.6,
+        3.6
+      ],
+      "city_centroid_m": 2337.5,
+      "ordinary_m": 13.9,
+      "mdv4_m": 61.0,
+      "mdv4_gt_to_pred_m": 48.8,
+      "mdv4_pred_to_gt_m": 73.3,
+      "mdv4_start_m": 266.6,
+      "track_sim_median": 0.1887,
+      "kept": "pass-2-corridor",
+      "wall_s": 2714.8
+    },
+    {
+      "id": "overlay_73cGTjIXEVM",
+      "split": "test8",
+      "city": "Osaka, Japan",
+      "region": "Asia",
+      "gt_latlon": [
+        34.66275,
+        135.46587
+      ],
+      "gt_dist_from_city_km": [
+        3.4,
+        4.7
+      ],
+      "city_centroid_m": 3801.8,
+      "ordinary_m": 8933.9,
+      "mdv4_m": 92.7,
+      "mdv4_gt_to_pred_m": 88.4,
+      "mdv4_pred_to_gt_m": 97.0,
+      "mdv4_start_m": 60.8,
+      "track_sim_median": 0.1851,
+      "kept": "pass-2-corridor+carriageway-extrapolation",
+      "wall_s": 960.4
+    },
+    {
+      "id": "overlay_jMOo_JieVEs",
+      "split": "test8",
+      "city": "Izmir, Turkey",
+      "region": "Middle East & Africa",
+      "gt_latlon": [
+        38.49669,
+        27.08109
+      ],
+      "gt_dist_from_city_km": [
+        8.5,
+        11.1
+      ],
+      "city_centroid_m": 9083.7,
+      "ordinary_m": 11630.1,
+      "mdv4_m": 93.2,
+      "mdv4_gt_to_pred_m": 116.0,
+      "mdv4_pred_to_gt_m": 70.4,
+      "mdv4_start_m": 562.8,
+      "track_sim_median": 0.2189,
+      "kept": "pass-2-corridor",
+      "wall_s": 1571.7
+    },
+    {
+      "id": "overlay_5GcDRjrOiZ4",
+      "split": "test8",
+      "city": "Dunedin, New Zealand",
+      "region": "Oceania",
+      "gt_latlon": [
+        -45.62374,
+        170.62663
+      ],
+      "gt_dist_from_city_km": [
+        23.0,
+        33.3
+      ],
+      "city_centroid_m": 26158.2,
+      "ordinary_m": 26391.4,
+      "mdv4_m": 93.8,
+      "mdv4_gt_to_pred_m": 92.9,
+      "mdv4_pred_to_gt_m": 94.7,
+      "mdv4_start_m": 1246.6,
+      "track_sim_median": 0.2381,
+      "kept": "pass-2-corridor+carriageway-extrapolation",
+      "wall_s": 1148.4
+    },
+    {
+      "id": "overlay_MdO9WCvtEWg",
+      "split": "test8",
+      "city": "Lima, Peru",
+      "region": "Latin America",
+      "gt_latlon": [
+        -12.0536,
+        -77.0244
+      ],
+      "gt_dist_from_city_km": [
+        1.1,
+        1.9
+      ],
+      "city_centroid_m": 1212.6,
+      "ordinary_m": 5597.7,
+      "mdv4_m": 212.5,
+      "mdv4_gt_to_pred_m": 51.3,
+      "mdv4_pred_to_gt_m": 373.7,
+      "mdv4_start_m": 69.7,
+      "track_sim_median": 0.1641,
+      "kept": "pass-2-corridor",
+      "wall_s": 781.6
+    },
+    {
+      "id": "overlay_RJUz8uQvBLo",
+      "split": "test8",
+      "city": "Antalya, Turkey",
+      "region": "Middle East & Africa",
+      "gt_latlon": [
+        36.9338,
+        30.8114
+      ],
+      "gt_dist_from_city_km": [
+        9.2,
+        14.7
+      ],
+      "city_centroid_m": 10400.7,
+      "ordinary_m": 7300.6,
+      "mdv4_m": 412.3,
+      "mdv4_gt_to_pred_m": 651.1,
+      "mdv4_pred_to_gt_m": 173.5,
+      "mdv4_start_m": 1837.6,
+      "track_sim_median": 0.1452,
+      "kept": "pass-2-corridor",
+      "wall_s": 1656.0
+    },
+    {
+      "id": "overlay_JAlCmdL3u0U",
+      "split": "test8",
+      "city": "Riyadh, Saudi Arabia",
+      "region": "Middle East & Africa",
+      "gt_latlon": [
+        24.7153,
+        46.631
+      ],
+      "gt_dist_from_city_km": [
+        10.4,
+        14.1
+      ],
+      "city_centroid_m": 11408.4,
+      "ordinary_m": 13455.8,
+      "mdv4_m": 566.8,
+      "mdv4_gt_to_pred_m": 897.0,
+      "mdv4_pred_to_gt_m": 236.5,
+      "mdv4_start_m": 4451.8,
+      "track_sim_median": 0.1329,
+      "kept": "pass-2-corridor",
+      "wall_s": 1621.2
+    },
+    {
+      "id": "overlay_uz2eh33l0XU",
+      "split": "test8",
+      "city": "Townsville, Australia",
+      "region": "Oceania",
+      "gt_latlon": [
+        -19.28925,
+        146.76147
+      ],
+      "gt_dist_from_city_km": [
+        7.3,
+        8.2
+      ],
+      "city_centroid_m": 7465.0,
+      "ordinary_m": 4706.1,
+      "mdv4_m": 6505.5,
+      "mdv4_gt_to_pred_m": 6658.3,
+      "mdv4_pred_to_gt_m": 6352.8,
+      "mdv4_start_m": 6718.3,
+      "track_sim_median": 0.1483,
+      "kept": "semimarkov-horizon-corridor",
+      "wall_s": 1378.6
+    },
+    {
+      "id": "overlay_duiar44g2Sk",
+      "split": "test8",
+      "city": "Lisbon, Portugal",
+      "region": "Europe",
+      "gt_latlon": [
+        38.6724,
+        -9.17661
+      ],
+      "gt_dist_from_city_km": [
+        4.8,
+        6.4
+      ],
+      "city_centroid_m": 5106.1,
+      "ordinary_m": 3773.3,
+      "mdv4_m": 7701.2,
+      "mdv4_gt_to_pred_m": 7750.0,
+      "mdv4_pred_to_gt_m": 7652.5,
+      "mdv4_start_m": 7956.2,
+      "track_sim_median": 0.1684,
+      "kept": "pass-2-corridor",
+      "wall_s": 912.7
+    },
+    {
+      "id": "overlay_4HIs4fWT3ZI",
+      "split": "test8",
+      "city": "Mumbai, India",
+      "region": "Asia",
+      "gt_latlon": [
+        18.9367,
+        73.0328
+      ],
+      "gt_dist_from_city_km": [
+        21.0,
+        21.7
+      ],
+      "city_centroid_m": 21169.2,
+      "ordinary_m": 19557.7,
+      "mdv4_m": 18239.9,
+      "mdv4_gt_to_pred_m": 18263.0,
+      "mdv4_pred_to_gt_m": 18216.7,
+      "mdv4_start_m": 18160.8,
+      "track_sim_median": 0.1417,
+      "kept": "pass-2-corridor",
+      "wall_s": 2075.7
+    },
+    {
+      "id": "overlay_0-2FddJzvCw",
+      "split": "test8",
+      "city": "Ankara, Turkey",
+      "region": "Middle East & Africa",
+      "gt_latlon": [
+        39.9635,
+        32.681
+      ],
+      "gt_dist_from_city_km": [
+        14.1,
+        19.1
+      ],
+      "city_centroid_m": 15078.3,
+      "ordinary_m": 9289.2,
+      "mdv4_m": 23728.9,
+      "mdv4_gt_to_pred_m": 24187.0,
+      "mdv4_pred_to_gt_m": 23270.8,
+      "mdv4_start_m": 26911.5,
+      "track_sim_median": 0.1276,
+      "kept": "seed-corridor (low-cosine recovery)",
+      "wall_s": 2175.0
+    }
+  ]
+}

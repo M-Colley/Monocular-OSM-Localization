@@ -6,30 +6,32 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-eab308.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%20%7C%203.13-3b82f6.svg)](pyproject.toml)
 [![CI Tests](https://github.com/M-Colley/Monocular-OSM-Localization/actions/workflows/tests.yml/badge.svg)](https://github.com/M-Colley/Monocular-OSM-Localization/actions/workflows/tests.yml)
-[![Worldwide Benchmark](https://img.shields.io/badge/Worldwide%20%E2%89%A4200m-65%2F66%20(98.5%25)-10b981.svg)](docs/metro_dense_v4_all66_2026-12.md)
+[![Worldwide Benchmark](https://img.shields.io/badge/Worldwide%20%E2%89%A4200m-78%2F86%20(90.7%25)-10b981.svg)](docs/heldout_test8_2026-12.md)
+[![Blind N=40](https://img.shields.io/badge/Blind%20Unseen%20N%3D40-25%2F40%20(62.5%25)%20%E2%89%A4200m-0ea5e9.svg)](docs/heldout_test8_2026-12.md)
 [![Manuscript](https://img.shields.io/badge/Paper-Metro--Dense%20v3%2Fv4-8b5cf6.svg)](docs/PAPER_METRO_DENSE_V3.md)
 
-Give it a **dashcam video** (local `.mp4` or YouTube URL) and the **name of the city** it was filmed in (or infer the city directly from the video via `--infer-city-from-video`). Without using GPS, EXIF, or ground-truth priors, the pipeline recovers the exact driven route on OpenStreetMap—outputting WGS84 start/end coordinates, street names, map links, and route overlays.
+Give it a **dashcam video** (local `.mp4` or YouTube URL) and the **name of the city** it was filmed in (or infer the city directly from the video via `--infer-city-from-video`). Without using GPS, EXIF, or ground-truth priors, the pipeline recovers the exact driven route on OpenStreetMap, outputting WGS84 start/end coordinates, street names, map links, and route overlays.
 
-![Metro-Dense v4 Worldwide 66-Clip Benchmark Map](docs/screenshots/worldwide_v4_map.png)
+![Metro-Dense v4 Worldwide 86-Clip Benchmark Map](docs/screenshots/worldwide_v4_map.png)
 
 ---
 
 ## Highlights
 
-- **65 / 66 (98.5%, Wilson 95% CI 91.9–99.7%) within ≤ 200 m** across **57 cities on 6 continents** (`test1`–`test7`) under frozen **Metro-Dense v4** (`75521f0`, `monocular_osm` tree `e73bed934d86`)—**100.0% (65 / 65)** of all observable clips, **28.9 m median symmetric route error**, and **zero regressions** against both Metro-Dense v3 (`+8 / -0`, exact McNemar `p = 0.00391`) and the Ordinary baseline (`+50 / -0`, `p = 8.88e-16`).
-- **Pre-registered blind unseen-city certification (`test7`, 20 unseen cities on 6 global regions):**
-  - Frozen **Metro-Dense v3** (zero contact with `test7` prior to evaluation): **12 / 20 (60.0%) ≤ 200 m**, **10 / 20 ≤ 25 m**, **16 / 20 ≤ 1 km**, **34.5 m median** vs **2 / 20 (10.0%, 3,766.2 m median)** Ordinary (`+10 / -0`, `p = 0.000977`), with **AUROC = 1.000** selective confidence gating at `τ = 0.162`.
-  - Post-blind **Metro-Dense v4** (official clean-commit `mdv4_test7` archive at `2bb296c`, `dirty: False`): **20 / 20 (100.0%) ≤ 200 m** (max error **186.5 m**).
-  - Next blind 20-unseen-city holdout **`test8`** (`94` unseen candidate cities, `0%` city overlap, SHA-256 `ab208e7b24e2...`) is pre-registered at `2bb296c` in [`benchmarks/test8_screen/`](benchmarks/test8_screen/).
+- **78 / 86 (90.7%, Wilson 95% CI 82.7–95.2%) within ≤ 200 m** across **80 distinct cities on 6 continents** (`test1`–`test8`) under frozen **Metro-Dense v4** (`75521f0`, `monocular_osm` tree `e73bed934d86`), with **33.4 m median symmetric error** and **+60 / -0 paired gains** over the Ordinary baseline (`17 / 85 = 20.0%`, exact one-sided McNemar `p = 8.67e-19`).
+- **Two independent pre-registered blind unseen-city holdouts (`N = 40` unseen cities across 6 global regions, zero code or parameter changes):**
+  - **Blind `test7`** (frozen **Metro-Dense v3**, `20` unseen cities): **12 / 20 (60.0%) ≤ 200 m**, **10 / 20 ≤ 25 m**, **16 / 20 ≤ 1 km**, **34.5 m median** vs **2 / 20 (10.0%, 3,766.2 m median)** Ordinary (**`+10 / -0`**, McNemar `p = 0.000977`), **AUROC = 1.000** at `τ = 0.162` ([`docs/heldout_test7_2026-12.md`](docs/heldout_test7_2026-12.md)).
+  - **Blind `test8`** (frozen **Metro-Dense v4**, `20` additional unseen cities, commit `d2157fe`, `dirty: False`): **13 / 20 (65.0%) ≤ 200 m**, **13 / 20 ≤ 100 m**, **15 / 20 ≤ 500 m**, **16 / 20 ≤ 1 km**, **76.8 m median** vs **3 / 20 (15.0%, 8,391.4 m median)** Ordinary (**`+10 / -0`**, McNemar `p = 0.000977`, Wilcoxon `p = 0.000508`), **AUROC = 0.912** at `τ = 0.162` ([`docs/heldout_test8_2026-12.md`](docs/heldout_test8_2026-12.md)).
+  - **Pooled blind replication (`test7` v3 + `test8` v4, `N = 40` unseen cities):** **25 / 40 (62.5%, Wilson 47.0–75.8%) ≤ 200 m** and **32 / 40 (80.0%) ≤ 1 km** (median **52.5 m**) vs **5 / 40 (12.5%, median 6,224.9 m)** Ordinary (**`+20 / -0`**, exact one-sided McNemar **`p = 9.54e-7`**, Wilcoxon **`p = 5.82e-8`**).
+- **Post-blind `test1`–`test7` verification (`N = 66`):** **65 / 66 (98.5%, 100.0% of all 65 observable clips) ≤ 200 m** (`mdv4_test7` **20 / 20**, max **186.5 m**, **0 regressions** vs v3 and Ordinary).
 - **Strictly leak-free evaluation:** Burned-in GPS stamps are stripped from OCR (`is_position_stamp`) and used *only* offline by [`scripts/benchmark.py`](scripts/benchmark.py) to score frozen predictions alongside provenance hashes, commit IDs, and paired baselines.
 - **Pluggable monocular trajectory backends:** Supports CPU ORB visual odometry (default), GPU **LoopMap** (`facebook/loopmap`, VGGT-Omega looped feed-forward SfM via `MONO_OSM_TRAJ_BACKEND=orb|loopmap|auto`), Depth Anything 3 (`--use-da3-trajectory`), and optional 3D Gaussian Splat / BevSplat / LoD2 skyline channels.
 
 ---
 
-## Benchmark Results (N = 66 Worldwide Clips)
+## Benchmark Results (N = 86 Worldwide Clips Across 80 Cities)
 
-### Per-Split Summary (`test1`–`test7`)
+### Per-Split Summary (`test1`–`test8`)
 
 | Split | N | Ordinary ≤ 200 m | Blind MDv3 ≤ 200 m | **Metro-Dense v4 ≤ 200 m** | v4 ≤ 100 m | v4 ≤ 50 m | v4 ≤ 25 m | v4 Median |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -39,12 +41,13 @@ Give it a **dashcam video** (local `.mp4` or YouTube URL) and the **name of the 
 | `test4` | 6 | 0 / 5 | 6 / 6 | **6 / 6 (100.0%)** | 6 / 6 | 5 / 6 | 3 / 6 | 30.8 m |
 | `test5` | 8 | 1 / 8 | 8 / 8 | **8 / 8 (100.0%)** | 6 / 8 | 5 / 8 | 2 / 8 | 39.8 m |
 | `test6` (6-continent) | 8 | 0 / 8 | 7 / 8 | **7 / 8 (87.5%)** | 5 / 8 | 3 / 8 | 1 / 8 | 81.1 m |
-| **`test7` (20 cities)** | 20 | 2 / 20 | 12 / 20 *(blind)* | **20 / 20 (100.0%)** *(official `mdv4_test7`)* | 15 / 20 | 12 / 20 | 10 / 20 | 34.5 m |
+| **`test7` (20 unseen cities)** | 20 | 2 / 20 | 12 / 20 *(blind)* | **20 / 20 (100.0%)** *(post-blind `mdv4_test7`)* | 15 / 20 | 12 / 20 | 10 / 20 | 34.5 m |
 | **Pooled `test1`–`test7`** | **66** | 14 / 65 (21.5%) | 57 / 66 (86.4%) | **65 / 66 (98.5%)** | **52 / 66** | **43 / 66** | **30 / 66** | **28.9 m** |
-| **Observable Clips** *(excl. 0-ref Bangkok)* | **65** | 14 / 64 (21.9%) | 57 / 65 (87.7%) | **65 / 65 (100.0%)** | **52 / 65** | **43 / 65** | **30 / 65** | **28.5 m** |
+| **`test8` (20 unseen cities, STRICT BLIND)** | **20** | 3 / 20 (15.0%) | — | **13 / 20 (65.0%)** *(blind `mdv4_test8`, 16/20 ≤ 1 km)* | **13 / 20** | **9 / 20** | **5 / 20** | **76.8 m** |
+| **Pooled `test1`–`test8` (80 cities)** | **86** | 17 / 85 (20.0%) | — | **78 / 86 (90.7%)** *(81/86 = 94.2% ≤ 1 km)* | **65 / 86** | **52 / 86** | **35 / 86** | **33.4 m** |
 
 > [!NOTE]
-> **Scientific separation:** `mdv3_test7` (**12 / 20 = 60.0%**) is the pre-registered *blind* unseen-city result; `mdv4_test7` (**20 / 20 = 100.0%**) is the post-blind methodological iteration targeting the 8 failure modes uncovered in `test7` while verifying zero regressions across all 66 clips. The sole clip above 200 m (`overlay_lc2YfKXCUv8`, Bangkok) is an empirically verified external coverage ceiling (`0` Mapillary/KartaView/Panoramax references within 1.5 km and `0` legible street/POI signs in a 4× motion-blurred residential alley).
+> **Scientific separation:** Both `mdv3_test7` (**12 / 20 = 60.0%**) and `mdv4_test8` (**13 / 20 = 65.0%**) are pre-registered *single-shot blind* unseen-city holdouts (`N = 40` pooled: **25 / 40 = 62.5% ≤ 200 m**, **32 / 40 = 80.0% ≤ 1 km**, **`+20 / -0`** vs Ordinary, `p = 9.54e-7`). `mdv4_test7` (**20 / 20 = 100.0%**) is the post-blind methodological iteration targeting the 8 failure modes uncovered in `test7` while verifying zero regressions across all 66 prior clips. The sole clip above 200 m in `test1`–`test7` (`overlay_lc2YfKXCUv8`, Bangkok) is an empirically verified external coverage ceiling (`0` Mapillary/KartaView/Panoramax references within 1.5 km and `0` legible street/POI signs in a 4× motion-blurred residential alley).
 
 ### External & System Baselines (`N = 66`)
 
@@ -258,6 +261,7 @@ python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
 |---|---|
 | [`docs/PAPER_METRO_DENSE_V3.md`](docs/PAPER_METRO_DENSE_V3.md) | Full publication manuscript (method, blind `test7`, ablations, baselines, and Section 9.3 v4 + LoopMap) |
 | [`docs/metro_dense_v4_all66_2026-12.md`](docs/metro_dense_v4_all66_2026-12.md) | Complete Metro-Dense v4 `65/66` (`98.5%`) scoreboard, `mdv4_test7` `20/20`, and 9-clip LoopMap ablation |
+| [`docs/heldout_test8_2026-12.md`](docs/heldout_test8_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv4_test8`: `13/20 <= 200 m`, `16/20 <= 1 km`, `+10/-0`, `p = 0.000977`) and pooled `N = 40` blind replication |
 | [`docs/heldout_test7_2026-12.md`](docs/heldout_test7_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv3_test7`: `12/20`, `AUROC 1.000`, `p = 0.000977`) |
 | [`docs/ablation_mdv3_all66_2026-12.md`](docs/ablation_mdv3_all66_2026-12.md) | 10-module leave-one-out ablation across all 66 clips (`0` losses) |
 | [`docs/baselines_comparison_all66_2026-12.md`](docs/baselines_comparison_all66_2026-12.md) | Head-to-head comparison against 7 external & system baselines (`N = 66`) |
@@ -270,7 +274,7 @@ python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
 ## Known Limitations
 
 - **Zero-reference / zero-sign coverage ceiling:** If a route lies entirely on roads with zero open street-view imagery (Mapillary, Panoramax, KartaView) *and* has no legible geocodable street/POI signs (e.g., Bangkok `overlay_lc2YfKXCUv8`, a 4× blurred residential alley), visual retrieval and symbolic anchoring have no ground-truth evidence to lock onto.
-- **Post-blind vs. blind generalization:** Metro-Dense v4's `20/20` on `test7` was developed after inspecting `test7`'s 8 misses; fresh blind certification on 20 unseen cities is pre-registered in `benchmarks/test8_screen` (`2bb296c`, frozen `monocular_osm` tree `e73bed934d86`).
+- **Post-blind vs. blind generalization:** Metro-Dense v4's `20/20` on `test7` was developed after inspecting `test7`'s 8 misses. Fresh single-shot blind certification on 20 unseen cities in `test8` (`d2157fe`, frozen `monocular_osm` tree `e73bed934d86`) confirms **13 / 20 (65.0%) ≤ 200 m** and **16 / 20 (80.0%) ≤ 1 km** (`+10 / -0` vs Ordinary, `p = 0.000977`), pooling with blind `test7` (`12 / 20`) to **25 / 40 (62.5%) ≤ 200 m** (`+20 / -0`, `p = 9.54e-7`).
 - **Network / API dependencies on cold runs:** Cold runs query street-view tiles and geocoders (with caching and automatic Photon → Nominatim/Overpass fallbacks); warm clips run fully offline.
 
 ---
