@@ -6,13 +6,14 @@ This repository provides a modular benchmark registry in [`monocular_osm/compone
 
 | Task | Short Alias | Built-in Backends | Default | Direct CLI Flag | Protocol Contract |
 |---|---|---|---|---|---|
-| `ocr` | `ocr_engine` | `rapidocr`, `easyocr`, `none` | `rapidocr` | `--ocr-engine` | `factory(languages, use_gpu) -> OcrReader` with `.readtext(bgr) -> list[(poly, text, conf)]` |
+| `ocr` | `ocr_engine` | `rapidocr`, `easyocr`, `none`, `rapidocr_sharp`, `paddleocr`, `qwen_vl` | `rapidocr` | `--ocr-engine` | `factory(languages, use_gpu) -> OcrReader` with `.readtext(bgr) -> list[(poly, text, conf)]` |
 | `trajectory` | `traj`, `vo` | `orb`, `loopmap`, `da3`, `auto` | `orb` | `--traj-backend` | `fn(video_path, start_sec, end_sec, **kw) -> (xz[N,2], timestamps[N]) \| None` |
 | `vpr_backbone` | `vpr`, `backbone` | `megaloc`, `eigenplaces` | `megaloc` | `--vpr-backbone` | `factory(device) -> nn.Module` mapping `[B,3,H,W]` tensors to `[B,D]` descriptors |
 | `ref_provider` | `source`, `vpr_source` | `mapillary`, `kartaview`, `panoramax`, `union` | `mapillary` | `--vpr-source` | `fn(center, radius_m, cache_dir, cap, token, *, spatial_dedup_m) -> list[dict]` |
-| `sequence_decoder` | `decoder` | `viterbi`, `argmax` | `viterbi` | `--sequence-decoder` | `fn(sims[Q,R], ref_latlon[R,2], dt_s) -> int32[Q]` |
+| `sequence_decoder` | `decoder` | `viterbi`, `argmax`, `viterbi_kinematic`, `safevpr_rerank` | `viterbi` | `--sequence-decoder` | `fn(sims[Q,R], ref_latlon[R,2], dt_s) -> int32[Q]` |
 | `plate_reader` | `plate` | `fast_alpr`, `none` | `fast_alpr` | `--plate-backend` | `fn(video_path, **kw) -> PlateAnchor \| None` |
 | `geocoder` | `geocode` | `nominatim`, `offline` | `nominatim` | `--geocoder-backend` | `fn(query: str) -> dict \| (lat, lon) \| None` |
+| `zero_ref_fallback` | `fallback`, `zero_ref` | `none`, `graph_crossview` | `none` | `--zero-ref-fallback` | `fn(video_path, city, city_center, data_dir, **kw) -> (latlon[Q,2], conf[Q], diag) \| None` |
 
 Inspect live registered components from either the pipeline CLI or the benchmark CLI:
 

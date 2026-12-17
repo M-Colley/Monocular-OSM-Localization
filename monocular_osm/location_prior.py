@@ -20,13 +20,20 @@ import re
 
 from .geo import geodesic_distance_m
 
-__all__ = ["resolve_coarse_prior", "resolve_retrieval_regions", "extract_place_candidates"]
+__all__ = [
+    "resolve_coarse_prior",
+    "resolve_retrieval_regions",
+    "extract_place_candidates",
+    "fetch_metro_bbox",
+]
 
 _CASED_PLACE = r"[A-ZÀ-ÖØ-ÞĀ-ŽͰ-ϿЀ-Я][A-Za-zÀ-ÖØ-öø-ÿĀ-žͰ-ϿЀ-я'’.-]*"
 # Exclude Japanese Hiragana grammatical particles (\u3040-\u309f: の, を, に, で, ます)
 # so Kanji/Katakana place nouns ('黒崎駅') are not glued into full sentences.
 _CJK_PLACE = r"(?:[\u30a0-\u30ff\u3400-\u9fff]{2,12}|[\uac00-\ud7af]{2,12})"
-_PLACE = rf"(?:{_CASED_PLACE}|{_CJK_PLACE})"
+# Non-Latin unicameral scripts: Thai, Arabic, and Devanagari (Indic).
+_UNICAMERAL_PLACE = r"(?:[\u0e00-\u0e7f]{2,24}|[\u0600-\u06ff]{2,20}|[\u0900-\u097f]{2,20})"
+_PLACE = rf"(?:{_CASED_PLACE}|{_CJK_PLACE}|{_UNICAMERAL_PLACE})"
 _PHRASE = rf"{_PLACE}(?:[ \-]{_PLACE}){{0,3}}"
 # split the text into route segments before scanning for place phrases
 _SEP = re.compile(
@@ -122,12 +129,19 @@ def extract_place_candidates(title: str | None, description: str | None,
             if not toks or not phrase:
                 continue
             has_cjk = any("\u3040" <= ch <= "\u9fff" or "\uac00" <= ch <= "\ud7af" for ch in phrase)
-            if (len(phrase) < 2 if has_cjk else len(phrase) < 3):
+            has_unicameral = any(
+                "\u0e00" <= ch <= "\u0e7f"
+                or "\u0600" <= ch <= "\u06ff"
+                or "\u0900" <= ch <= "\u097f"
+                for ch in phrase
+            )
+            min_ch = 2 if (has_cjk or has_unicameral) else 3
+            if len(phrase) < min_ch:
                 continue
             # keep only phrases with a SUBSTANTIVE token (non-generic, >=3
-            # chars, or >=2 CJK/Hangul chars) — drops "K Driving Tour", "Night Drive", etc.
+            # chars, or >=2 CJK/Hangul/Thai/Arabic/Devanagari chars).
             if not any(t.lower().strip(".'’-") not in _GENERIC
-                       and (len(t) >= 2 if has_cjk else len(t) >= 3)
+                       and (len(t) >= min_ch)
                        for t in toks):
                 continue
             if _emit(phrase):
@@ -224,6 +238,80 @@ def _nominatim_geocode(query: str):
         return hit
     _GEOCODE_MEMO[key] = None
     return None
+
+
+_METRO_BBOX_MEMO: dict[str, dict | None] = {}
+
+
+def fetch_metro_bbox(
+    city: str,
+    *,
+    cache_path: str | None = None,
+    max_radius_m: float = 45_000.0,
+) -> dict | None:
+    """Fetch and cache the administrative bounding box and radius (m) for ``city``.
+
+    Used by Pass-1b outer-ring expansion when Pass-1 abstains on sprawling
+    metropolitan areas whose road network extends beyond a fixed 20 km circle.
+    Returns ``{"south", "north", "west", "east", "center", "radius_m"}`` or ``None``.
+    """
+    import json
+    from pathlib import Path
+
+    key = str(city or "").strip().casefold()
+    if not key:
+        return None
+    if key in _METRO_BBOX_MEMO:
+        return _METRO_BBOX_MEMO[key]
+    cpath = Path(cache_path) if cache_path else None
+    if cpath is not None and cpath.is_file():
+        try:
+            blob = json.loads(cpath.read_text(encoding="utf-8"))
+            if isinstance(blob, dict) and key in blob:
+                _METRO_BBOX_MEMO[key] = blob[key]
+                return blob[key]
+        except Exception:
+            pass
+
+    from . import components as _comp
+    if _comp.get_active_component("geocoder", "nominatim") == "offline":
+        return None
+
+    items = _nominatim_jsonv2(city)
+    result = None
+    for item in items or ():
+        bb = item.get("boundingbox")
+        if not isinstance(bb, (list, tuple)) or len(bb) != 4:
+            continue
+        try:
+            south, north, west, east = (float(x) for x in bb)
+            clat = float(item.get("lat", 0.5 * (south + north)))
+            clon = float(item.get("lon", 0.5 * (west + east)))
+            corners = [(south, west), (south, east), (north, west), (north, east)]
+            rad = max(geodesic_distance_m(clat, clon, la, lo) for la, lo in corners)
+            result = {
+                "south": south,
+                "north": north,
+                "west": west,
+                "east": east,
+                "center": [clat, clon],
+                "radius_m": round(min(float(max_radius_m), max(10_000.0, float(rad))), 1),
+            }
+            break
+        except Exception:
+            continue
+    _METRO_BBOX_MEMO[key] = result
+    if cpath is not None and result is not None:
+        try:
+            existing = json.loads(cpath.read_text(encoding="utf-8")) if cpath.is_file() else {}
+            if not isinstance(existing, dict):
+                existing = {}
+            existing[key] = result
+            cpath.parent.mkdir(parents=True, exist_ok=True)
+            cpath.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+    return result
 
 
 def _default_geocode(query: str):

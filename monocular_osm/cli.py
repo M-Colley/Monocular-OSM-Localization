@@ -649,6 +649,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--geocoder-backend", default="nominatim",
                    help="Place-name geocoder backend for title/OCR priors (default "
                         "nominatim; built-ins: nominatim, offline, or any custom geocoder).")
+    p.add_argument("--zero-ref-fallback", default="none",
+                   help="Abstention-triggered zero-street-view fallback (default none; "
+                        "built-ins: none, graph_crossview, or any custom zero_ref_fallback).")
     p.add_argument("--component", action="append", default=[], metavar="TASK=BACKEND",
                    help="Swap a registered benchmark component by task name, repeatable "
                         "(for example --component ocr=easyocr --component trajectory=loopmap). "
@@ -818,6 +821,7 @@ def main() -> None:
     )
     plate_backend = comp_overrides.get("plate_reader", args.plate_backend)
     geocoder_backend = comp_overrides.get("geocoder", args.geocoder_backend)
+    zero_ref_fallback = comp_overrides.get("zero_ref_fallback", args.zero_ref_fallback)
     try:
         get_component("ocr", ocr_engine)
         if traj_backend is not None:
@@ -827,6 +831,7 @@ def main() -> None:
         get_component("sequence_decoder", vpr_decoder)
         get_component("plate_reader", plate_backend)
         get_component("geocoder", geocoder_backend)
+        get_component("zero_ref_fallback", zero_ref_fallback)
     except ValueError as error:
         p.error(str(error))
     vpr_viterbi = (not args.no_vpr_viterbi) and (vpr_decoder != "argmax")
@@ -1082,6 +1087,7 @@ def main() -> None:
             traj_backend=traj_backend,
             plate_backend=plate_backend,
             geocoder_backend=geocoder_backend,
+            zero_ref_fallback=zero_ref_fallback,
             component_plugins=loaded_plugin_specs,
             vpr_two_pass_scale=args.vpr_two_pass,
             use_plate_anchor=args.use_plate_anchor,

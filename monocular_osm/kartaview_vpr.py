@@ -2331,6 +2331,7 @@ def _run_sequence_decoder(
     sequence_decode: bool = True,
     device: str | None = None,
     block_size: int = 2048,
+    motion_weights: np.ndarray | None = None,
 ) -> tuple[np.ndarray, str]:
     """Dispatch temporal sequence decoding to a built-in or registered decoder."""
     from . import components as _comp
@@ -2359,7 +2360,10 @@ def _run_sequence_decoder(
         )
     spec = _comp.get_component("sequence_decoder", eff)
     path = np.asarray(
-        _comp.call_with_compatible_kwargs(spec.factory, sims, ref_latlon, float(dt_s), device=device),
+        _comp.call_with_compatible_kwargs(
+            spec.factory, sims, ref_latlon, float(dt_s),
+            device=device, motion_weights=motion_weights,
+        ),
         dtype=np.int32,
     ).reshape(-1)
     if path.shape != (n_q,) or np.any((path < 0) | (path >= n_r)):

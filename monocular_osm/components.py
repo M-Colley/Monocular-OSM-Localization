@@ -155,6 +155,7 @@ COMPONENT_TASKS: dict[str, str] = {
     "sequence_decoder": "Temporal VPR sequence decoder",
     "plate_reader": "License-plate registration district prior",
     "geocoder": "Place-name geocoder for title and OCR priors",
+    "zero_ref_fallback": "Zero-street-view abstention fallback (graph filter + cross-view BEV)",
 }
 
 TASK_ALIASES: dict[str, str] = {
@@ -180,6 +181,9 @@ TASK_ALIASES: dict[str, str] = {
     "geocode": "geocoder",
     "geocoder": "geocoder",
     "geocoder_backend": "geocoder",
+    "fallback": "zero_ref_fallback",
+    "zero_ref": "zero_ref_fallback",
+    "zero_ref_fallback": "zero_ref_fallback",
 }
 
 TASK_TO_CONFIG_FIELD: dict[str, str] = {
@@ -190,6 +194,7 @@ TASK_TO_CONFIG_FIELD: dict[str, str] = {
     "sequence_decoder": "vpr_decoder",
     "plate_reader": "plate_backend",
     "geocoder": "geocoder_backend",
+    "zero_ref_fallback": "zero_ref_fallback",
 }
 
 TASK_TO_CLI_FLAG: dict[str, str] = {
@@ -200,6 +205,7 @@ TASK_TO_CLI_FLAG: dict[str, str] = {
     "sequence_decoder": "--sequence-decoder",
     "plate_reader": "--plate-backend",
     "geocoder": "--geocoder-backend",
+    "zero_ref_fallback": "--zero-ref-fallback",
 }
 
 _BUILTIN_DEFAULTS: dict[str, str] = {
@@ -210,6 +216,7 @@ _BUILTIN_DEFAULTS: dict[str, str] = {
     "sequence_decoder": "viterbi",
     "plate_reader": "fast_alpr",
     "geocoder": "nominatim",
+    "zero_ref_fallback": "none",
 }
 
 ENTRY_POINT_GROUP = "monocular_osm.components"
@@ -323,6 +330,21 @@ def _builtin_ocr_easyocr(languages: tuple[str, ...], use_gpu: bool) -> Any:
 
 def _builtin_ocr_none(languages: tuple[str, ...], use_gpu: bool) -> Any:
     return _NullOcrReader()
+
+
+def _builtin_ocr_rapidocr_sharp(languages: tuple[str, ...], use_gpu: bool) -> Any:
+    from .ocr_plugins import RapidOcrSharpReader
+    return RapidOcrSharpReader(use_gpu=use_gpu)
+
+
+def _builtin_ocr_paddleocr(languages: tuple[str, ...], use_gpu: bool) -> Any:
+    from .ocr_plugins import PaddleOcrReader
+    return PaddleOcrReader(languages=languages, use_gpu=use_gpu)
+
+
+def _builtin_ocr_qwen_vl(languages: tuple[str, ...], use_gpu: bool) -> Any:
+    from .ocr_plugins import QwenVlOcrReader
+    return QwenVlOcrReader(languages=languages, use_gpu=use_gpu)
 
 
 def _builtin_traj_orb(
@@ -492,6 +514,29 @@ def _builtin_decoder_argmax(sims: Any, ref_latlon: Any, dt_s: float) -> Any:
     return np.asarray(sims).argmax(axis=1).astype(np.int32)
 
 
+def _builtin_decoder_viterbi_kinematic(
+    sims: Any, ref_latlon: Any, dt_s: float, *, device: str | None = None, motion_weights: Any = None,
+) -> Any:
+    from .sequence_decoders import viterbi_kinematic_decode
+    return viterbi_kinematic_decode(sims, ref_latlon, float(dt_s), device=device, motion_weights=motion_weights)
+
+
+def _builtin_decoder_safevpr_rerank(
+    sims: Any, ref_latlon: Any, dt_s: float, *, device: str | None = None, motion_weights: Any = None,
+) -> Any:
+    from .safevpr_rerank import safevpr_rerank_decode
+    return safevpr_rerank_decode(sims, ref_latlon, float(dt_s), device=device, motion_weights=motion_weights)
+
+
+def _builtin_zero_ref_none(*args: Any, **kwargs: Any) -> None:
+    return None
+
+
+def _builtin_zero_ref_graph_crossview(*args: Any, **kwargs: Any) -> Any:
+    from .zero_ref_fallback import run_zero_ref_fallback
+    return run_zero_ref_fallback(*args, **kwargs)
+
+
 def _builtin_plate_fast_alpr(video_path: str, **kwargs: Any) -> Any:
     from .plate_anchor import plate_district_anchor
     return plate_district_anchor(video_path, backend="fast_alpr", **kwargs)
@@ -533,6 +578,21 @@ def _ensure_builtins() -> None:
                 task="ocr", name="none", factory=_builtin_ocr_none,
                 description="No-op OCR reader for OCR ablation benchmarks",
                 version="builtin", license="MIT", default=False, builtin=True,
+            ),
+            ComponentSpec(
+                task="ocr", name="rapidocr_sharp", factory=_builtin_ocr_rapidocr_sharp,
+                description="RapidOCR with CLAHE illumination recovery and Lanczos sharpening",
+                version="1", license="Apache-2.0", default=False, builtin=True,
+            ),
+            ComponentSpec(
+                task="ocr", name="paddleocr", factory=_builtin_ocr_paddleocr,
+                description="PaddleOCR PP-OCRv5/v6 multilingual 100+ script reader (Thai/Arabic/Devanagari/Turkish)",
+                version="1", license="Apache-2.0", default=False, builtin=True,
+            ),
+            ComponentSpec(
+                task="ocr", name="qwen_vl", factory=_builtin_ocr_qwen_vl,
+                description="Local GPU Qwen2.5-VL / Qwen3-VL multilingual road-sign reader via transformers",
+                version="1", license="Apache-2.0", default=False, builtin=True,
             ),
             # Trajectory / Monocular VO & SfM
             ComponentSpec(
@@ -600,6 +660,16 @@ def _ensure_builtins() -> None:
                 description="Frame-independent per-query top-1 argmax baseline",
                 version="builtin", license="MIT", default=False, builtin=True,
             ),
+            ComponentSpec(
+                task="sequence_decoder", name="viterbi_kinematic", factory=_builtin_decoder_viterbi_kinematic,
+                description="Speed-conditioned Viterbi with anti-stagnation penalty and low-cosine excursion trimming",
+                version="1", license="MIT", default=False, builtin=True,
+            ),
+            ComponentSpec(
+                task="sequence_decoder", name="safevpr_rerank", factory=_builtin_decoder_safevpr_rerank,
+                description="SafeVPR multi-hypothesis conformal FDR + anti-collapse sequence decoder",
+                version="1", license="MIT", default=False, builtin=True,
+            ),
             # License-plate district readers
             ComponentSpec(
                 task="plate_reader", name="fast_alpr", factory=_builtin_plate_fast_alpr,
@@ -621,6 +691,17 @@ def _ensure_builtins() -> None:
                 task="geocoder", name="offline", factory=_builtin_geocoder_offline,
                 description="Offline no-network geocoder for text/geocoder ablation benchmarks",
                 version="builtin", license="MIT", default=False, builtin=True,
+            ),
+            # Zero-reference abstention fallback
+            ComponentSpec(
+                task="zero_ref_fallback", name="none", factory=_builtin_zero_ref_none,
+                description="Disabled zero-reference fallback (standard VPR abstention behavior)",
+                version="builtin", license="MIT", default=True, builtin=True,
+            ),
+            ComponentSpec(
+                task="zero_ref_fallback", name="graph_crossview", factory=_builtin_zero_ref_graph_crossview,
+                description="Road-class-gated graph filter + solar compass + cross-view OSM/satellite mode scorer",
+                version="1", license="MIT", default=False, builtin=True,
             ),
         ]
         for spec in specs:

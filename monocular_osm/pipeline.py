@@ -389,6 +389,7 @@ class PipelineConfig:
     traj_backend: str | None = None
     plate_backend: str = "fast_alpr"
     geocoder_backend: str = "nominatim"
+    zero_ref_fallback: str = "none"
     component_plugins: tuple[str, ...] = ()
     # Run VGGT (feed-forward, drift-free poses) to GATE enumeration to the
     # area its trajectory selects, then let the precise (loop-closed) VO
@@ -700,6 +701,7 @@ def run_pipeline(cfg: PipelineConfig) -> dict:
             sequence_decoder=cfg.vpr_decoder,
             plate_reader=cfg.plate_backend,
             geocoder=cfg.geocoder_backend,
+            zero_ref_fallback=cfg.zero_ref_fallback,
         ):
             return _run_pipeline_stages(ctx)
     finally:

@@ -81,6 +81,7 @@ def _cache_signature(
     video_path: Path | None = None,
     engine: str = "rapidocr",
     sample_count: int | None = None,
+    select_sharpest: bool = False,
 ) -> dict:
     sig = {
         "sample_interval_sec": sample_interval_sec,
@@ -99,6 +100,8 @@ def _cache_signature(
         # built with one must not be served to the other.
         "engine": engine,
     }
+    if select_sharpest:
+        sig["select_sharpest"] = True
     if sample_count is not None:
         sig["sample_count"] = sample_count
     # Video identity: re-downloading the same submission at a different
@@ -344,6 +347,7 @@ def extract_scene_text(
     frame_reader: Callable[[Path, float, float | None, float], Iterable] | None = None,
     engine: str = "rapidocr",
     sample_count: int | None = None,
+    select_sharpest: bool = False,
 ) -> list[SceneText]:
     """OCR text off frames of ``video_path`` every ``sample_interval_sec``.
 
@@ -355,8 +359,10 @@ def extract_scene_text(
 
     ``sample_count`` optionally selects a fixed linspace frame grid instead
     of interval sampling. Native frames are consumed one at a time.
-    ``ocr_reader`` / ``frame_reader`` are injection points for tests so
-    no real easyocr model or video decode is needed.
+    ``select_sharpest`` picks the highest-Laplacian-variance frame in a small
+    neighbourhood around each sample index to mitigate motion blur on
+    accelerated clips. ``ocr_reader`` / ``frame_reader`` are injection points
+    for tests so no real easyocr model or video decode is needed.
     """
     video_path = Path(video_path)
     if sample_count is not None:
@@ -365,6 +371,7 @@ def extract_scene_text(
         sample_interval_sec, start_sec, end_sec, tuple(languages),
         min_confidence, min_len, super_res, video_path=video_path,
         engine=engine, sample_count=sample_count,
+        select_sharpest=select_sharpest,
     )
     if cache_path is not None:
         cached = _load_cache(Path(cache_path), sig)
@@ -373,7 +380,8 @@ def extract_scene_text(
 
     frames = (frame_reader(video_path, start_sec, end_sec, sample_interval_sec)
               if frame_reader is not None else _sample_frames(
-                  video_path, start_sec, end_sec, sample_interval_sec, sample_count=sample_count))
+                  video_path, start_sec, end_sec, sample_interval_sec,
+                  sample_count=sample_count, select_sharpest=select_sharpest))
     reader = ocr_reader or _default_reader(tuple(languages), use_gpu, engine)
 
     detections: list[SceneText] = []
@@ -411,6 +419,18 @@ def _sample_count(value):
     return count
 
 
+def _frame_sharpness(frame_bgr) -> float:
+    """Laplacian focus variance on a downsampled frame for blur-resistant picking."""
+    import cv2
+
+    gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY) if frame_bgr.ndim == 3 else frame_bgr
+    h, w = gray.shape[:2]
+    if max(h, w) > 640:
+        scale = 640.0 / float(max(h, w))
+        gray = cv2.resize(gray, (max(32, int(w * scale)), max(32, int(h * scale))))
+    return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+
+
 def _sample_frames(
     video_path: Path,
     start_sec: float,
@@ -418,6 +438,8 @@ def _sample_frames(
     interval_sec: float,
     *,
     sample_count: int | None = None,
+    select_sharpest: bool = False,
+    sharp_window_frames: int = 5,
 ) -> Iterator[tuple[float, object]]:
     """Yield ``(t_sec, frame_bgr)`` sampled every ``interval_sec``.
 
@@ -456,6 +478,7 @@ def _sample_frames(
             indices = None
         idx, selected = start, 0
         step = max(1, int(interval_sec * fps))
+        half_win = max(1, int(sharp_window_frames) // 2)
         while True:
             if indices is not None:
                 if selected >= len(indices):
@@ -463,17 +486,39 @@ def _sample_frames(
                 idx = int(indices[selected])
             elif idx >= end:
                 break
-            cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
-            ok, frame = cap.read()
-            if not ok:
+            if select_sharpest and sample_count is None:
+                win_start = max(start, idx - half_win)
+                cap.set(cv2.CAP_PROP_POS_FRAMES, win_start)
+                best_frame = None
+                best_idx = idx
+                best_var = -1.0
+                for off in range(int(sharp_window_frames)):
+                    fi = win_start + off
+                    if math.isfinite(end) and fi >= end:
+                        break
+                    ok, cand = cap.read()
+                    if not ok:
+                        break
+                    var = _frame_sharpness(cand)
+                    if var > best_var:
+                        best_var = var
+                        best_frame = cand
+                        best_idx = fi
+                if best_frame is None:
+                    break
+                yield float(best_idx / fps), best_frame
+            else:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+                ok, frame = cap.read()
+                if not ok:
+                    if sample_count is not None:
+                        raise RuntimeError(f"cannot decode fixed OCR frame {idx}")
+                    break
+                timestamp = idx / fps
                 if sample_count is not None:
-                    raise RuntimeError(f"cannot decode fixed OCR frame {idx}")
-                break
-            timestamp = idx / fps
-            if sample_count is not None:
-                pos_ms = cap.get(cv2.CAP_PROP_POS_MSEC)
-                timestamp = pos_ms / 1000 if pos_ms > 0 else timestamp
-            yield float(timestamp), frame
+                    pos_ms = cap.get(cv2.CAP_PROP_POS_MSEC)
+                    timestamp = pos_ms / 1000 if pos_ms > 0 else timestamp
+                yield float(timestamp), frame
             idx += step
             selected += 1
     finally:

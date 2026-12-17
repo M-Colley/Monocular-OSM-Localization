@@ -945,6 +945,7 @@ def vpr_coarse_prior(ctx: RunContext) -> None:
                     auto_fallback_sources=bool(getattr(cfg, "vpr_auto_fallback_sources", True)),
                     traj_backend=getattr(cfg, "traj_backend", None),
                     sequence_decoder=str(getattr(cfg, "vpr_decoder", "viterbi") or "viterbi"),
+                    zero_ref_fallback=str(getattr(cfg, "zero_ref_fallback", "none") or "none"),
                 )
                 ctx.result["metro_dense_retrieval"] = _metro_diag
                 _dec = {k: _metro_diag[k] for k in ("pass1", "pass2") if k in _metro_diag}

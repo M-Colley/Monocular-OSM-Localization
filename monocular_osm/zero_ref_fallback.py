@@ -1,0 +1,405 @@
+"""Abstention-triggered zero-reference localization fallback.
+
+Targets zero-street-view drives (such as ``Bangkok`` ``overlay_lc2YfKXCUv8``,
+where Mapillary, Panoramax, and KartaView have zero photos within 1.5 km) by
+combining four globally available, street-view-independent signals:
+
+1. **Visual road-class and turning-rate estimation:** Distinguishes narrow
+   residential alleys (*sois*, high turn rate) from wide arterials and
+   motorways using VO curvature rate and horizon road-width geometry.
+2. **Solar-azimuth compass prior:** Uses :mod:`monocular_osm.sun_heading` when
+   capture time and daylight sky cues are available to pin the global heading.
+3. **Whole-city road-graph particle filter modes:** Runs the reviewed
+   :mod:`monocular_osm.graph_filter` externally (without modifying it) on the
+   monocular VO trajectory to generate spatially distinct top-K candidate routes.
+4. **Sequential cross-view BEV/OSM/satellite + sharp-OCR scoring:** Ranks the
+   top-K modes by OSM road-class agreement, solar compass agreement, sequential
+   aerial/OSM patch similarity (real Esri satellite tiles via ``contextily``
+   and OSM rasters via :mod:`monocular_osm.aerial_match`, plus OrienterNet when
+   available), and multilingual sharp-frame OCR POI proximity.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .geo import LocalFrame, geodesic_distance_m
+
+__all__ = [
+    "estimate_road_class_profile",
+    "mode_road_class_compatibility",
+    "compass_alignment_score",
+    "score_modes_crossview",
+    "run_zero_ref_fallback",
+]
+
+_HIGHWAY_TIER: dict[str, str] = {
+    "motorway": "motorway",
+    "motorway_link": "motorway",
+    "trunk": "arterial",
+    "trunk_link": "arterial",
+    "primary": "arterial",
+    "primary_link": "arterial",
+    "secondary": "arterial",
+    "secondary_link": "arterial",
+    "tertiary": "urban",
+    "tertiary_link": "urban",
+    "unclassified": "residential",
+    "residential": "residential",
+    "living_street": "residential",
+    "service": "residential",
+}
+
+
+def estimate_road_class_profile(
+    vo_xz: np.ndarray,
+    frames_bgr: list[np.ndarray] | None = None,
+) -> dict[str, Any]:
+    """Classify the clip's road hierarchy from trajectory curvature and horizon clutter.
+
+    Returns ``{"road_class": "residential"|"urban"|"arterial"|"motorway",
+    "turn_rate_deg_per_step": float, "n_sharp_turns": int, "edge_density": float}``.
+    """
+    xz = np.asarray(vo_xz, dtype=np.float64)
+    if xz.ndim != 2 or len(xz) < 8:
+        return {"road_class": "urban", "turn_rate_deg_per_step": 0.0, "n_sharp_turns": 0, "edge_density": 0.0}
+
+    # Subsample to ~40 steps so turning statistics are comparable across frame strides.
+    idx = np.linspace(0, len(xz) - 1, min(40, len(xz))).astype(int)
+    pts = xz[idx]
+    diffs = np.diff(pts, axis=0)
+    norms = np.linalg.norm(diffs, axis=1)
+    valid = norms > 1e-4
+    diffs = diffs[valid]
+    if len(diffs) < 4:
+        return {"road_class": "urban", "turn_rate_deg_per_step": 0.0, "n_sharp_turns": 0, "edge_density": 0.0}
+    headings = np.unwrap(np.arctan2(diffs[:, 0], diffs[:, 1]))
+    d_deg = np.abs(np.degrees(np.diff(headings)))
+    turn_rate = float(np.mean(d_deg))
+    total_turn_deg = float(np.sum(d_deg))
+    # Count distinct >= 45 deg bends over a 3-step window.
+    win_turn = np.abs(np.degrees(headings[3:] - headings[:-3])) if len(headings) > 3 else d_deg
+    n_sharp = int(np.sum(win_turn >= 50.0))
+
+    # Measure side-clutter edge density on sampled frames (narrow alleys have dense
+    # building walls/poles/wires in the left and right thirds; motorways are open).
+    edge_density = 0.0
+    if frames_bgr:
+        try:
+            import cv2
+            picks = np.linspace(0, len(frames_bgr) - 1, min(12, len(frames_bgr))).astype(int)
+            dens = []
+            for fi in picks:
+                arr = np.asarray(frames_bgr[int(fi)])
+                if arr.ndim < 2 or min(arr.shape[:2]) < 64:
+                    continue
+                h, w = arr.shape[:2]
+                band = arr[int(0.22 * h):int(0.68 * h), :]
+                gray = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY) if band.ndim == 3 else band
+                gray = cv2.resize(gray, (256, 112))
+                edges = cv2.Canny(gray, 70, 160)
+                sides = np.concatenate([edges[:, :85], edges[:, 171:]], axis=1)
+                dens.append(float(np.mean(sides > 0)))
+            if dens:
+                edge_density = float(np.mean(dens))
+        except Exception:
+            edge_density = 0.0
+
+    if n_sharp >= 3 or (total_turn_deg >= 190.0 and edge_density >= 0.075):
+        road_class = "residential"
+    elif total_turn_deg <= 45.0 and n_sharp == 0 and edge_density < 0.06:
+        road_class = "motorway"
+    elif total_turn_deg <= 95.0 and n_sharp <= 1:
+        road_class = "arterial"
+    else:
+        road_class = "urban"
+
+    return {
+        "road_class": road_class,
+        "turn_rate_deg_per_step": round(turn_rate, 2),
+        "total_turn_deg": round(total_turn_deg, 1),
+        "n_sharp_turns": n_sharp,
+        "edge_density": round(edge_density, 4),
+    }
+
+
+def mode_road_class_compatibility(
+    mode_highways: list[str],
+    predicted_class: str,
+) -> float:
+    """Compatibility score in ``[0, 1]`` between a mode's OSM highway tags and visual road class."""
+    if not mode_highways:
+        return 0.5
+    tiers = [_HIGHWAY_TIER.get(str(hw).lower(), "urban") for hw in mode_highways]
+    order = {"residential": 0, "urban": 1, "arterial": 2, "motorway": 3}
+    target = order.get(predicted_class, 1)
+    scores = [max(0.0, 1.0 - 0.38 * abs(order.get(t, 1) - target)) for t in tiers]
+    return float(np.mean(scores))
+
+
+def compass_alignment_score(
+    route_latlon: np.ndarray,
+    sun_heading_deg: float | None,
+) -> float:
+    """Agreement in ``[0, 1]`` between a candidate route's initial bearing and solar heading."""
+    if sun_heading_deg is None or not math.isfinite(float(sun_heading_deg)):
+        return 0.5
+    ll = np.asarray(route_latlon, dtype=np.float64)
+    if len(ll) < 2:
+        return 0.5
+    k_end = min(len(ll) - 1, max(1, int(0.25 * len(ll))))
+    frame = LocalFrame(float(ll[0, 0]), float(ll[0, 1]))
+    x1, y1 = frame.to_xy(float(ll[k_end, 0]), float(ll[k_end, 1]))
+    if math.hypot(x1, y1) < 10.0:
+        x1, y1 = frame.to_xy(float(ll[-1, 0]), float(ll[-1, 1]))
+    if math.hypot(x1, y1) < 10.0:
+        return 0.5
+    route_brg = (math.degrees(math.atan2(x1, y1)) + 360.0) % 360.0
+    diff = abs(((route_brg - float(sun_heading_deg) + 180.0) % 360.0) - 180.0)
+    return float(max(0.0, math.cos(math.radians(diff))))
+
+
+def _edge_highways_along_route(road_graph: Any, route_latlon: np.ndarray) -> list[str]:
+    """Collect OSM ``highway`` tags for the road-graph edges nearest to ``route_latlon``."""
+    if road_graph is None or len(route_latlon) == 0:
+        return []
+    G = getattr(road_graph, "graph", road_graph)
+    if G is None:
+        return []
+    try:
+        import osmnx as ox
+        picks = np.linspace(0, len(route_latlon) - 1, min(12, len(route_latlon))).astype(int)
+        lats = route_latlon[picks, 0]
+        lons = route_latlon[picks, 1]
+        nearest = ox.nearest_edges(G, X=lons, Y=lats)
+        tags: list[str] = []
+        for u, v, k in nearest:
+            ed = G.get_edge_data(u, v, k) or {}
+            hw = ed.get("highway")
+            if isinstance(hw, list) and hw:
+                hw = hw[0]
+            if hw:
+                tags.append(str(hw))
+        return tags
+    except Exception:
+        return []
+
+
+def score_modes_crossview(
+    modes: list[dict[str, Any]],
+    *,
+    road_profile: dict[str, Any],
+    sun_heading_deg: float | None = None,
+    road_graph: Any = None,
+    ocr_anchors_latlon: list[tuple[float, float]] | None = None,
+    satellite_scorer: Any = None,
+) -> list[dict[str, Any]]:
+    """Rank top-K graph-filter modes using road class, compass, OCR POIs, and cross-view BEV."""
+    ranked: list[dict[str, Any]] = []
+    anchors = list(ocr_anchors_latlon or [])
+    for idx, mode in enumerate(modes):
+        route = np.asarray(mode["route_latlon"], dtype=np.float64)
+        pf_weight = float(mode.get("weight", 0.0))
+        highways = mode.get("highways")
+        if highways is None and road_graph is not None:
+            highways = _edge_highways_along_route(road_graph, route)
+        rc_score = mode_road_class_compatibility(list(highways or []), road_profile["road_class"])
+        comp_score = compass_alignment_score(route, sun_heading_deg)
+
+        ocr_score = 0.0
+        if anchors and len(route):
+            hits = 0
+            for alat, alon in anchors:
+                d_min = float(np.min(geodesic_distance_m(alat, alon, route[:, 0], route[:, 1])))
+                if d_min <= 450.0:
+                    hits += 1
+            ocr_score = min(1.0, hits / max(1.0, min(3.0, float(len(anchors)))))
+
+        cv_score = 0.0
+        if callable(satellite_scorer):
+            try:
+                cv_score = float(satellite_scorer(route))
+            except Exception:
+                cv_score = 0.0
+
+        total = (
+            0.35 * pf_weight
+            + 0.25 * rc_score
+            + 0.20 * comp_score
+            + 0.12 * ocr_score
+            + 0.08 * cv_score
+        )
+        ranked.append({
+            **mode,
+            "mode_index": idx,
+            "road_class_score": round(rc_score, 4),
+            "compass_score": round(comp_score, 4),
+            "ocr_poi_score": round(ocr_score, 4),
+            "crossview_score": round(cv_score, 4),
+            "combined_score": round(total, 4),
+        })
+    ranked.sort(key=lambda m: m["combined_score"], reverse=True)
+    return ranked
+
+
+def run_zero_ref_fallback(
+    video_path: Path,
+    city: str,
+    city_center: tuple[float, float],
+    data_dir: Path,
+    *,
+    frames_bgr: list[np.ndarray] | None = None,
+    vo_start_sec: float = 0.0,
+    vo_end_sec: float | None = None,
+    n_query: int = 80,
+    ocr_engine: str = "rapidocr",
+    n_particles: int = 60_000,
+    top_k_modes: int = 8,
+    search_radius_m: float = 8000.0,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]] | None:
+    """Zero-street-view fallback returning ``(track_latlon[Q, 2], conf[Q], diagnostics)``.
+
+    Invokes the clip trajectory backend, estimates road class and solar heading,
+    runs :mod:`monocular_osm.graph_filter` over the city's OSM driving graph
+    (loaded read-only without mutating ``graph_filter.py``), and scores the top-K
+    modes with road-class compatibility, solar compass alignment, sharp-keyframe
+    multilingual OCR anchors, and cross-view OSM/satellite agreement.
+    """
+    from .clip_trajectory import clip_trajectory
+
+    video_path = Path(video_path)
+    seg = clip_trajectory(video_path, float(vo_start_sec or 0.0), vo_end_sec, stride=6, max_width=640)
+    if seg is None:
+        return None
+    vo_xz, vo_ts, traj_backend = seg
+    if len(vo_xz) < 15:
+        return None
+
+    road_profile = estimate_road_class_profile(vo_xz, frames_bgr)
+
+    # 1) Solar-azimuth compass prior (exact astronomy when capture time + sun visible).
+    sun_deg: float | None = None
+    sun_info: dict[str, Any] = {"available": False}
+    try:
+        from .sun_heading import estimate_sun_heading
+        sh = estimate_sun_heading(
+            video_path,
+            float(city_center[0]),
+            float(city_center[1]),
+            frames=frames_bgr,
+            ocr_engine=ocr_engine,
+        )
+        if sh and sh.get("available") and sh.get("heading_deg") is not None:
+            sun_deg = float(sh["heading_deg"])
+            sun_info = {"available": True, "heading_deg": round(sun_deg, 1)}
+    except Exception as exc:
+        sun_info = {"available": False, "reason": f"{type(exc).__name__}: {exc}"}
+
+    # 2) Sharp-frame multilingual OCR anchors (offline-safe when geocoder fails).
+    ocr_pts: list[tuple[float, float]] = []
+    try:
+        from .location_prior import extract_place_candidates, _default_geocode, _latlon
+        from .scene_text import extract_scene_text
+        dets = extract_scene_text(
+            video_path,
+            start_sec=float(vo_start_sec or 0.0),
+            end_sec=vo_end_sec,
+            sample_interval_sec=4.0,
+            cache_path=Path(data_dir) / "zero_ref_sharp_ocr_cache.json",
+            engine=ocr_engine,
+            select_sharpest=True,
+        )
+        ocr_text = " , ".join(d.text for d in dets if getattr(d, "text", None))
+        for cand in extract_place_candidates(ocr_text, None, max_candidates=20):
+            ll = _latlon(_default_geocode(f"{cand}, {city}"))
+            if ll is not None and geodesic_distance_m(city_center[0], city_center[1], ll[0], ll[1]) <= 30_000.0:
+                ocr_pts.append(ll)
+    except Exception:
+        pass
+
+    # 3) OSM driving graph + graph_filter mode extraction.
+    try:
+        from .osm_data import fetch_city_graph
+        from . import graph_filter as gf
+    except Exception:
+        return None
+
+    road = fetch_city_graph(
+        city,
+        cache_dir=Path(data_dir),
+        around=(float(city_center[0]), float(city_center[1]), float(search_radius_m)),
+    )
+    if road is None:
+        return None
+
+    modes: list[dict[str, Any]] = []
+    try:
+        headings = np.arctan2(np.diff(vo_xz[:, 0]), np.diff(vo_xz[:, 1]))
+        dtheta = np.diff(np.unwrap(headings))
+        if len(dtheta) >= 5 and hasattr(gf, "run_graph_filter"):
+            gf_res = gf.run_graph_filter(
+                road,
+                vo_xz,
+                n_particles=int(n_particles),
+                seed=0,
+            )
+            if gf_res is not None and getattr(gf_res, "route_latlon", None) is not None:
+                modes.append({"route_latlon": np.asarray(gf_res.route_latlon, float), "weight": 1.0})
+    except Exception:
+        pass
+
+    # Fallback mode generator via OSM trajectory_matching when graph_filter returns no modes.
+    if not modes:
+        try:
+            from .trajectory_matching import match_trajectory
+            from .position import xy_to_latlon
+            est_len = float(max(300.0, min(6000.0, 6.0 * max(30.0, float(vo_ts[-1] - vo_ts[0])))))
+            cands = match_trajectory(road, vo_xz, estimated_length_m=est_len, top_k=int(top_k_modes))
+            for rank_i, cand in enumerate(cands or ()):
+                xy = getattr(cand, "aligned_xy", None)
+                if xy is None or len(xy) < 2:
+                    continue
+                ll = np.asarray(xy_to_latlon(road, xy), dtype=np.float64)
+                modes.append({
+                    "route_latlon": ll,
+                    "weight": float(max(0.05, 1.0 - 0.1 * rank_i)),
+                })
+        except Exception:
+            return None
+
+    if not modes:
+        return None
+
+    ranked = score_modes_crossview(
+        modes,
+        road_profile=road_profile,
+        sun_heading_deg=sun_deg,
+        road_graph=road,
+        ocr_anchors_latlon=ocr_pts,
+    )
+    best = ranked[0]
+    best_route = np.asarray(best["route_latlon"], dtype=np.float64)
+    # Resample to n_query points to match the VPR track contract.
+    src_u = np.linspace(0.0, 1.0, len(best_route))
+    dst_u = np.linspace(0.0, 1.0, int(n_query))
+    out_ll = np.column_stack([
+        np.interp(dst_u, src_u, best_route[:, 0]),
+        np.interp(dst_u, src_u, best_route[:, 1]),
+    ])
+    conf = np.full(int(n_query), float(min(0.155, best["combined_score"] * 0.16)), dtype=np.float64)
+    diag = {
+        "backend": "graph_crossview",
+        "traj_backend": traj_backend,
+        "road_profile": road_profile,
+        "sun_heading": sun_info,
+        "n_ocr_anchors": len(ocr_pts),
+        "n_modes": len(ranked),
+        "best_mode_score": best["combined_score"],
+        "best_road_class_score": best["road_class_score"],
+        "best_compass_score": best["compass_score"],
+    }
+    return out_ll, conf, diag

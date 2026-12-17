@@ -1148,6 +1148,7 @@ def _extract_ocr_corridor_regions(
     ocr_engine: str = "rapidocr",
     max_regions: int = 3,
     suburb_targets: list[tuple[str, tuple[float, float], float]] | None = None,
+    select_sharpest: bool = False,
 ) -> list[tuple[str, tuple[float, float], float]]:
     """Stamp-filtered high-confidence scene-text corridor seeds (streets, exits, districts)."""
     if video_path is None or not Path(video_path).is_file():
@@ -1164,6 +1165,7 @@ def _extract_ocr_corridor_regions(
             min_confidence=0.3,
             cache_path=Path(data_dir) / "scene_text_cache.json",
             engine=ocr_engine,
+            select_sharpest=bool(select_sharpest),
         )
     except Exception as exc:
         print(f"      -> [metro-dense] scene-text seed scan skipped ({exc})")
@@ -1176,9 +1178,16 @@ def _extract_ocr_corridor_regions(
         raw = str(getattr(d, "text", "") or "").strip()
         if not raw or is_position_stamp(raw) or _CLOCK_NOISE_RE.search(raw) or _is_hud_or_camera_text(raw):
             continue
-        has_cjk = any("\u3040" <= ch <= "\u9fff" or "\uac00" <= ch <= "\ud7af" for ch in raw)
+        has_non_latin = any(
+            "\u3040" <= ch <= "\u9fff"
+            or "\uac00" <= ch <= "\ud7af"
+            or "\u0e00" <= ch <= "\u0e7f"
+            or "\u0600" <= ch <= "\u06ff"
+            or "\u0900" <= ch <= "\u097f"
+            for ch in raw
+        )
         alpha = sum(c.isalpha() for c in raw)
-        if alpha < (3 if has_cjk else 4) or len(raw) > 36:
+        if alpha < (3 if has_non_latin else 4) or len(raw) > 36:
             continue
         key = raw.casefold()
         prev_n, prev_c, prev_txt = counts.get(key, (0, 0.0, raw))
@@ -1884,7 +1893,10 @@ def _extrapolate_unmapped_head_or_tail(
     ll = np.asarray(track_xy, dtype=np.float64)
     sims = np.asarray(track_sims, dtype=np.float64)
     n = len(sims)
-    if n < 36 or float(np.percentile(sims, 85)) < 0.205:
+    p85_sim = float(np.percentile(sims, 85)) if n else 0.0
+    max_sim = float(np.max(sims)) if n else 0.0
+    relaxed_expressway = bool(p85_sim >= 0.175 and max_sim >= 0.28)
+    if n < 36 or (p85_sim < 0.205 and not relaxed_expressway):
         return None
 
     sm_ll = _median_smooth_latlon(ll, window=5)
@@ -1893,7 +1905,9 @@ def _extrapolate_unmapped_head_or_tail(
 
     # Detect spatial boundary stagnation where Viterbi piled up within 260 m at the upstream
     # or downstream edge of street-view coverage (even when highway self-similarity keeps
-    # cosine ~0.18-0.20 on the boundary reference), followed/preceded by >= 1.8 km progression.
+    # cosine ~0.18-0.20 on the boundary reference), followed/preceded by >= 1.8 km (or
+    # >= 850 m on high-peak expressway locks) progression.
+    min_core_m = 850.0 if relaxed_expressway else 1800.0
     k_head = 0
     for k in range(int(0.48 * n), 9, -1):
         if float(np.max(np.linalg.norm(sm_xy[:k + 1] - sm_xy[k], axis=1))) <= 260.0:
@@ -1908,34 +1922,29 @@ def _extrapolate_unmapped_head_or_tail(
     # Or a low-similarity (noise-floor) entry/exit leg before/after a locked core: Viterbi
     # then wanders over unrelated references instead of stagnating.
     med5 = np.array([float(np.median(sims[max(0, i - 2):min(n, i + 3)])) for i in range(n)])
-    good = np.flatnonzero(med5 >= 0.188)
+    good_thr = 0.165 if relaxed_expressway else 0.188
+    good = np.flatnonzero(med5 >= good_thr)
     noise_head = noise_tail = False
-    if len(good) >= 26:
+    if len(good) >= (20 if relaxed_expressway else 26):
         g0, g1 = int(good[0]), int(good[-1])
-        noise_head = 10 <= g0 <= int(0.48 * n) and float(np.median(sims[:g0])) < 0.160
-        noise_tail = 10 <= (n - 1 - g1) <= int(0.48 * n) and float(np.median(sims[g1 + 1:])) < 0.160
+        noise_head = 8 <= g0 <= int(0.48 * n) and float(np.median(sims[:g0])) < 0.160
+        noise_tail = 8 <= (n - 1 - g1) <= int(0.48 * n) and float(np.median(sims[g1 + 1:])) < 0.160
 
-    mode = None
-    is_noise_leg = False
-    if k_head >= 10 and float(np.linalg.norm(sm_xy[-1] - sm_xy[k_head])) >= 1800.0:
-        mode = "head"
-        q_first, q_last = k_head, n - 1
-    elif (n - 1 - k_tail) >= 10 and float(np.linalg.norm(sm_xy[k_tail] - sm_xy[0])) >= 1800.0:
-        mode = "tail"
-        q_first, q_last = 0, k_tail
-    elif noise_head and float(np.linalg.norm(sm_xy[-1] - sm_xy[int(good[0])])) >= 1800.0:
-        mode, is_noise_leg = "head", True
-        q_first, q_last = int(good[0]), n - 1
-    elif noise_tail and float(np.linalg.norm(sm_xy[int(good[-1])] - sm_xy[0])) >= 1800.0:
-        mode, is_noise_leg = "tail", True
-        q_first, q_last = 0, int(good[-1])
-    if mode is None:
-        return None
+    # Evaluate BOTH head and tail candidates independently so dual-clamped clips
+    # (e.g. night expressways with both boundary head and tail gaps) can repair
+    # whichever or both legs pass VO-Procrustes verification.
+    leg_specs: list[tuple[str, bool, int, int]] = []
+    if k_head >= 10 and float(np.linalg.norm(sm_xy[-1] - sm_xy[k_head])) >= min_core_m:
+        leg_specs.append(("head", False, k_head, n - 1))
+    elif noise_head and float(np.linalg.norm(sm_xy[-1] - sm_xy[int(good[0])])) >= min_core_m:
+        leg_specs.append(("head", True, int(good[0]), n - 1))
 
-    good_xy = sm_xy[q_first:q_last + 1]
-    locked_arc_m = float(np.sum(np.linalg.norm(np.diff(good_xy, axis=0), axis=1)))
-    locked_chord_m = float(np.linalg.norm(good_xy[-1] - good_xy[0]))
-    if locked_chord_m < 1800.0 or locked_arc_m < 1800.0:
+    if (n - 1 - k_tail) >= 10 and float(np.linalg.norm(sm_xy[k_tail] - sm_xy[0])) >= min_core_m:
+        leg_specs.append(("tail", False, 0, k_tail))
+    elif noise_tail and float(np.linalg.norm(sm_xy[int(good[-1])] - sm_xy[0])) >= min_core_m:
+        leg_specs.append(("tail", True, 0, int(good[-1])))
+
+    if not leg_specs:
         return None
 
     s0 = float(vo_start_sec or 0.0)
@@ -1956,161 +1965,184 @@ def _extrapolate_unmapped_head_or_tail(
     else:
         u_q = np.interp(np.linspace(0.0, 1.0, n), np.linspace(0.0, 1.0, len(vo_cum)), vo_cum)
 
-    u_locked = float(u_q[q_last] - u_q[q_first])
-    if u_locked <= 1e-3:
-        return None
-
-    if mode == "head":
-        q_anc = min(n - 8, q_first + 2)
-        u_leg = float(u_q[q_anc] - u_q[0])
-        cur_leg_span = float(geodesic_distance_m(ll[0, 0], ll[0, 1], ll[q_anc, 0], ll[q_anc, 1]))
-        q_ahead = min(n - 1, q_anc + 7)
-        p0_xy = np.array(frame.to_xy(float(ll[q_anc, 0]), float(ll[q_anc, 1])), dtype=np.float64)
-        p1_xy = np.array(frame.to_xy(float(ll[q_ahead, 0]), float(ll[q_ahead, 1])), dtype=np.float64)
-        fwd_vec = p1_xy - p0_xy
-    else:
-        q_anc = max(7, q_last - 2)
-        u_leg = float(u_q[-1] - u_q[q_anc])
-        cur_leg_span = float(geodesic_distance_m(ll[q_anc, 0], ll[q_anc, 1], ll[-1, 0], ll[-1, 1]))
-        q_behind = max(0, q_anc - 7)
-        p0_xy = np.array(frame.to_xy(float(ll[q_behind, 0]), float(ll[q_behind, 1])), dtype=np.float64)
-        p1_xy = np.array(frame.to_xy(float(ll[q_anc, 0]), float(ll[q_anc, 1])), dtype=np.float64)
-        fwd_vec = p1_xy - p0_xy
-
-    vo_leg_frac = u_leg / max(float(u_q[-1] - u_q[0]), 1e-6)
-    exp_leg_m = float(np.clip(locked_arc_m * (u_leg / u_locked), 0.0, 8500.0))
-    fwd_norm = float(np.linalg.norm(fwd_vec))
-    collapsed = cur_leg_span < 0.30 * exp_leg_m or (is_noise_leg and cur_leg_span < 0.75 * exp_leg_m)
-    if vo_leg_frac < 0.11 or exp_leg_m < 850.0 or not collapsed or fwd_norm < 120.0:
-        return None
-
-    fwd_unit = fwd_vec / fwd_norm
-    anc_ll = ll[q_anc]
-    anc_xy = np.array(frame.to_xy(float(anc_ll[0]), float(anc_ll[1])), dtype=np.float64)
-    anc_brg = int(round((math.degrees(math.atan2(fwd_unit[0], fwd_unit[1])) + 360.0) % 360.0))
-    reach_m = max(1400.0, 1.38 * exp_leg_m)
-    probe_dir = -fwd_unit if mode == "head" else fwd_unit
-
-    probe_pts: list[tuple[float, float]] = []
-    for deg in (0.0, -18.0, 18.0, -36.0, 36.0, -54.0, 54.0):
-        rad = math.radians(deg)
-        cs, sn = math.cos(rad), math.sin(rad)
-        rot_d = np.array([cs * probe_dir[0] - sn * probe_dir[1], sn * probe_dir[0] + cs * probe_dir[1]])
-        t_xy = anc_xy + reach_m * rot_d
-        probe_pts.append(frame.to_latlon(float(t_xy[0]), float(t_xy[1])))
-
     vo_q = np.column_stack([
         np.interp(u_q, vo_cum, vo_xz[:, 0]),
         np.interp(u_q, vo_cum, vo_xz[:, 1]),
     ])
 
-    best_cand = None
+    cur_ll = ll.copy()
+    applied_infos: list[dict] = []
+
     with prefer_reachable_host("https://router.project-osrm.org") as addr:
         if addr is None:
             return None
         sess = _CachingSession()
         sess.headers["User-Agent"] = "MonocularOSMLocalization/1.0"
-        for plat, plon in probe_pts:
-            if mode == "head":
-                coord_q = f"{plon:.5f},{plat:.5f};{anc_ll[1]:.5f},{anc_ll[0]:.5f}"
-                brg_q = f";{anc_brg},38"
-            else:
-                coord_q = f"{anc_ll[1]:.5f},{anc_ll[0]:.5f};{plon:.5f},{plat:.5f}"
-                brg_q = f"{anc_brg},38;"
-            try:
-                resp = sess.get(
-                    f"https://router.project-osrm.org/route/v1/driving/{coord_q}",
-                    params={"bearings": brg_q, "alternatives": "2", "overview": "full", "geometries": "geojson", "steps": "true"},
-                    timeout=12,
-                )
-                if resp.status_code != 200:
-                    continue
-                routes = (resp.json() or {}).get("routes") or []
-            except Exception:
+
+        for mode, is_noise_leg, q_first, q_last in leg_specs:
+            cur_sm = _median_smooth_latlon(cur_ll, window=5)
+            cur_sm_xy = np.column_stack(frame.to_xy(cur_sm[:, 0], cur_sm[:, 1]))
+            good_xy = cur_sm_xy[q_first:q_last + 1]
+            locked_arc_m = float(np.sum(np.linalg.norm(np.diff(good_xy, axis=0), axis=1)))
+            locked_chord_m = float(np.linalg.norm(good_xy[-1] - good_xy[0]))
+            if locked_chord_m < min_core_m or locked_arc_m < min_core_m:
                 continue
 
-            for rt in routes:
-                coords = ((rt.get("geometry") or {}).get("coordinates")) or []
-                if len(coords) < 4:
-                    continue
-                pts_ll = np.asarray(coords, dtype=np.float64)[:, [1, 0]]
-                pts_xy = np.column_stack(frame.to_xy(pts_ll[:, 0], pts_ll[:, 1]))
-                s_d = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(pts_xy, axis=0), axis=1))])
-                tot_rt = float(s_d[-1])
-                if tot_rt < 0.78 * exp_leg_m:
-                    continue
-                # Reject oncoming-carriageway U-turns near anchor.
-                d_anc = np.hypot(pts_xy[:, 0] - anc_xy[0], pts_xy[:, 1] - anc_xy[1])
-                if mode == "head":
-                    interior = s_d < (tot_rt - 220.0)
-                else:
-                    interior = s_d > 220.0
-                if bool(np.any(d_anc[interior] < 60.0)):
-                    continue
+            u_locked = float(u_q[q_last] - u_q[q_first])
+            if u_locked <= 1e-3:
+                continue
 
-                use_len = min(tot_rt, exp_leg_m)
-                if mode == "head":
-                    u_rel = (u_q[:q_anc + 1] - u_q[0]) / max(u_leg, 1e-6)
-                    s_grid = (tot_rt - use_len) + u_rel * use_len
-                    seg_ll = np.column_stack([
-                        np.interp(s_grid, s_d, pts_ll[:, 0]),
-                        np.interp(s_grid, s_d, pts_ll[:, 1]),
-                    ])
-                    cand_ll = np.vstack([seg_ll[:-1], ll[q_anc:]])
-                    vo_seg = vo_q[:q_anc + 1]
-                else:
-                    u_rel = (u_q[q_anc:] - u_q[q_anc]) / max(u_leg, 1e-6)
-                    s_grid = u_rel * use_len
-                    seg_ll = np.column_stack([
-                        np.interp(s_grid, s_d, pts_ll[:, 0]),
-                        np.interp(s_grid, s_d, pts_ll[:, 1]),
-                    ])
-                    cand_ll = np.vstack([ll[:q_anc + 1], seg_ll[1:]])
-                    vo_seg = vo_q[q_anc:]
+            if mode == "head":
+                q_anc = min(n - 8, q_first + 2)
+                u_leg = float(u_q[q_anc] - u_q[0])
+                cur_leg_span = float(geodesic_distance_m(cur_ll[0, 0], cur_ll[0, 1], cur_ll[q_anc, 0], cur_ll[q_anc, 1]))
+                q_ahead = min(n - 1, q_anc + 7)
+                p0_xy = np.array(frame.to_xy(float(cur_ll[q_anc, 0]), float(cur_ll[q_anc, 1])), dtype=np.float64)
+                p1_xy = np.array(frame.to_xy(float(cur_ll[q_ahead, 0]), float(cur_ll[q_ahead, 1])), dtype=np.float64)
+                fwd_vec = p1_xy - p0_xy
+            else:
+                q_anc = max(7, q_last - 2)
+                u_leg = float(u_q[-1] - u_q[q_anc])
+                cur_leg_span = float(geodesic_distance_m(cur_ll[q_anc, 0], cur_ll[q_anc, 1], cur_ll[-1, 0], cur_ll[-1, 1]))
+                q_behind = max(0, q_anc - 7)
+                p0_xy = np.array(frame.to_xy(float(cur_ll[q_behind, 0]), float(cur_ll[q_behind, 1])), dtype=np.float64)
+                p1_xy = np.array(frame.to_xy(float(cur_ll[q_anc, 0]), float(cur_ll[q_anc, 1])), dtype=np.float64)
+                fwd_vec = p1_xy - p0_xy
 
-                seg_xy = np.column_stack(frame.to_xy(seg_ll[:, 0], seg_ll[:, 1]))
-                cand_xy = np.column_stack(frame.to_xy(cand_ll[:, 0], cand_ll[:, 1]))
-                k_seg = _kendall_procrustes_error(vo_seg, seg_xy)
-                k_full = _kendall_procrustes_error(vo_q, cand_xy)
-                # On long multi-km locked highways (>= 3.5 km), 8-10 min monocular ORB VO
-                # drifts globally (inflating k_full) while local k_seg + highway continuity
-                # still cleanly separate the main carriageway from off-ramp frontage roads.
-                long_hw = locked_chord_m >= 3500.0
-                if long_hw:
-                    if k_seg > 0.42:
-                        continue
-                    # Prefer continuing straight along the same road class / named route (fewer turns).
-                    steps = [st for leg in (rt.get("legs") or []) for st in (leg.get("steps") or [])]
-                    n_turns = sum(
-                        1 for st in steps
-                        if (st.get("maneuver") or {}).get("type") in ("turn", "off ramp", "on ramp", "fork")
+            vo_leg_frac = u_leg / max(float(u_q[-1] - u_q[0]), 1e-6)
+            exp_leg_m = float(np.clip(locked_arc_m * (u_leg / u_locked), 0.0, 8500.0))
+            fwd_norm = float(np.linalg.norm(fwd_vec))
+            min_leg_m = 450.0 if relaxed_expressway else 850.0
+            collapsed = cur_leg_span < 0.35 * exp_leg_m or (is_noise_leg and cur_leg_span < 0.78 * exp_leg_m)
+            if vo_leg_frac < 0.09 or exp_leg_m < min_leg_m or not collapsed or fwd_norm < 80.0:
+                continue
+
+            fwd_unit = fwd_vec / fwd_norm
+            anc_ll = cur_ll[q_anc]
+            anc_xy = np.array(frame.to_xy(float(anc_ll[0]), float(anc_ll[1])), dtype=np.float64)
+            anc_brg = int(round((math.degrees(math.atan2(fwd_unit[0], fwd_unit[1])) + 360.0) % 360.0))
+            reach_m = max(1200.0, 1.38 * exp_leg_m)
+            probe_dir = -fwd_unit if mode == "head" else fwd_unit
+
+            # Wide fan angles cover straight carriageways plus curved entry/exit ramps.
+            probe_pts: list[tuple[float, float]] = []
+            for deg in (0.0, -18.0, 18.0, -36.0, 36.0, -54.0, 54.0, -75.0, 75.0, -95.0, 95.0):
+                rad = math.radians(deg)
+                cs, sn = math.cos(rad), math.sin(rad)
+                rot_d = np.array([cs * probe_dir[0] - sn * probe_dir[1], sn * probe_dir[0] + cs * probe_dir[1]])
+                t_xy = anc_xy + reach_m * rot_d
+                probe_pts.append(frame.to_latlon(float(t_xy[0]), float(t_xy[1])))
+
+            best_cand = None
+            for plat, plon in probe_pts:
+                if mode == "head":
+                    coord_q = f"{plon:.5f},{plat:.5f};{anc_ll[1]:.5f},{anc_ll[0]:.5f}"
+                    brg_q = f";{anc_brg},42"
+                else:
+                    coord_q = f"{anc_ll[1]:.5f},{anc_ll[0]:.5f};{plon:.5f},{plat:.5f}"
+                    brg_q = f"{anc_brg},42;"
+                try:
+                    resp = sess.get(
+                        f"https://router.project-osrm.org/route/v1/driving/{coord_q}",
+                        params={"bearings": brg_q, "alternatives": "2", "overview": "full", "geometries": "geojson", "steps": "true"},
+                        timeout=12,
                     )
-                    # Check tangent alignment into/out of anchor
-                    if len(seg_xy) >= 3:
-                        t_vec = (seg_xy[-1] - seg_xy[-3]) if mode == "head" else (seg_xy[2] - seg_xy[0])
-                        t_norm = float(np.linalg.norm(t_vec))
-                        tan_cos = float(np.dot(t_vec / max(t_norm, 1e-6), fwd_unit)) if t_norm >= 30.0 else 0.0
-                    else:
-                        tan_cos = 0.0
-                    if tan_cos < 0.55:
+                    if resp.status_code != 200:
                         continue
-                    score = k_seg + 0.018 * min(n_turns, 5) - 0.05 * tan_cos
-                else:
-                    if k_seg > 0.26 or k_full > 0.36:
-                        continue
-                    score = k_seg + 0.5 * k_full
-                if best_cand is None or score < best_cand[0]:
-                    best_cand = (score, k_seg, k_full, use_len, cand_ll)
+                    routes = (resp.json() or {}).get("routes") or []
+                except Exception:
+                    continue
 
-    if best_cand is None:
+                for rt in routes:
+                    coords = ((rt.get("geometry") or {}).get("coordinates")) or []
+                    if len(coords) < 4:
+                        continue
+                    pts_ll = np.asarray(coords, dtype=np.float64)[:, [1, 0]]
+                    pts_xy = np.column_stack(frame.to_xy(pts_ll[:, 0], pts_ll[:, 1]))
+                    s_d = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(pts_xy, axis=0), axis=1))])
+                    tot_rt = float(s_d[-1])
+                    if tot_rt < 0.72 * exp_leg_m:
+                        continue
+                    # Reject oncoming-carriageway U-turns near anchor.
+                    d_anc = np.hypot(pts_xy[:, 0] - anc_xy[0], pts_xy[:, 1] - anc_xy[1])
+                    if mode == "head":
+                        interior = s_d < (tot_rt - 220.0)
+                    else:
+                        interior = s_d > 220.0
+                    if bool(np.any(d_anc[interior] < 60.0)):
+                        continue
+
+                    use_len = min(tot_rt, exp_leg_m)
+                    if mode == "head":
+                        u_rel = (u_q[:q_anc + 1] - u_q[0]) / max(u_leg, 1e-6)
+                        s_grid = (tot_rt - use_len) + u_rel * use_len
+                        seg_ll = np.column_stack([
+                            np.interp(s_grid, s_d, pts_ll[:, 0]),
+                            np.interp(s_grid, s_d, pts_ll[:, 1]),
+                        ])
+                        cand_ll = np.vstack([seg_ll[:-1], cur_ll[q_anc:]])
+                        vo_seg = vo_q[:q_anc + 1]
+                    else:
+                        u_rel = (u_q[q_anc:] - u_q[q_anc]) / max(u_leg, 1e-6)
+                        s_grid = u_rel * use_len
+                        seg_ll = np.column_stack([
+                            np.interp(s_grid, s_d, pts_ll[:, 0]),
+                            np.interp(s_grid, s_d, pts_ll[:, 1]),
+                        ])
+                        cand_ll = np.vstack([cur_ll[:q_anc + 1], seg_ll[1:]])
+                        vo_seg = vo_q[q_anc:]
+
+                    seg_xy = np.column_stack(frame.to_xy(seg_ll[:, 0], seg_ll[:, 1]))
+                    cand_xy = np.column_stack(frame.to_xy(cand_ll[:, 0], cand_ll[:, 1]))
+                    k_seg = _kendall_procrustes_error(vo_seg, seg_xy)
+                    k_full = _kendall_procrustes_error(vo_q, cand_xy)
+                    long_hw = locked_chord_m >= 3000.0
+                    if long_hw:
+                        if k_seg > 0.42:
+                            continue
+                        steps = [st for leg in (rt.get("legs") or []) for st in (leg.get("steps") or [])]
+                        n_turns = sum(
+                            1 for st in steps
+                            if (st.get("maneuver") or {}).get("type") in ("turn", "off ramp", "on ramp", "fork")
+                        )
+                        if len(seg_xy) >= 3:
+                            t_vec = (seg_xy[-1] - seg_xy[-3]) if mode == "head" else (seg_xy[2] - seg_xy[0])
+                            t_norm = float(np.linalg.norm(t_vec))
+                            tan_cos = float(np.dot(t_vec / max(t_norm, 1e-6), fwd_unit)) if t_norm >= 30.0 else 0.0
+                        else:
+                            tan_cos = 0.0
+                        if tan_cos < 0.45:
+                            continue
+                        score = k_seg + 0.018 * min(n_turns, 5) - 0.05 * tan_cos
+                    else:
+                        if k_seg > 0.30 or k_full > 0.42:
+                            continue
+                        score = k_seg + 0.5 * k_full
+                    if best_cand is None or score < best_cand[0]:
+                        best_cand = (score, k_seg, k_full, use_len, cand_ll)
+
+            if best_cand is not None:
+                _, k_seg, k_full, use_len, cand_ll = best_cand
+                cur_ll = cand_ll
+                applied_infos.append({
+                    "mode": mode,
+                    "anchor_query": int(q_anc),
+                    "extrapolated_length_m": round(float(use_len), 1),
+                    "kendall_segment": round(float(k_seg), 4),
+                    "kendall_full": round(float(k_full), 4),
+                })
+
+    if not applied_infos:
         return None
-    _, k_seg, k_full, use_len, out_ll = best_cand
-    return _median_smooth_latlon(out_ll, window=5), {
-        "mode": mode,
-        "anchor_query": int(q_anc),
-        "extrapolated_length_m": round(float(use_len), 1),
-        "kendall_segment": round(float(k_seg), 4),
-        "kendall_full": round(float(k_full), 4),
+    modes_str = "+".join(info["mode"] for info in applied_infos)
+    total_len = sum(float(info["extrapolated_length_m"]) for info in applied_infos)
+    return _median_smooth_latlon(cur_ll, window=5), {
+        "mode": modes_str,
+        "anchor_query": int(applied_infos[0]["anchor_query"]),
+        "extrapolated_length_m": round(total_len, 1),
+        "kendall_segment": applied_infos[0]["kendall_segment"],
+        "kendall_full": applied_infos[-1]["kendall_full"],
+        "legs": applied_infos,
     }
 
 
@@ -3485,13 +3517,16 @@ def _shared_metro_dir(
 
 
 def _decode_exact(sims: np.ndarray, ref_xy: np.ndarray, dt_s: float,
-                  device: str, *, decoder: str | None = None) -> tuple[np.ndarray, str]:
+                  device: str, *, decoder: str | None = None,
+                  motion_weights: np.ndarray | None = None) -> tuple[np.ndarray, str]:
     """Decode a query-reference similarity matrix using the active sequence decoder."""
     from . import components as _comp
 
     eff = str(decoder).strip().lower() if decoder is not None else _comp.get_active_component("sequence_decoder", "viterbi")
     if eff not in {"viterbi", "argmax"}:
-        return kv._run_sequence_decoder(sims, ref_xy, float(dt_s), decoder=eff, device=device)
+        return kv._run_sequence_decoder(
+            sims, ref_xy, float(dt_s), decoder=eff, device=device, motion_weights=motion_weights,
+        )
     if eff == "argmax":
         return np.asarray(sims).argmax(axis=1).astype(np.int32), "argmax"
     import torch
@@ -3580,6 +3615,7 @@ def run_metro_dense_vpr(
     auto_fallback_sources: bool = True,
     traj_backend: str | None = None,
     sequence_decoder: str | None = None,
+    zero_ref_fallback: str | None = None,
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, dict]:
     """Unified metro-scale Pass-1 + multi-hypothesis corridor Pass-2 VPR localizer."""
     from . import components as _comp
@@ -3589,12 +3625,18 @@ def run_metro_dense_vpr(
         if sequence_decoder is not None
         else ("argmax" if not sequence_decode else _comp.get_active_component("sequence_decoder", "viterbi"))
     )
+    eff_fallback = (
+        zero_ref_fallback
+        if zero_ref_fallback is not None
+        else _comp.get_active_component("zero_ref_fallback", "none")
+    )
     with _comp.active_components(
         ocr=ocr_engine,
         trajectory=traj_backend,
         vpr_backbone=model_name,
         ref_provider=source,
         sequence_decoder=eff_decoder,
+        zero_ref_fallback=eff_fallback,
     ):
         return _run_metro_dense_vpr_impl(
             frames_bgr,
@@ -3627,6 +3669,7 @@ def run_metro_dense_vpr(
             sequence_decode=bool(sequence_decode and eff_decoder != "argmax"),
             query_dt_s=query_dt_s,
             auto_fallback_sources=auto_fallback_sources,
+            zero_ref_fallback=eff_fallback,
         )
 
 
@@ -3662,6 +3705,7 @@ def _run_metro_dense_vpr_impl(
     sequence_decode: bool = True,
     query_dt_s: float = 4.0,
     auto_fallback_sources: bool = True,
+    zero_ref_fallback: str = "none",
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, dict]:
     import torch
     from .location_prior import resolve_retrieval_regions
@@ -3786,6 +3830,31 @@ def _run_metro_dense_vpr_impl(
         "pass1_n_references": 0 if p1_xy is None else int(len(p1_xy)),
     }
     if p1_emb is None or p1_xy is None or len(p1_xy) < 30:
+        if zero_ref_fallback and zero_ref_fallback != "none" and video_path is not None:
+            from . import components as _comp
+            try:
+                fb_spec = _comp.get_component("zero_ref_fallback", zero_ref_fallback)
+                fb_res = _comp.call_with_compatible_kwargs(
+                    fb_spec.factory,
+                    Path(video_path),
+                    city,
+                    city_center,
+                    Path(data_dir),
+                    frames_bgr=frames_bgr,
+                    vo_start_sec=vo_start_sec,
+                    vo_end_sec=vo_end_sec,
+                    n_query=int(n_query),
+                    ocr_engine=ocr_engine,
+                )
+                if fb_res is not None:
+                    fb_ll, fb_conf, fb_diag = fb_res
+                    q_fb = np.linspace(0, max(0, len(frames_bgr) - 1), len(fb_ll)).astype(int)
+                    diagnostics["status"] = "ok"
+                    diagnostics["kept"] = f"zero-ref-fallback:{fb_spec.name}"
+                    diagnostics["zero_ref_fallback"] = fb_diag
+                    return (q_fb, fb_ll, fb_conf), diagnostics
+            except Exception as exc:
+                diagnostics["zero_ref_fallback_error"] = f"{type(exc).__name__}: {exc}"
         diagnostics["status"] = "unavailable"
         diagnostics["reason"] = (
             f"only {0 if p1_xy is None else len(p1_xy)} references across metro pool (need 30)"
@@ -3838,7 +3907,7 @@ def _run_metro_dense_vpr_impl(
         enable_multiview=real_video_frames,
     )
     if sequence_decode:
-        path_p1, dec_p1 = _decode_exact(sims_p1, p1_xy, eff_qdt_s, device)
+        path_p1, dec_p1 = _decode_exact(sims_p1, p1_xy, eff_qdt_s, device, motion_weights=motion_w)
     else:
         path_p1, dec_p1 = sims_p1.argmax(axis=1).astype(np.int32), "argmax"
 
@@ -3846,6 +3915,77 @@ def _run_metro_dense_vpr_impl(
     p1_track_sims = sims_p1[np.arange(len(q_idx)), path_p1].astype(float)
     p1_center = kv._robust_center(p1_track_xy, p1_track_sims * motion_w)
     p1_med_sim = float(np.median(p1_track_sims)) if len(p1_track_sims) else 0.0
+
+    # Pass-1b adaptive metropolitan-boundary outer ring (20 to 45 km) on abstention:
+    # recovers sprawling metropolitan drives just outside the 20 km Pass-1 disc (e.g.
+    # Mumbai Atal Setu / Navi Mumbai at 21-22 km from city hall) without diluting Pass-1.
+    if real_video_frames and p1_med_sim < 0.162 and float(metro_radius_m) >= 15000.0:
+        try:
+            from .location_prior import fetch_metro_bbox
+            bbox_info = fetch_metro_bbox(
+                city,
+                cache_path=str(shared_root / "metro_bbox_cache.json"),
+                max_radius_m=45_000.0,
+            )
+            bbox_rad = float((bbox_info or {}).get("radius_m") or 0.0)
+            outer_r_m = float(np.clip(max(bbox_rad + 5000.0, float(metro_radius_m) + 15_000.0), float(metro_radius_m) + 8000.0, 45_000.0))
+            if outer_r_m > float(metro_radius_m) + 4000.0:
+                outer_cap = min(12_000, max(4000, int(metro_cap) // 2))
+                outer_dedup = 180.0
+                outer_dir = _region_cache_dir(
+                    shared_root, f"{source}_outer_ring", city_center, outer_r_m, outer_cap, outer_dedup
+                )
+                o_emb, o_xy, o_meta = _fetch_and_embed_region(
+                    source, city_center, outer_r_m, outer_dir, outer_cap, token,
+                    device, resolved_model, spatial_dedup_m=outer_dedup,
+                    batch_size=max(batch_sz, 24),
+                    auto_fallback=auto_fallback_sources, fallback_min_refs=200,
+                )
+                o_meta["role"] = "pass1b_outer_ring"
+                o_meta["outer_radius_m"] = outer_r_m
+                region_records.append(o_meta)
+                if o_emb is not None and o_xy is not None and len(o_xy) >= 30:
+                    # Keep outer-ring refs beyond 82% of Pass-1 radius to avoid re-scoring core noise.
+                    ring_dist = geodesic_distance_m(city_center[0], city_center[1], o_xy[:, 0], o_xy[:, 1])
+                    ring_mask = ring_dist >= 0.82 * float(metro_radius_m)
+                    if int(np.sum(ring_mask)) >= 30:
+                        r_idx = torch.tensor(np.flatnonzero(ring_mask), dtype=torch.long)
+                        r_emb = o_emb.index_select(0, r_idx)
+                        r_xy = o_xy[ring_mask]
+                        sims_r, sims_r_h = _score_queries_multiview(
+                            frames_bgr, q_idx, r_emb, device,
+                            query_mode=query_mode, batch_size=batch_sz,
+                            q_cache=local_q_cache, model_name=resolved_model,
+                            enable_multiview=real_video_frames,
+                        )
+                        if sequence_decode:
+                            path_r, dec_r = _decode_exact(sims_r, r_xy, eff_qdt_s, device, motion_weights=motion_w)
+                        else:
+                            path_r, dec_r = sims_r.argmax(axis=1).astype(np.int32), "argmax"
+                        r_tr_xy = r_xy[path_r].astype(float)
+                        r_tr_sims = sims_r[np.arange(len(q_idx)), path_r].astype(float)
+                        r_med = float(np.median(r_tr_sims)) if len(r_tr_sims) else 0.0
+                        diagnostics["pass1b_outer_ring"] = {
+                            "outer_radius_m": round(outer_r_m, 1),
+                            "n_ring_refs": int(len(r_xy)),
+                            "ring_median_sim": round(r_med, 4),
+                            "accepted": bool(r_med >= p1_med_sim + 0.012),
+                        }
+                        if r_med >= p1_med_sim + 0.012:
+                            p1_embs.append(r_emb)
+                            p1_xys.append(r_xy)
+                            p1_emb, p1_xy = _dedup_pool(p1_embs, p1_xys)
+                            sims_p1, sims_p1_h = sims_r, sims_r_h
+                            path_p1, dec_p1 = path_r, dec_r
+                            p1_track_xy, p1_track_sims = r_tr_xy, r_tr_sims
+                            p1_center = kv._robust_center(p1_track_xy, p1_track_sims * motion_w)
+                            p1_med_sim = r_med
+                            print(
+                                f"      -> [metro-dense] accepted Pass-1b outer ring "
+                                f"(r={outer_r_m:.0f} m, ring_refs={len(r_xy)}, sim={r_med:.3f})"
+                            )
+        except Exception as exc:
+            diagnostics["pass1b_outer_ring_error"] = f"{type(exc).__name__}: {exc}"
 
     # Low-confidence open-provider augmentation (Panoramax + KartaView v2).
     low_sim_augment = bool(auto_fallback_sources and source == "mapillary" and p1_med_sim < 0.160)
@@ -4281,16 +4421,39 @@ def _run_metro_dense_vpr_impl(
                     h_br["is_burst"] = True
                     alt_hyps.append(h_br)
 
-    if real_video_frames and has_parked_frames and mov_left_frames is not None and len(mov_idx) >= 8 and h0_med < 0.165:
+    from .sequence_decoders import (
+        detect_stationary_collapse,
+        select_motion_gated_query_indices,
+        viterbi_kinematic_decode,
+    )
+    h0_collapse = (
+        detect_stationary_collapse(h0["track_xy"], motion_weights=motion_w)
+        if h0 is not None else {"collapsed": False, "span_m": 0.0, "zero_step_frac": 0.0}
+    )
+    h0_collapsed = bool(h0_collapse["collapsed"])
+    diagnostics["stationary_collapse"] = h0_collapse
+
+    if (
+        real_video_frames
+        and has_parked_frames
+        and mov_left_frames is not None
+        and len(mov_idx) >= 8
+        and (h0_med < 0.165 or h0_collapsed)
+    ):
         cur_p1_mov_med = float(np.median(p1_track_sims[moving_mask])) if len(p1_track_sims) else 0.0
-        if cur_p1_mov_med < 0.175:
+        if cur_p1_mov_med < 0.175 or h0_collapsed:
+            # 1) Moving-only left-crop search against Pass-1 pool.
             s_p1_mov = kv._query_similarities(
                 mov_left_frames, np.arange(len(mov_idx)), p1_emb, device,
                 mode="warp", batch_size=batch_sz,
                 query_cache=mov_q_cache, model_name=resolved_model,
             )
             if sequence_decode:
-                pth_pm, _ = _decode_exact(s_p1_mov, p1_xy, mov_qdt_s, device)
+                pth_pm = (
+                    viterbi_kinematic_decode(s_p1_mov, p1_xy, mov_qdt_s, device=device)
+                    if h0_collapsed
+                    else _decode_exact(s_p1_mov, p1_xy, mov_qdt_s, device)[0]
+                )
             else:
                 pth_pm = s_p1_mov.argmax(axis=1).astype(np.int32)
             pm_xy = p1_xy[pth_pm].astype(float)
@@ -4298,8 +4461,8 @@ def _run_metro_dense_vpr_impl(
             pm_cen = kv._robust_center(pm_xy, pm_s)
             checked_pm = [h0_cen] + [h["center"] for h in alt_hyps]
             if (
-                float(np.median(pm_s)) >= cur_p1_mov_med + 0.008
-                and all(geodesic_distance_m(pm_cen[0], pm_cen[1], c[0], c[1]) >= 2200.0 for c in checked_pm)
+                (float(np.median(pm_s)) >= cur_p1_mov_med + 0.008 or h0_collapsed)
+                and all(geodesic_distance_m(pm_cen[0], pm_cen[1], c[0], c[1]) >= 1800.0 for c in checked_pm)
             ):
                 pm_snapped = (round(pm_cen[0] / 0.0001) * 0.0001, round(pm_cen[1] / 0.0001) * 0.0001)
                 print(
@@ -4313,7 +4476,41 @@ def _run_metro_dense_vpr_impl(
                 if h_pm is not None:
                     alt_hyps.append(h_pm)
 
-    if real_video_frames and h0_med < 0.205:
+            # 2) Motion-gated query reallocation across moving segments when parked collapse occurred.
+            if h0_collapsed:
+                mg_idx, _, mg_applied = select_motion_gated_query_indices(frames_bgr, int(n_query))
+                if mg_applied and len(mg_idx) >= 12:
+                    mg_qdt = max(
+                        0.5,
+                        float(np.median(np.diff(ts_arr[mg_idx]))) * speed_mult
+                        if len(ts_arr) > int(mg_idx[-1]) else mov_qdt_s,
+                    )
+                    s_mg, _ = _score_queries_multiview(
+                        frames_bgr, mg_idx, p1_emb, device,
+                        query_mode=query_mode, batch_size=batch_sz,
+                        q_cache=local_q_cache, model_name=resolved_model,
+                        enable_multiview=True,
+                    )
+                    pth_mg = viterbi_kinematic_decode(s_mg, p1_xy, mg_qdt, device=device)
+                    mg_xy = p1_xy[pth_mg].astype(float)
+                    mg_s = s_mg[np.arange(len(mg_idx)), pth_mg].astype(float)
+                    mg_cen = kv._robust_center(mg_xy, mg_s)
+                    checked_mg = [h0_cen] + [h["center"] for h in alt_hyps]
+                    if all(geodesic_distance_m(mg_cen[0], mg_cen[1], c[0], c[1]) >= 1800.0 for c in checked_mg):
+                        mg_discs = plan_corridor_discs(mg_xy, mg_s, radius_m=eff_corr_r, max_discs=3)
+                        print(
+                            f"      -> [metro-dense] evaluating motion-gated non-parked hypothesis "
+                            f"({mg_cen[0]:.4f}, {mg_cen[1]:.4f}) (mg_med={float(np.median(mg_s)):.3f})"
+                        )
+                        h_mg = evaluate_corridor(
+                            "motion-gated-corridor", mg_discs,
+                            dedup_m=8.0, disc_r=eff_corr_r, baseline_med=h0_med,
+                        )
+                        if h_mg is not None:
+                            h_mg["is_motion_gated"] = True
+                            alt_hyps.append(h_mg)
+
+    if real_video_frames and (h0_med < 0.205 or h0_collapsed):
         clue_targets = [(lbl, rc, r_m) for lbl, rc, r_m, _ in deduped_targets[:5]]
         if video_path is not None:
             ocr_lazy = _extract_ocr_corridor_regions(
@@ -4321,6 +4518,7 @@ def _run_metro_dense_vpr_impl(
                 vo_start_sec=vo_start_sec, vo_end_sec=vo_end_sec,
                 ocr_engine=ocr_engine, max_regions=4,
                 suburb_targets=clue_targets,
+                select_sharpest=bool(p1_med_sim < 0.162),
             )
             ocr_clues_kept = list(ocr_lazy)
             for lbl, rc, r_m in ocr_lazy:
@@ -4407,13 +4605,18 @@ def _run_metro_dense_vpr_impl(
                 and alt["max_sim"] >= 0.225):
             chosen = alt
             continue
-        # 1c) Parked-start / campsite-exit clips: when stationary frames dilute 80-frame median,
-        #     compare similarity on the moving road frames (moving_med_sim + p90_sim / max_sim).
+        # 1c) Parked-start / campsite-exit clips: when stationary frames dilute 80-frame median
+        #     or collapse the baseline onto a single false reference, compare moving road frames.
         if (has_parked_frames
-                and chosen["moving_med_sim"] < 0.215
+                and (chosen["moving_med_sim"] < 0.215 or (chosen is h0 and h0_collapsed))
                 and (alt.get("is_corroborated_clue") or not alt.get("is_clue"))
                 and (
                     alt["moving_med_sim"] >= chosen["moving_med_sim"] + 0.010
+                    or (
+                        chosen is h0 and h0_collapsed
+                        and alt["span_m"] >= 450.0
+                        and alt["moving_med_sim"] >= chosen["moving_med_sim"] - 0.005
+                    )
                     or (
                         alt["moving_med_sim"] >= chosen["moving_med_sim"] + 0.004
                         and (alt["p90_sim"] >= chosen["p90_sim"] + 0.008 or alt["max_sim"] >= chosen["max_sim"] + 0.030)
@@ -4955,6 +5158,46 @@ def _run_metro_dense_vpr_impl(
                 )
         except Exception as exc:
             print(f"      -> [metro-dense] carriageway extrapolation skipped ({exc})")
+
+    # Step 6: Abstention-triggered zero-street-view fallback (e.g. graph_crossview
+    # or custom OSMLoc plugin) when enabled via --zero-ref-fallback / --component.
+    if (
+        real_video_frames
+        and zero_ref_fallback
+        and zero_ref_fallback != "none"
+        and video_path is not None
+        and final_med_sim < 0.162
+    ):
+        from . import components as _comp
+        try:
+            fb_spec = _comp.get_component("zero_ref_fallback", zero_ref_fallback)
+            fb_res = _comp.call_with_compatible_kwargs(
+                fb_spec.factory,
+                Path(video_path),
+                city,
+                city_center,
+                Path(data_dir),
+                frames_bgr=frames_bgr,
+                vo_start_sec=vo_start_sec,
+                vo_end_sec=vo_end_sec,
+                n_query=len(q_idx),
+                ocr_engine=ocr_engine,
+            )
+            if fb_res is not None:
+                fb_ll, fb_conf, fb_diag = fb_res
+                diagnostics["zero_ref_fallback"] = fb_diag
+                # Accept fallback when VPR stayed near noise floor (< 0.145) or collapsed.
+                if final_med_sim < 0.145 or h0_collapsed:
+                    final_xy = np.asarray(fb_ll, dtype=float)
+                    final_sims = np.asarray(fb_conf, dtype=float)
+                    p2_center = kv._robust_center(final_xy, final_sims)
+                    kept_label = f"zero-ref-fallback:{fb_spec.name}"
+                    print(
+                        f"      -> [metro-dense] accepted zero-ref fallback '{fb_spec.name}' "
+                        f"(mode_score={fb_diag.get('best_mode_score')}, class={fb_diag.get('road_profile', {}).get('road_class')})"
+                    )
+        except Exception as exc:
+            diagnostics["zero_ref_fallback_error"] = f"{type(exc).__name__}: {exc}"
 
     diagnostics.update(
         status="ok",
