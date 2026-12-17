@@ -2151,7 +2151,7 @@ def _evidence_acquisition(identity, embedded_ids, source, cap, fetch):
 
 def kartaview_vpr_prior(frames_bgr, center, radius_m=3000.0, *,
                         cache_dir=None, n_query=40, device=None,
-                        model_name=None, source="kartaview", token=None,
+                        model_name="megaloc", source="kartaview", token=None,
                         cap=1500, query_mode="warp", query_batch_size=None, query_cache=None):
     """Return a ``(lat, lon)`` coarse prior from street-level VPR, or ``None``.
 
@@ -2167,7 +2167,9 @@ def kartaview_vpr_prior(frames_bgr, center, radius_m=3000.0, *,
     from . import components as _comp
     global LAST_FAILURE
     LAST_FAILURE = None
-    model_name = model_name or _comp.get_active_component("vpr_backbone", "megaloc")
+    active_bb = _comp._ACTIVE_COMPONENTS.get().get("vpr_backbone")
+    if model_name is None or (model_name == "megaloc" and active_bb not in (None, "megaloc")):
+        model_name = active_bb or "megaloc"
     try:
         out = _prepare_refs_and_query(frames_bgr, center, radius_m, cache_dir,
                                       n_query, device, model_name, source,
@@ -2369,7 +2371,7 @@ def _run_sequence_decoder(
 
 def kartaview_vpr_track(frames_bgr, center, radius_m=3000.0, *,
                         cache_dir=None, n_query=80, device=None,
-                        model_name=None, source="kartaview", token=None,
+                        model_name="megaloc", source="kartaview", token=None,
                         cap=1500, sequence_decode=True, query_dt_s=4.0,
                         outer_radius_m=None, outer_cap=None, query_mode="warp",
                         query_batch_size=None, query_cache=None, audit=None,
@@ -2395,7 +2397,9 @@ def kartaview_vpr_track(frames_bgr, center, radius_m=3000.0, *,
     """
     global LAST_FAILURE, LAST_TRACK_STATS
     from . import components as _comp
-    model_name = model_name or _comp.get_active_component("vpr_backbone", "megaloc")
+    active_bb = _comp._ACTIVE_COMPONENTS.get().get("vpr_backbone")
+    if model_name is None or (model_name == "megaloc" and active_bb not in (None, "megaloc")):
+        model_name = active_bb or "megaloc"
     eff_decoder = (
         str(decoder).strip().lower()
         if decoder is not None
