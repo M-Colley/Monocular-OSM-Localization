@@ -64,21 +64,40 @@ def enhance_dashcam_frame_for_ocr(
     return cv2.addWeighted(eq, 1.5, blur, -0.5, 0)
 
 
+_RAPID_BASE_CACHE: dict[bool, Any] = {}
+
+
 class RapidOcrSharpReader:
     """RapidOCR augmented with CLAHE + Lanczos sharpening for night/blurred signs."""
 
-    def __init__(self, *, use_gpu: bool = True, scale: float = 1.6, max_dim: int = 1920):
-        from .scene_text import _build_rapid_reader
-        self._base = _build_rapid_reader(use_gpu)
+    def __init__(self, *, use_gpu: bool = True, scale: float = 1.6, max_dim: int = 1280):
+        key = bool(use_gpu)
+        base = _RAPID_BASE_CACHE.get(key)
+        if base is None:
+            from .scene_text import _build_rapid_reader
+            base = _build_rapid_reader(use_gpu)
+            _RAPID_BASE_CACHE[key] = base
+        self._base = base
         self._scale = float(scale)
         self._max_dim = int(max_dim)
 
     def readtext(self, image: Any) -> list:
         arr = np.asarray(image)
         raw = list(self._base.readtext(arr) or [])
-        # Skip the second CLAHE pass on bright frames that already yielded abundant detections.
-        if len(raw) >= 4 and arr.ndim >= 2 and float(np.mean(arr[::8, ::8])) >= 65.0:
-            return raw
+        if arr.ndim >= 2:
+            mean_luma = float(np.mean(arr[::8, ::8]))
+            # Skip the second CLAHE pass on bright frames that already yielded abundant
+            # detections, or bright sharp empty frames where CLAHE adds no text.
+            if len(raw) >= 3 and mean_luma >= 70.0:
+                return raw
+            if len(raw) == 0 and mean_luma >= 95.0:
+                try:
+                    import cv2
+                    g = cv2.cvtColor(arr[::4, ::4, :3], cv2.COLOR_BGR2GRAY) if arr.ndim == 3 else arr[::4, ::4]
+                    if float(cv2.Laplacian(g, cv2.CV_64F).var()) >= 60.0:
+                        return raw
+                except Exception:
+                    pass
         h, w = arr.shape[:2]
         enh = enhance_dashcam_frame_for_ocr(arr, scale=self._scale, max_dim=self._max_dim)
         eh, ew = enh.shape[:2]

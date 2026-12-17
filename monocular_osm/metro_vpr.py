@@ -4788,7 +4788,13 @@ def _run_metro_dense_vpr_impl(
 
     seed_pool_xy_saved = None
     seed_sims_h_saved = None
-    if recovery_seed is not None and final_med_sim < 0.155 and not already_corroborated:
+    cur_final_max = float(np.max(final_sims)) if len(final_sims) else 0.0
+    if (
+        recovery_seed is not None
+        and final_med_sim < 0.155
+        and cur_final_max < 0.280
+        and not already_corroborated
+    ):
         s_lat, s_lon, s_rad = float(recovery_seed[0]), float(recovery_seed[1]), float(recovery_seed[2])
         drift_m = float(geodesic_distance_m(final_center[0], final_center[1], s_lat, s_lon))
         if drift_m > 2500.0:
@@ -4880,13 +4886,17 @@ def _run_metro_dense_vpr_impl(
                             break
 
                 s_med_sim = float(np.median(s_track_sims)) if len(s_track_sims) else 0.0
+                s_max_sim = float(np.max(s_track_sims)) if len(s_track_sims) else 0.0
                 s_mov_med = float(np.median(s_track_sims[moving_mask])) if len(s_track_sims) else 0.0
                 f_mov_med = float(np.median(final_sims[moving_mask])) if len(final_sims) else 0.0
                 s_center = kv._robust_center(s_track_xy, s_track_sims * motion_w)
                 slack = 0.025 if (recovery_seed is seed_around and drift_m >= 12000.0) else 0.012
                 accepted_seed = (
-                    s_med_sim >= final_med_sim - slack
-                    or (has_parked_frames and s_mov_med >= f_mov_med - 0.004)
+                    (
+                        s_med_sim >= final_med_sim - slack
+                        or (has_parked_frames and s_mov_med >= f_mov_med - 0.004)
+                    )
+                    and s_max_sim >= cur_final_max - 0.05
                 )
                 diagnostics["seed_recovery"] = {
                     "triggered": True,
