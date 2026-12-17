@@ -1927,8 +1927,8 @@ def _extrapolate_unmapped_head_or_tail(
     noise_head = noise_tail = False
     if len(good) >= (20 if relaxed_expressway else 26):
         g0, g1 = int(good[0]), int(good[-1])
-        noise_head = 8 <= g0 <= int(0.48 * n) and float(np.median(sims[:g0])) < 0.160
-        noise_tail = 8 <= (n - 1 - g1) <= int(0.48 * n) and float(np.median(sims[g1 + 1:])) < 0.160
+        noise_head = 8 <= g0 <= int(0.55 * n) and float(np.median(sims[:g0])) < 0.160
+        noise_tail = 8 <= (n - 1 - g1) <= int(0.55 * n) and float(np.median(sims[g1 + 1:])) < 0.160
 
     # Evaluate BOTH head and tail candidates independently so dual-clamped clips
     # (e.g. night expressways with both boundary head and tail gaps) can repair
@@ -4828,7 +4828,9 @@ def _run_metro_dense_vpr_impl(
                 seed_pool_xy_saved = seed_pool_xy
                 seed_sims_h_saved = sims_seed_h
                 if sequence_decode:
-                    path_seed, dec_seed = _decode_exact(sims_seed, seed_pool_xy, eff_qdt_s, device)
+                    path_seed, dec_seed = _decode_exact(
+                        sims_seed, seed_pool_xy, eff_qdt_s, device, motion_weights=motion_w
+                    )
                 else:
                     path_seed, dec_seed = sims_seed.argmax(axis=1).astype(np.int32), "argmax"
                 s_track_xy = seed_pool_xy[path_seed].astype(float)
@@ -4866,7 +4868,9 @@ def _run_metro_dense_vpr_impl(
                             enable_multiview=real_video_frames,
                         )
                         if sequence_decode:
-                            ext_path, ext_dec = _decode_exact(ext_sims, ext_pool_xy, eff_qdt_s, device)
+                            ext_path, ext_dec = _decode_exact(
+                                ext_sims, ext_pool_xy, eff_qdt_s, device, motion_weights=motion_w
+                            )
                         else:
                             ext_path, ext_dec = ext_sims.argmax(axis=1).astype(np.int32), "argmax"
                         ext_tr_sims = ext_sims[np.arange(len(q_idx)), ext_path].astype(float)
@@ -5196,9 +5200,9 @@ def _run_metro_dense_vpr_impl(
 
     # Step 6: Abstention-triggered zero-street-view fallback (e.g. graph_crossview
     # or custom OSMLoc plugin) when enabled via --zero-ref-fallback / --component.
-    # Only engage on true visual abstention (no median lock, no peak landmark lock,
+    # Only engage on true visual abstention (no median lock, no p95 landmark lock,
     # and no specialized clue/POI/highway/carriageway lock already accepted).
-    final_max_sim = float(np.max(final_sims)) if len(final_sims) else 0.0
+    final_p95_sim = float(np.percentile(final_sims, 95)) if len(final_sims) else 0.0
     already_locked = (
         coanchor_applied
         or seed_poi_applied
@@ -5215,7 +5219,7 @@ def _run_metro_dense_vpr_impl(
         and video_path is not None
         and not already_locked
         and final_med_sim < 0.145
-        and final_max_sim < 0.21
+        and final_p95_sim < 0.21
     ):
         from . import components as _comp
         try:
@@ -5235,7 +5239,10 @@ def _run_metro_dense_vpr_impl(
             if fb_res is not None:
                 fb_ll, fb_conf, fb_diag = fb_res
                 diagnostics["zero_ref_fallback"] = fb_diag
-                if float(fb_diag.get("best_mode_score", 0.0)) >= 0.30 or int(chosen["n_refs"]) < 80:
+                has_ocr_ground = int(fb_diag.get("n_ocr_anchors", 0)) >= 1 and float(fb_diag.get("best_ocr_score", 0.0)) > 0.0
+                has_sun_ground = bool((fb_diag.get("sun_heading") or {}).get("available")) and float(fb_diag.get("best_compass_score", 0.0)) >= 0.70
+                genuinely_unmapped = int(chosen["n_refs"]) < 150 or p1_med_sim < 0.115
+                if genuinely_unmapped or has_ocr_ground or has_sun_ground:
                     final_xy = np.asarray(fb_ll, dtype=float)
                     final_sims = np.asarray(fb_conf, dtype=float)
                     p2_center = kv._robust_center(final_xy, final_sims)

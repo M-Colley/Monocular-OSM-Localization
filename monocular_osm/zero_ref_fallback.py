@@ -266,7 +266,7 @@ def run_zero_ref_fallback(
     ocr_engine: str = "rapidocr",
     n_particles: int = 60_000,
     top_k_modes: int = 8,
-    search_radius_m: float = 8000.0,
+    search_radius_m: float = 10_000.0,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]] | None:
     """Zero-street-view fallback returning ``(track_latlon[Q, 2], conf[Q], diagnostics)``.
 
@@ -472,5 +472,6 @@ def run_zero_ref_fallback(
         "best_mode_score": best["combined_score"],
         "best_road_class_score": best["road_class_score"],
         "best_compass_score": best["compass_score"],
+        "best_ocr_score": best["ocr_poi_score"],
     }
     return out_ll, conf, diag
