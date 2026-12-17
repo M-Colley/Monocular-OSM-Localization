@@ -34,20 +34,32 @@ __all__ = [
 _DEFAULT_QWEN_VL_MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
 
 
-def enhance_dashcam_frame_for_ocr(image_bgr: np.ndarray, *, scale: float = 1.6) -> np.ndarray:
+def enhance_dashcam_frame_for_ocr(
+    image_bgr: np.ndarray,
+    *,
+    scale: float = 1.6,
+    max_dim: int = 1920,
+) -> np.ndarray:
     """Apply CLAHE luminance recovery + Lanczos unsharp mask for dark/blurred signage."""
     import cv2
 
     img = np.asarray(image_bgr)
     if img.ndim != 3 or img.shape[2] < 3:
         return img
+    h, w = img.shape[:2]
+    long_side = max(h, w, 1)
+    eff_scale = min(float(scale), float(max_dim) / float(long_side)) if long_side > 0 else 1.0
+    if long_side > int(max_dim):
+        # Downscale 4K inputs cleanly to max_dim before CLAHE to avoid 20+ MP CPU OCR overhead.
+        img = cv2.resize(img[:, :, :3], None, fx=eff_scale, fy=eff_scale, interpolation=cv2.INTER_AREA)
+        eff_scale = 1.0
     lab = cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2LAB)
     l_ch, a_ch, b_ch = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
     l_eq = clahe.apply(l_ch)
     eq = cv2.cvtColor(cv2.merge([l_eq, a_ch, b_ch]), cv2.COLOR_LAB2BGR)
-    if scale > 1.05:
-        eq = cv2.resize(eq, None, fx=float(scale), fy=float(scale), interpolation=cv2.INTER_LANCZOS4)
+    if eff_scale > 1.05:
+        eq = cv2.resize(eq, None, fx=eff_scale, fy=eff_scale, interpolation=cv2.INTER_LANCZOS4)
     blur = cv2.GaussianBlur(eq, (0, 0), 1.6)
     return cv2.addWeighted(eq, 1.5, blur, -0.5, 0)
 
@@ -55,15 +67,23 @@ def enhance_dashcam_frame_for_ocr(image_bgr: np.ndarray, *, scale: float = 1.6) 
 class RapidOcrSharpReader:
     """RapidOCR augmented with CLAHE + Lanczos sharpening for night/blurred signs."""
 
-    def __init__(self, *, use_gpu: bool = True, scale: float = 1.6):
+    def __init__(self, *, use_gpu: bool = True, scale: float = 1.6, max_dim: int = 1920):
         from .scene_text import _build_rapid_reader
         self._base = _build_rapid_reader(use_gpu)
         self._scale = float(scale)
+        self._max_dim = int(max_dim)
 
     def readtext(self, image: Any) -> list:
-        raw = list(self._base.readtext(image) or [])
-        enh = enhance_dashcam_frame_for_ocr(np.asarray(image), scale=self._scale)
-        inv = 1.0 / max(self._scale, 1e-6)
+        arr = np.asarray(image)
+        raw = list(self._base.readtext(arr) or [])
+        # Skip the second CLAHE pass on bright frames that already yielded abundant detections.
+        if len(raw) >= 4 and arr.ndim >= 2 and float(np.mean(arr[::8, ::8])) >= 65.0:
+            return raw
+        h, w = arr.shape[:2]
+        enh = enhance_dashcam_frame_for_ocr(arr, scale=self._scale, max_dim=self._max_dim)
+        eh, ew = enh.shape[:2]
+        sx = float(w) / max(float(ew), 1.0)
+        sy = float(h) / max(float(eh), 1.0)
         extra = []
         seen = {str(t).strip().casefold() for _, t, _ in raw}
         for poly, text, conf in self._base.readtext(enh) or []:
@@ -71,7 +91,7 @@ class RapidOcrSharpReader:
             if not key or key in seen:
                 continue
             seen.add(key)
-            scaled_poly = [[float(x) * inv, float(y) * inv] for x, y in (poly or [])]
+            scaled_poly = [[float(x) * sx, float(y) * sy] for x, y in (poly or [])]
             extra.append((scaled_poly, str(text), float(conf)))
         return raw + extra
 

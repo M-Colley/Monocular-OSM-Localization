@@ -172,10 +172,17 @@ def _edge_highways_along_route(road_graph: Any, route_latlon: np.ndarray) -> lis
         return []
     try:
         import osmnx as ox
+        from .position import latlon_to_xy
+
         picks = np.linspace(0, len(route_latlon) - 1, min(12, len(route_latlon))).astype(int)
-        lats = route_latlon[picks, 0]
-        lons = route_latlon[picks, 1]
-        nearest = ox.nearest_edges(G, X=lons, Y=lats)
+        sub_ll = np.asarray(route_latlon[picks], dtype=np.float64)
+        crs = getattr(road_graph, "crs", None)
+        if crs:
+            xy = latlon_to_xy(sub_ll, str(crs))
+            xs, ys = xy[:, 0], xy[:, 1]
+        else:
+            xs, ys = sub_ll[:, 1], sub_ll[:, 0]
+        nearest = ox.nearest_edges(G, X=xs, Y=ys)
         tags: list[str] = []
         for u, v, k in nearest:
             ed = G.get_edge_data(u, v, k) or {}
@@ -283,24 +290,35 @@ def run_zero_ref_fallback(
 
     # 1) Solar-azimuth compass prior (exact astronomy when capture time + sun visible).
     sun_deg: float | None = None
+    sun_headings_seq: np.ndarray | None = None
+    sun_times_sec: np.ndarray | None = None
     sun_info: dict[str, Any] = {"available": False}
     try:
-        from .sun_heading import estimate_sun_heading
-        sh = estimate_sun_heading(
+        from .sun_heading import estimate_heading
+        t0 = float(vo_start_sec or 0.0)
+        t1 = float(vo_end_sec) if vo_end_sec is not None else float(vo_ts[-1])
+        sun_times_sec = np.linspace(t0, max(t0 + 1.0, t1), min(12, max(4, len(vo_ts))))
+        sh = estimate_heading(
             video_path,
-            float(city_center[0]),
-            float(city_center[1]),
-            frames=frames_bgr,
+            (float(city_center[0]), float(city_center[1])),
+            sun_times_sec,
             ocr_engine=ocr_engine,
         )
-        if sh and sh.get("available") and sh.get("heading_deg") is not None:
-            sun_deg = float(sh["heading_deg"])
-            sun_info = {"available": True, "heading_deg": round(sun_deg, 1)}
+        if sh and sh.get("available") and sh.get("median_heading") is not None:
+            sun_deg = float(sh["median_heading"])
+            sun_headings_seq = np.asarray(sh.get("headings", []), dtype=np.float64)
+            sun_info = {
+                "available": True,
+                "heading_deg": round(sun_deg, 1),
+                "n_used": int(sh.get("n_used", 0)),
+                "source": str(sh.get("source", "")),
+            }
     except Exception as exc:
         sun_info = {"available": False, "reason": f"{type(exc).__name__}: {exc}"}
 
     # 2) Sharp-frame multilingual OCR anchors (offline-safe when geocoder fails).
     ocr_pts: list[tuple[float, float]] = []
+    ocr_labels: list[str] = []
     try:
         from .location_prior import extract_place_candidates, _default_geocode, _latlon
         from .scene_text import extract_scene_text
@@ -316,60 +334,113 @@ def run_zero_ref_fallback(
         ocr_text = " , ".join(d.text for d in dets if getattr(d, "text", None))
         for cand in extract_place_candidates(ocr_text, None, max_candidates=20):
             ll = _latlon(_default_geocode(f"{cand}, {city}"))
-            if ll is not None and geodesic_distance_m(city_center[0], city_center[1], ll[0], ll[1]) <= 30_000.0:
+            if ll is not None and geodesic_distance_m(city_center[0], city_center[1], ll[0], ll[1]) <= 35_000.0:
                 ocr_pts.append(ll)
+                ocr_labels.append(cand)
     except Exception:
         pass
 
-    # 3) OSM driving graph + graph_filter mode extraction.
+    # 3) OSM driving graph + GraphParticleFilter & trajectory_matching mode extraction.
     try:
         from .osm_data import fetch_city_graph
         from . import graph_filter as gf
     except Exception:
         return None
 
-    road = fetch_city_graph(
-        city,
-        cache_dir=Path(data_dir),
-        around=(float(city_center[0]), float(city_center[1]), float(search_radius_m)),
-    )
-    if road is None:
-        return None
+    # Search around city center; if >= 2 sharp-OCR anchors cluster > search_radius_m away,
+    # also search around that OCR cluster center.
+    search_centers: list[tuple[float, float]] = [(float(city_center[0]), float(city_center[1]))]
+    if len(ocr_pts) >= 2:
+        pts_arr = np.asarray(ocr_pts, dtype=np.float64)
+        med_pt = (float(np.median(pts_arr[:, 0])), float(np.median(pts_arr[:, 1])))
+        if geodesic_distance_m(city_center[0], city_center[1], med_pt[0], med_pt[1]) > 0.6 * float(search_radius_m):
+            search_centers.append(med_pt)
 
     modes: list[dict[str, Any]] = []
-    try:
-        headings = np.arctan2(np.diff(vo_xz[:, 0]), np.diff(vo_xz[:, 1]))
-        dtheta = np.diff(np.unwrap(headings))
-        if len(dtheta) >= 5 and hasattr(gf, "run_graph_filter"):
-            gf_res = gf.run_graph_filter(
-                road,
-                vo_xz,
-                n_particles=int(n_particles),
-                seed=0,
-            )
-            if gf_res is not None and getattr(gf_res, "route_latlon", None) is not None:
-                modes.append({"route_latlon": np.asarray(gf_res.route_latlon, float), "weight": 1.0})
-    except Exception:
-        pass
+    primary_road = None
+    diffs = np.diff(vo_xz, axis=0)
+    steps = np.hypot(diffs[:, 0], diffs[:, 1])
+    dts = np.diff(vo_ts) if len(vo_ts) == len(vo_xz) else np.full(len(steps), 0.2, dtype=np.float64)
+    dts = np.clip(dts, 0.05, 5.0)
+    headings = np.arctan2(diffs[:, 1], diffs[:, 0])
+    headings = np.where(steps > 1e-4, headings, np.nan)
+    est_len = float(max(300.0, min(6000.0, 6.0 * max(30.0, float(vo_ts[-1] - vo_ts[0])))))
 
-    # Fallback mode generator via OSM trajectory_matching when graph_filter returns no modes.
-    if not modes:
+    for sc_idx, sc in enumerate(search_centers):
+        g_cache = Path(data_dir) / f"zero_ref_graph_{sc_idx}_{int(search_radius_m)}m.graphml"
+        try:
+            road = fetch_city_graph(
+                city,
+                cache_path=g_cache,
+                around=(sc[0], sc[1], float(search_radius_m)),
+            )
+        except Exception:
+            continue
+        if road is None:
+            continue
+        if primary_road is None:
+            primary_road = road
+
+        # 3a) Reviewed GraphParticleFilter over the OSM RoadNetwork.
+        try:
+            if len(steps) >= 8:
+                net = gf.RoadNetwork.from_graph(road.graph)
+                odom = gf.Odometry(
+                    step=steps,
+                    heading=headings,
+                    dt=dts,
+                    metric=False,
+                    unit_seconds=float(np.median(dts)),
+                )
+                h_obs: list[Any] = []
+                if sun_headings_seq is not None and sun_times_sec is not None and len(sun_headings_seq):
+                    odom_t = float(vo_start_sec or 0.0) + odom.times[1:]
+                    for st, sh_deg in zip(sun_times_sec, sun_headings_seq):
+                        if math.isfinite(float(sh_deg)):
+                            step_i = int(np.argmin(np.abs(odom_t - float(st))))
+                            h_obs.append(
+                                gf.HeadingObservation(
+                                    step=step_i,
+                                    heading_rad=float(gf.compass_deg_to_heading_rad(float(sh_deg))),
+                                    kappa=3.0,
+                                )
+                            )
+                cfg = gf.FilterConfig(n_particles=int(n_particles), seed=0)
+                gf_res = gf.GraphParticleFilter(net, cfg).run(odom, heading_obs=h_obs)
+                ll_seq = gf_res.smoothed_latlon if gf_res.smoothed_latlon is not None else gf_res.mode_latlon
+                if ll_seq is not None and len(ll_seq) >= 2:
+                    modes.append({
+                        "route_latlon": np.asarray(ll_seq, dtype=np.float64),
+                        "weight": float(np.clip(getattr(gf_res, "confidence", 0.5), 0.1, 1.0)),
+                        "source": f"graph_filter_{sc_idx}",
+                    })
+        except Exception:
+            pass
+
+        # 3b) Complementary multi-modal OSM trajectory_matching candidates.
         try:
             from .trajectory_matching import match_trajectory
             from .position import xy_to_latlon
-            est_len = float(max(300.0, min(6000.0, 6.0 * max(30.0, float(vo_ts[-1] - vo_ts[0])))))
-            cands = match_trajectory(road, vo_xz, estimated_length_m=est_len, top_k=int(top_k_modes))
+
+            cands = match_trajectory(
+                vo_xz,
+                road,
+                estimated_length_m=est_len,
+                final_top_k=int(top_k_modes),
+                progress=False,
+            )
             for rank_i, cand in enumerate(cands or ()):
-                xy = getattr(cand, "aligned_xy", None)
+                xy = getattr(cand, "aligned_traj_xy", None)
                 if xy is None or len(xy) < 2:
                     continue
-                ll = np.asarray(xy_to_latlon(road, xy), dtype=np.float64)
+                ll = np.asarray(xy_to_latlon(xy, road.crs), dtype=np.float64)
                 modes.append({
                     "route_latlon": ll,
-                    "weight": float(max(0.05, 1.0 - 0.1 * rank_i)),
+                    "weight": float(max(0.05, 0.9 - 0.1 * rank_i)),
+                    "source": f"trajectory_match_{sc_idx}",
                 })
         except Exception:
-            return None
+            pass
 
     if not modes:
         return None
@@ -378,7 +449,7 @@ def run_zero_ref_fallback(
         modes,
         road_profile=road_profile,
         sun_heading_deg=sun_deg,
-        road_graph=road,
+        road_graph=primary_road,
         ocr_anchors_latlon=ocr_pts,
     )
     best = ranked[0]

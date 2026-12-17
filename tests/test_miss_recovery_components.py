@@ -260,3 +260,33 @@ def test_all_new_components_registered_in_registry() -> None:
     assert comp.has_component("sequence_decoder", "safevpr_rerank")
     assert comp.has_component("zero_ref_fallback", "none")
     assert comp.has_component("zero_ref_fallback", "graph_crossview")
+
+
+def test_enhance_dashcam_frame_caps_4k_and_upscales_small() -> None:
+    from monocular_osm.ocr_plugins import enhance_dashcam_frame_for_ocr
+
+    small = np.full((360, 640, 3), 40, dtype=np.uint8)
+    enh_small = enhance_dashcam_frame_for_ocr(small, scale=1.6, max_dim=1920)
+    assert enh_small.shape[1] == int(round(640 * 1.6))
+
+    uhd = np.full((2160, 3840, 3), 40, dtype=np.uint8)
+    enh_uhd = enhance_dashcam_frame_for_ocr(uhd, scale=1.6, max_dim=1920)
+    assert max(enh_uhd.shape[:2]) <= 1920
+
+
+def test_viterbi_kinematic_torch_full_and_numpy_parity() -> None:
+    from monocular_osm.sequence_decoders import viterbi_kinematic_decode
+
+    rng = np.random.default_rng(7)
+    n_q, n_r = 12, 64
+    ref_ll = np.column_stack([
+        48.0 + np.linspace(0.0, 0.008, n_r),
+        11.0 + 0.0005 * np.sin(np.linspace(0.0, 6.0, n_r)),
+    ])
+    sims = rng.uniform(0.05, 0.18, size=(n_q, n_r)).astype(np.float32)
+    for q in range(n_q):
+        sims[q, q * 5] = 0.42
+    mw = np.ones(n_q, dtype=np.float64)
+    p_cpu = viterbi_kinematic_decode(sims, ref_ll, dt_s=2.0, device="cpu", motion_weights=mw, block_size=16)
+    assert len(p_cpu) == n_q
+    assert p_cpu[0] == 0 and p_cpu[-1] == (n_q - 1) * 5

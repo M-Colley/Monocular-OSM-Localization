@@ -3932,7 +3932,7 @@ def _run_metro_dense_vpr_impl(
             if outer_r_m > float(metro_radius_m) + 4000.0:
                 outer_cap = min(12_000, max(4000, int(metro_cap) // 2))
                 outer_dedup = 180.0
-                outer_dir = _region_cache_dir(
+                outer_dir = _shared_metro_dir(
                     shared_root, f"{source}_outer_ring", city_center, outer_r_m, outer_cap, outer_dedup
                 )
                 o_emb, o_xy, o_meta = _fetch_and_embed_region(
@@ -3965,27 +3965,40 @@ def _run_metro_dense_vpr_impl(
                         r_tr_xy = r_xy[path_r].astype(float)
                         r_tr_sims = sims_r[np.arange(len(q_idx)), path_r].astype(float)
                         r_med = float(np.median(r_tr_sims)) if len(r_tr_sims) else 0.0
+                        r_max = float(np.max(r_tr_sims)) if len(r_tr_sims) else 0.0
+                        p1_max = float(np.max(p1_track_sims)) if len(p1_track_sims) else 0.0
+                        outer_accept = bool(
+                            r_med >= p1_med_sim + 0.012
+                            or (r_max >= max(0.25, p1_max + 0.05) and r_med >= p1_med_sim)
+                        )
                         diagnostics["pass1b_outer_ring"] = {
                             "outer_radius_m": round(outer_r_m, 1),
                             "n_ring_refs": int(len(r_xy)),
                             "ring_median_sim": round(r_med, 4),
-                            "accepted": bool(r_med >= p1_med_sim + 0.012),
+                            "ring_max_sim": round(r_max, 4),
+                            "accepted": outer_accept,
                         }
-                        if r_med >= p1_med_sim + 0.012:
+                        if outer_accept:
                             p1_embs.append(r_emb)
                             p1_xys.append(r_xy)
                             p1_emb, p1_xy = _dedup_pool(p1_embs, p1_xys)
-                            sims_p1, sims_p1_h = sims_r, sims_r_h
-                            path_p1, dec_p1 = path_r, dec_r
+                            sims_p1, sims_p1_h = _score_queries_multiview(
+                                frames_bgr, q_idx, p1_emb, device,
+                                query_mode=query_mode, batch_size=batch_sz,
+                                q_cache=local_q_cache, model_name=resolved_model,
+                                enable_multiview=real_video_frames,
+                            )
+                            dec_p1 = f"{dec_r}+outer_ring"
                             p1_track_xy, p1_track_sims = r_tr_xy, r_tr_sims
                             p1_center = kv._robust_center(p1_track_xy, p1_track_sims * motion_w)
                             p1_med_sim = r_med
                             print(
                                 f"      -> [metro-dense] accepted Pass-1b outer ring "
-                                f"(r={outer_r_m:.0f} m, ring_refs={len(r_xy)}, sim={r_med:.3f})"
+                                f"(r={outer_r_m:.0f} m, ring_refs={len(r_xy)}, sim={r_med:.3f}, max={r_max:.3f})"
                             )
         except Exception as exc:
             diagnostics["pass1b_outer_ring_error"] = f"{type(exc).__name__}: {exc}"
+            print(f"      -> [metro-dense] Pass-1b outer ring skipped ({type(exc).__name__}: {exc})")
 
     # Low-confidence open-provider augmentation (Panoramax + KartaView v2).
     low_sim_augment = bool(auto_fallback_sources and source == "mapillary" and p1_med_sim < 0.160)
@@ -4605,6 +4618,18 @@ def _run_metro_dense_vpr_impl(
                 and alt["max_sim"] >= 0.225):
             chosen = alt
             continue
+        # 1c-collapse) When baseline H0 collapsed onto a stationary parked sink
+        #              (span < 350 m, max_sim < 0.22), promote any non-collapsed
+        #              corridor (span >= 450 m) with a strong landmark lock (>= 0.32).
+        if (has_parked_frames
+                and chosen is h0
+                and h0_collapsed
+                and chosen["max_sim"] < 0.22
+                and alt["span_m"] >= 450.0
+                and alt["max_sim"] >= 0.32
+                and alt["max_sim"] >= chosen["max_sim"] + 0.12):
+            chosen = alt
+            continue
         # 1c) Parked-start / campsite-exit clips: when stationary frames dilute 80-frame median
         #     or collapse the baseline onto a single false reference, compare moving road frames.
         if (has_parked_frames
@@ -5161,12 +5186,26 @@ def _run_metro_dense_vpr_impl(
 
     # Step 6: Abstention-triggered zero-street-view fallback (e.g. graph_crossview
     # or custom OSMLoc plugin) when enabled via --zero-ref-fallback / --component.
+    # Only engage on true visual abstention (no median lock, no peak landmark lock,
+    # and no specialized clue/POI/highway/carriageway lock already accepted).
+    final_max_sim = float(np.max(final_sims)) if len(final_sims) else 0.0
+    already_locked = (
+        coanchor_applied
+        or seed_poi_applied
+        or named_route_applied
+        or bridged_endpoint
+        or kept_label.startswith("clue-corridor:")
+        or "+carriageway-extrapolation" in kept_label
+        or "+highway-sign-vo-spine" in kept_label
+    )
     if (
         real_video_frames
         and zero_ref_fallback
         and zero_ref_fallback != "none"
         and video_path is not None
-        and final_med_sim < 0.162
+        and not already_locked
+        and final_med_sim < 0.145
+        and final_max_sim < 0.21
     ):
         from . import components as _comp
         try:
@@ -5186,8 +5225,7 @@ def _run_metro_dense_vpr_impl(
             if fb_res is not None:
                 fb_ll, fb_conf, fb_diag = fb_res
                 diagnostics["zero_ref_fallback"] = fb_diag
-                # Accept fallback when VPR stayed near noise floor (< 0.145) or collapsed.
-                if final_med_sim < 0.145 or h0_collapsed:
+                if float(fb_diag.get("best_mode_score", 0.0)) >= 0.30 or int(chosen["n_refs"]) < 80:
                     final_xy = np.asarray(fb_ll, dtype=float)
                     final_sims = np.asarray(fb_conf, dtype=float)
                     p2_center = kv._robust_center(final_xy, final_sims)
@@ -5198,6 +5236,7 @@ def _run_metro_dense_vpr_impl(
                     )
         except Exception as exc:
             diagnostics["zero_ref_fallback_error"] = f"{type(exc).__name__}: {exc}"
+            print(f"      -> [metro-dense] zero-ref fallback skipped ({type(exc).__name__}: {exc})")
 
     diagnostics.update(
         status="ok",

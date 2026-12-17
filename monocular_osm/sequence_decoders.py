@@ -275,32 +275,56 @@ def viterbi_kinematic_decode(
             q_sims_t = torch.from_numpy(sims_f).to(dev)
             score = q_sims_t[0].clone()
             back = torch.zeros((n_q, n_r), dtype=torch.int64, device=dev)
-            step = max(64, int(block_size))
-            next_score = torch.empty(n_r, dtype=torch.float32, device=dev)
+            use_full = n_r <= 8192
+            if not use_full and str(dev).startswith("cuda") and torch.cuda.is_available() and n_r <= 36000:
+                try:
+                    free_vram, _ = torch.cuda.mem_get_info(dev)
+                    if 3 * n_r * n_r * 4 * 1.3 <= free_vram:
+                        use_full = True
+                except Exception:
+                    pass
             with torch.no_grad():
-                for q in range(1, n_q):
-                    fr_q = float(step_free[q - 1])
-                    st_q = float(step_stay[q - 1])
-                    for j0 in range(0, n_r, step):
-                        j1 = min(j0 + step, n_r)
-                        dx = xy_t[:, None, 0] - xy_t[None, j0:j1, 0]
-                        dy = xy_t[:, None, 1] - xy_t[None, j0:j1, 1]
-                        dx.mul_(dx).add_(dy.mul_(dy)).sqrt_()
-                        del dy
+                if use_full:
+                    dist_mat = xy_t[:, None, 0] - xy_t[None, :, 0]
+                    dy_m = xy_t[:, None, 1] - xy_t[None, :, 1]
+                    dist_mat.mul_(dist_mat).add_(dy_m.mul_(dy_m)).sqrt_()
+                    del dy_m
+                    stay_mat = (dist_mat < 4.0).to(torch.float32)
+                    cand = torch.empty_like(dist_mat)
+                    for q in range(1, n_q):
+                        fr_q = float(step_free[q - 1])
+                        st_q = float(step_stay[q - 1])
+                        torch.sub(dist_mat, fr_q, out=cand)
+                        cand.clamp_(min=0.0).mul_(-0.025)
                         if st_q > 0.0:
-                            stay_mask = dx < 4.0
-                        else:
-                            stay_mask = None
-                        dx.sub_(fr_q).clamp_(min=0.0).mul_(-0.025)
-                        if stay_mask is not None:
-                            dx.sub_(stay_mask.to(torch.float32).mul_(st_q))
-                            del stay_mask
-                        dx.add_(score[:, None])
-                        best, arg = torch.max(dx, dim=0)
-                        back[q, j0:j1] = arg
-                        next_score[j0:j1] = best + q_sims_t[q, j0:j1]
-                        del dx
-                    score.copy_(next_score)
+                            cand.sub_(stay_mat, alpha=st_q)
+                        cand.add_(score[:, None])
+                        best, back[q] = torch.max(cand, dim=0)
+                        score = best + q_sims_t[q]
+                    del dist_mat, stay_mat, cand
+                else:
+                    step = max(64, int(block_size))
+                    next_score = torch.empty(n_r, dtype=torch.float32, device=dev)
+                    for q in range(1, n_q):
+                        fr_q = float(step_free[q - 1])
+                        st_q = float(step_stay[q - 1])
+                        for j0 in range(0, n_r, step):
+                            j1 = min(j0 + step, n_r)
+                            dx = xy_t[:, None, 0] - xy_t[None, j0:j1, 0]
+                            dy = xy_t[:, None, 1] - xy_t[None, j0:j1, 1]
+                            dx.mul_(dx).add_(dy.mul_(dy)).sqrt_()
+                            del dy
+                            stay_mask = (dx < 4.0) if st_q > 0.0 else None
+                            dx.sub_(fr_q).clamp_(min=0.0).mul_(-0.025)
+                            if stay_mask is not None:
+                                dx.sub_(stay_mask.to(torch.float32).mul_(st_q))
+                                del stay_mask
+                            dx.add_(score[:, None])
+                            best, arg = torch.max(dx, dim=0)
+                            back[q, j0:j1] = arg
+                            next_score[j0:j1] = best + q_sims_t[q, j0:j1]
+                            del dx
+                        score.copy_(next_score)
                 back_np = back.cpu().numpy()
                 last = int(torch.argmax(score).item())
             path = np.zeros(n_q, dtype=np.int32)
