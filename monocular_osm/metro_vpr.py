@@ -1367,7 +1367,7 @@ def _segment_trajectory(
     if res is None:
         return None
     xz, ts, _ = res
-    if len(xz) < int(min_rows) and not (res[2] == "loopmap" and len(xz) >= 12):
+    if len(xz) < int(min_rows) and not (res[2] != "orb" and len(xz) >= 12):
         return None
     return np.asarray(xz, dtype=np.float64), np.asarray(ts, dtype=np.float64)
 
@@ -3485,8 +3485,15 @@ def _shared_metro_dir(
 
 
 def _decode_exact(sims: np.ndarray, ref_xy: np.ndarray, dt_s: float,
-                  device: str) -> tuple[np.ndarray, str]:
-    """Exact Viterbi decode for any reference count on CUDA or CPU."""
+                  device: str, *, decoder: str | None = None) -> tuple[np.ndarray, str]:
+    """Decode a query-reference similarity matrix using the active sequence decoder."""
+    from . import components as _comp
+
+    eff = str(decoder).strip().lower() if decoder is not None else _comp.get_active_component("sequence_decoder", "viterbi")
+    if eff not in {"viterbi", "argmax"}:
+        return kv._run_sequence_decoder(sims, ref_xy, float(dt_s), decoder=eff, device=device)
+    if eff == "argmax":
+        return np.asarray(sims).argmax(axis=1).astype(np.int32), "argmax"
     import torch
 
     n_q, n_r = sims.shape
@@ -3571,8 +3578,91 @@ def run_metro_dense_vpr(
     sequence_decode: bool = True,
     query_dt_s: float = 4.0,
     auto_fallback_sources: bool = True,
+    traj_backend: str | None = None,
+    sequence_decoder: str | None = None,
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, dict]:
     """Unified metro-scale Pass-1 + multi-hypothesis corridor Pass-2 VPR localizer."""
+    from . import components as _comp
+
+    eff_decoder = (
+        sequence_decoder
+        if sequence_decoder is not None
+        else ("argmax" if not sequence_decode else _comp.get_active_component("sequence_decoder", "viterbi"))
+    )
+    with _comp.active_components(
+        ocr=ocr_engine,
+        trajectory=traj_backend,
+        vpr_backbone=model_name,
+        ref_provider=source,
+        sequence_decoder=eff_decoder,
+    ):
+        return _run_metro_dense_vpr_impl(
+            frames_bgr,
+            timestamps,
+            city=city,
+            city_center=city_center,
+            seed_around=seed_around,
+            video_title=video_title,
+            video_description=video_description,
+            video_path=video_path,
+            vo_start_sec=vo_start_sec,
+            vo_end_sec=vo_end_sec,
+            ocr_engine=ocr_engine,
+            data_dir=data_dir,
+            shared_cache_root=shared_cache_root,
+            metro_radius_m=metro_radius_m,
+            metro_cap=metro_cap,
+            spatial_dedup_m=spatial_dedup_m,
+            corridor_radius_m=corridor_radius_m,
+            corridor_max_discs=corridor_max_discs,
+            corridor_disc_cap=corridor_disc_cap,
+            n_query=n_query,
+            source=source,
+            token=token,
+            device=device,
+            model_name=model_name,
+            query_mode=query_mode,
+            query_batch_size=query_batch_size,
+            query_cache=query_cache,
+            sequence_decode=bool(sequence_decode and eff_decoder != "argmax"),
+            query_dt_s=query_dt_s,
+            auto_fallback_sources=auto_fallback_sources,
+        )
+
+
+def _run_metro_dense_vpr_impl(
+    frames_bgr,
+    timestamps,
+    *,
+    city: str,
+    city_center: tuple[float, float],
+    seed_around: tuple[float, float, float] | None = None,
+    video_title: str | None = None,
+    video_description: str | None = None,
+    video_path: Path | None = None,
+    vo_start_sec: float = 0.0,
+    vo_end_sec: float | None = None,
+    ocr_engine: str = "rapidocr",
+    data_dir: Path,
+    shared_cache_root: Path | None = None,
+    metro_radius_m: float = 20000.0,
+    metro_cap: int = 24000,
+    spatial_dedup_m: float = 25.0,
+    corridor_radius_m: float = 2500.0,
+    corridor_max_discs: int = 4,
+    corridor_disc_cap: int = 2500,
+    n_query: int = 80,
+    source: str = "mapillary",
+    token: str | None = None,
+    device: str | None = "cuda",
+    model_name: str = "megaloc",
+    query_mode: str = "warp",
+    query_batch_size: int = 4,
+    query_cache: dict | None = None,
+    sequence_decode: bool = True,
+    query_dt_s: float = 4.0,
+    auto_fallback_sources: bool = True,
+) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, dict]:
     import torch
     from .location_prior import resolve_retrieval_regions
 

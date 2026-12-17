@@ -25,7 +25,7 @@ Give it a **dashcam video** (local `.mp4` or YouTube URL) and the **name of the 
   - **Pooled blind replication (`test7` v3 + `test8` v4, `N = 40` unseen cities):** **25 / 40 (62.5%, Wilson 47.0–75.8%) ≤ 200 m** and **32 / 40 (80.0%) ≤ 1 km** (median **52.5 m**) vs **5 / 40 (12.5%, median 6,224.9 m)** Ordinary (**`+20 / -0`**, exact one-sided McNemar **`p = 9.54e-7`**, Wilcoxon **`p = 5.82e-8`**).
 - **Post-blind `test1`–`test7` verification (`N = 66`):** **65 / 66 (98.5%, 100.0% of all 65 observable clips) ≤ 200 m** (`mdv4_test7` **20 / 20**, max **186.5 m**, **0 regressions** vs v3 and Ordinary).
 - **Strictly leak-free evaluation:** Burned-in GPS stamps are stripped from OCR (`is_position_stamp`) and used *only* offline by [`scripts/benchmark.py`](scripts/benchmark.py) to score frozen predictions alongside provenance hashes, commit IDs, and paired baselines.
-- **Pluggable monocular trajectory backends:** Supports CPU ORB visual odometry (default), GPU **LoopMap** (`facebook/loopmap`, VGGT-Omega looped feed-forward SfM via `MONO_OSM_TRAJ_BACKEND=orb|loopmap|auto`), Depth Anything 3 (`--use-da3-trajectory`), and optional 3D Gaussian Splat / BevSplat / LoD2 skyline channels.
+- **Swappable component benchmark:** Plug in custom `ocr`, `trajectory` (ORB, LoopMap, DA3, or custom SfM/VO), `vpr_backbone` (MegaLoc, EigenPlaces, or custom descriptors), `ref_provider`, `sequence_decoder` (Viterbi, argmax, or custom re-rankers), `plate_reader`, and `geocoder` implementations via `--component TASK=BACKEND` / `--component-plugin`, and compare variants with paired statistical leaderboards using `scripts/benchmark.py sweep` ([`docs/BENCHMARK_COMPONENTS.md`](docs/BENCHMARK_COMPONENTS.md)).
 
 ---
 
@@ -265,6 +265,8 @@ python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
 | [`docs/heldout_test7_2026-12.md`](docs/heldout_test7_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv3_test7`: `12/20`, `AUROC 1.000`, `p = 0.000977`) |
 | [`docs/ablation_mdv3_all66_2026-12.md`](docs/ablation_mdv3_all66_2026-12.md) | 10-module leave-one-out ablation across all 66 clips (`0` losses) |
 | [`docs/baselines_comparison_all66_2026-12.md`](docs/baselines_comparison_all66_2026-12.md) | Head-to-head comparison against 7 external & system baselines (`N = 66`) |
+| [`docs/BENCHMARK_COMPONENTS.md`](docs/BENCHMARK_COMPONENTS.md) | Swappable benchmark architecture (`ocr`, `trajectory`, `vpr_backbone`, `ref_provider`, `sequence_decoder`, `plate_reader`, `geocoder`), 15-line plugin guide, and `benchmark.py sweep` |
+| [`docs/RESEARCH_RADAR_2026-12.md`](docs/RESEARCH_RADAR_2026-12.md) | Verified December 2026 survey of 2025-2026 repos and papers targeting remaining blind-holdout failure modes |
 | [`docs/code_knowledge.md`](docs/code_knowledge.md) | Codebase architecture map, invariants, and design notes |
 | [`docs/LEGACY_AND_OPTIONAL_CHANNELS.md`](docs/LEGACY_AND_OPTIONAL_CHANNELS.md) | Optional 3DGS / BevSplat CUDA build patches, OrienterNet / OSMLoc / VGGT-Long notes, and historical 0.1.x logs |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release and milestone history |

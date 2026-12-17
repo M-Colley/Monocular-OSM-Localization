@@ -854,8 +854,27 @@ def _find_result(pipeline_out: Path) -> Path | None:
                                             if hits else None)
 
 
+def _component_pipeline_args(
+    component_items: Iterable[str] | None = None,
+    plugin_items: Iterable[str] | None = None,
+) -> tuple[list[str], dict[str, str], list[str]]:
+    """Validate and serialize ``--component`` / ``--component-plugin`` into pipeline argv."""
+    from monocular_osm.components import load_plugins, parse_component_overrides
+
+    plugins = [str(p).strip() for p in (plugin_items or ()) if str(p).strip()]
+    if plugins:
+        load_plugins(plugins)
+    overrides = parse_component_overrides(list(component_items or ()))
+    argv: list[str] = []
+    for p in plugins:
+        argv.extend(["--component-plugin", p])
+    for task in sorted(overrides):
+        argv.extend(["--component", f"{task}={overrides[task]}"])
+    return argv, overrides, plugins
+
+
 def _run_config(args, manifest_path: Path) -> dict:
-    return {
+    cfg = {
         "city_variant": args.city_variant,
         "cold_vpr": bool(args.cold_vpr),
         "pipeline_args": list(args.pipeline_arg or []),
@@ -863,6 +882,15 @@ def _run_config(args, manifest_path: Path) -> dict:
         "data_dir": Path(args.data_dir).as_posix(),
         "manifest": manifest_path.as_posix(),
     }
+    comp_items = list(getattr(args, "component", None) or [])
+    plug_items = list(getattr(args, "component_plugin", None) or [])
+    if comp_items or plug_items:
+        _, overrides, plugins = _component_pipeline_args(comp_items, plug_items)
+        if overrides:
+            cfg["components"] = overrides
+        if plugins:
+            cfg["component_plugins"] = plugins
+    return cfg
 
 
 def cmd_run(args) -> int:
@@ -873,7 +901,11 @@ def cmd_run(args) -> int:
                              else manifest_path)
     clips = select_clips(manifest, fleet=args.fleet, clips=args.clips, split=args.split,
                          include_unavailable=args.include_unavailable)
-    extra = check_passthrough(list(args.pipeline_arg or []))
+    comp_args, _, _ = _component_pipeline_args(
+        getattr(args, "component", None),
+        getattr(args, "component_plugin", None),
+    )
+    extra = check_passthrough([*list(args.pipeline_arg or []), *comp_args])
     if args.skip_download:
         extra = ["--skip-download", *extra]
 
@@ -1133,6 +1165,7 @@ def _provenance_of(result: dict | None) -> dict:
         "commit": git.get("commit"), "dirty": git.get("dirty"),
         "mly_token_set": (prov.get("env") or {}).get("mly_token_set"),
         "ocr_engine": cfg.get("ocr_engine"),
+        "components": prov.get("components"),
         "vo_algo_version": prov.get("vo_algo_version"),
         "package_version": prov.get("package_version"),
         "config": cfg,
@@ -1233,8 +1266,10 @@ def _health_of(result: dict | None) -> dict:
         "vpr_status": (ch.get("vpr") or {}).get("status"),
         "vpr_reason": (ch.get("vpr") or {}).get("reason") or (ch.get("vpr") or {}).get("error"),
         "vpr_source": vpr_prior.get("source"),
+        "requested_vpr_source": cfg.get("vpr_source"),
         "vpr_origin": vpr_prior.get("origin"),
         "vpr_backbone": backbone,
+        "requested_vpr_backbone": cfg.get("vpr_backbone"),
         "vpr_device": (vpr_prior.get("backbone") or {}).get("device"),
         "coarse_seed": (ch.get("coarse_from_frames") or {}).get("status"),
         "valid_pose_frac": (round(n_valid / n_frames, 3)
@@ -1268,10 +1303,16 @@ def degraded_reasons(health: dict, *, token_set: bool) -> list[str]:
     if not independent and health.get("vpr_status") != "ok":
         why.append(f"retrieval {health.get('vpr_status')}"
                    + (f" ({health['vpr_reason']})" if health.get("vpr_reason") else ""))
-    elif not independent and token_set and health.get("vpr_source") not in (None, "mapillary", "union"):
-        why.append(f"retrieval used {health.get('vpr_source')!r} although a token was set")
-    if not independent and health.get("vpr_backbone") not in (None, "megaloc"):
-        why.append(f"retrieval backbone {health.get('vpr_backbone')!r}, not megaloc")
+    elif not independent and token_set:
+        req_src = health.get("requested_vpr_source")
+        allowed_src = ({None, "mapillary", "union"}
+                       if req_src in (None, "mapillary", "union")
+                       else {None, req_src, "union"})
+        if health.get("vpr_source") not in allowed_src:
+            why.append(f"retrieval used {health.get('vpr_source')!r} although a token was set")
+    expected_bb = health.get("requested_vpr_backbone") or "megaloc"
+    if not independent and health.get("vpr_backbone") not in (None, expected_bb):
+        why.append(f"retrieval backbone {health.get('vpr_backbone')!r}, not {expected_bb}")
     if health.get("failed_channels"):
         why.append("failed channels: " + ", ".join(health["failed_channels"]))
     frac = health.get("valid_pose_frac")
@@ -1370,6 +1411,10 @@ def check_provenance(reps: list[dict]) -> dict:
         "commits": commits, "package_trees": distinct_trees,
         "dirty": dirty, "mly_token_set": tokens, "retrieval_devices": devices,
         "ocr_engines": sorted({str(p["ocr_engine"]) for p in provs}),
+        "component_fingerprints": sorted({
+            _fingerprint(p["components"]) for p in provs if p.get("components")
+        }),
+        "components": next((p["components"] for p in provs if p.get("components")), None),
         "vo_algo_versions": sorted({str(p["vo_algo_version"]) for p in provs}),
         "package_versions": sorted({str(p["package_version"]) for p in provs}),
         "method_config_fingerprints": method_configs,
@@ -2130,8 +2175,13 @@ def compare_runs(base: dict, new: dict, *, metric: str = "symmetric_mean_m",
 
     def cfg(summary):
         c = dict((summary.get("run_config") or {}).get("config") or {})
-        return {k: c.get(k) for k in ("cold_vpr", "pipeline_args", "city_variant",
-                                      "skip_download")}
+        out = {k: c.get(k) for k in ("cold_vpr", "pipeline_args", "city_variant",
+                                     "skip_download")}
+        if c.get("components") is not None:
+            out["components"] = c.get("components")
+        if c.get("component_plugins") is not None:
+            out["component_plugins"] = c.get("component_plugins")
+        return out
 
     excluded, rows = [], []
     cfg_b, cfg_n = cfg(base), cfg(new)
@@ -2215,6 +2265,7 @@ def compare_runs(base: dict, new: dict, *, metric: str = "symmetric_mean_m",
     if out["devices"][0] and out["devices"][1] and out["devices"][0] != out["devices"][1]:
         notes.append(f"retrieval devices differ {out['devices']} (GPU fp16 vs CPU fp32)")
     for key, label in (("method_config_fingerprints", "effective method configurations"),
+                       ("component_fingerprints", "swappable component selections"),
                        ("environment_fingerprints", "Python/library versions"),
                        ("vpr_model_fingerprints", "VPR model fingerprints")):
         b_sig, n_sig = base["provenance"].get(key), new["provenance"].get(key)
@@ -2310,6 +2361,280 @@ def cmd_geocode_snapshot(args) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# 9. Swappable-component inspection & matrix sweep commands
+# ---------------------------------------------------------------------------
+
+
+def parse_swap_matrix(
+    swap_specs: Iterable[str],
+    *,
+    fixed: dict[str, str] | None = None,
+    plugins: Iterable[str] = (),
+) -> tuple[list[str], list[dict[str, str]]]:
+    """Expand repeatable ``TASK=B1,B2,...`` specs into ordered variant dicts."""
+    import itertools
+    from monocular_osm.components import canonical_task, get_component, load_plugins
+
+    plug_list = [str(p).strip() for p in plugins if str(p).strip()]
+    if plug_list:
+        load_plugins(plug_list)
+    axes: list[tuple[str, list[str]]] = []
+    seen_tasks: set[str] = set()
+    for raw in swap_specs:
+        text = str(raw or "").strip()
+        if "=" not in text:
+            raise ValueError(
+                f"invalid --swap value {raw!r}; expected TASK=BACKEND1,BACKEND2"
+            )
+        raw_task, raw_vals = text.split("=", 1)
+        task = canonical_task(raw_task)
+        if task in seen_tasks:
+            raise ValueError(f"duplicate --swap axis for task {task!r}")
+        seen_tasks.add(task)
+        vals = [get_component(task, v.strip()).name for v in raw_vals.split(",") if v.strip()]
+        if not vals:
+            raise ValueError(f"--swap {raw!r} must list at least one backend")
+        # Preserve user order while deduplicating.
+        uniq_vals = list(dict.fromkeys(vals))
+        axes.append((task, uniq_vals))
+    if not axes:
+        raise ValueError("at least one --swap TASK=B1,B2 axis is required")
+
+    base_fixed = dict(fixed or {})
+    swept_tasks = [t for t, _ in axes]
+    variants: list[dict[str, str]] = []
+    for combo in itertools.product(*(vals for _, vals in axes)):
+        entry = dict(base_fixed)
+        for task, name in zip(swept_tasks, combo):
+            entry[task] = name
+        variants.append(entry)
+    return swept_tasks, variants
+
+
+def _slug_part(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(text)).strip("_") or "x"
+
+
+def variant_run_name(sweep_name: str, variant: dict[str, str], swept_tasks: Iterable[str]) -> str:
+    parts = [f"{_slug_part(t)}-{_slug_part(variant[t])}" for t in swept_tasks]
+    return f"{_slug_part(sweep_name)}__{'__'.join(parts)}"
+
+
+def _wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    if n <= 0:
+        return (0.0, 0.0)
+    p = k / n
+    denom = 1.0 + z * z / n
+    centre = (p + z * z / (2.0 * n)) / denom
+    half = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def build_swap_leaderboard(
+    sweep_name: str,
+    variants: list[dict],
+    summaries: dict[str, dict],
+    *,
+    metric: str = "symmetric_mean_m",
+    method: str = "answer",
+    fleet: str | None = None,
+) -> dict:
+    """Build a paired statistical leaderboard across component-swap variants."""
+    if not variants:
+        raise ValueError("variants must be non-empty")
+    base_run = variants[0]["run_name"]
+    base_sum = summaries.get(base_run)
+    rows: list[dict] = []
+    for idx, var in enumerate(variants):
+        rname = var["run_name"]
+        summ = summaries.get(rname)
+        if summ is None:
+            rows.append({**var, "present": False})
+            continue
+        clip_ids = [
+            cid for cid, c in sorted(summ["clips"].items())
+            if (not fleet or c["fleet"] == fleet)
+        ]
+        errs: list[float] = []
+        for cid in clip_ids:
+            m_data = (summ["clips"][cid]["methods"].get(method) or {}).get(metric) or {}
+            val = m_data.get("median")
+            errs.append(float(val) if val is not None else float("inf"))
+        n = len(errs)
+        n_200 = sum(1 for e in errs if e <= 200.0)
+        n_1k = sum(1 for e in errs if e <= 1000.0)
+        w200_lo, w200_hi = _wilson_ci(n_200, n)
+        med_err = float(np.median(errs)) if n else float("nan")
+        walls = [
+            float(r["wall_s"]) for r in summ.get("reps", [])
+            if r.get("wall_s") is not None and (not fleet or summ["clips"].get(r["clip"], {}).get("fleet") == fleet)
+        ]
+        med_wall = float(np.median(walls)) if walls else None
+        paired = None
+        if idx > 0 and base_sum is not None:
+            cmp = compare_runs(
+                base_sum, summ, metric=metric, fleet=fleet,
+                method=method, allow_config_changes=True,
+            )
+            paired = {
+                "n_paired": cmp["n_clips"],
+                "better": cmp["new_better"],
+                "worse": cmp["new_worse"],
+                "ties": cmp["ties"],
+                "sign_test_p": cmp["sign_test_p"],
+                "wilcoxon_p": cmp["wilcoxon_p"],
+                "median_ratio": (cmp["median_ratio"] or {}).get("estimate"),
+            }
+        rows.append({
+            **var,
+            "present": True,
+            "n_clips": n,
+            "median_m": med_err,
+            "pass_200_n": n_200,
+            "pass_200_rate": (n_200 / n) if n else None,
+            "pass_200_wilson_95": [round(w200_lo, 4), round(w200_hi, 4)],
+            "pass_1000_n": n_1k,
+            "pass_1000_rate": (n_1k / n) if n else None,
+            "median_wall_s": med_wall,
+            "vs_baseline": paired,
+        })
+    return {
+        "sweep_name": sweep_name,
+        "generated_utc": _now(),
+        "baseline_run": base_run,
+        "method": method,
+        "metric": metric,
+        "fleet": fleet,
+        "rows": rows,
+    }
+
+
+def render_swap_leaderboard(board: dict) -> str:
+    lines = [
+        f"# Component Swap Leaderboard: `{board['sweep_name']}`",
+        "",
+        f"Method `{board['method']}`, metric `{board['metric']}`, fleet `{board['fleet'] or 'all'}`.",
+        "",
+        "| Variant | Components | N | Median (m) | <= 200 m (95% Wilson) | <= 1 km | Median wall (s) | Paired vs baseline |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for r in board["rows"]:
+        comp_s = ", ".join(f"`{k}={v}`" for k, v in sorted(r["components"].items()))
+        if not r.get("present"):
+            lines.append(f"| `{r['run_name']}` | {comp_s} | 0 | n/a | n/a | n/a | n/a | missing |")
+            continue
+        n = r["n_clips"]
+        r200 = r["pass_200_rate"]
+        lo, hi = r["pass_200_wilson_95"]
+        s200 = f"{r['pass_200_n']}/{n} ({100 * r200:.1f}%, [{100 * lo:.1f}, {100 * hi:.1f}])" if n else "n/a"
+        r1k = r["pass_1000_rate"]
+        s1k = f"{r['pass_1000_n']}/{n} ({100 * r1k:.1f}%)" if n else "n/a"
+        ws = f"{r['median_wall_s']:.1f}" if r.get("median_wall_s") is not None else "n/a"
+        p = r.get("vs_baseline")
+        if p is None:
+            ps = "baseline"
+        else:
+            sp = "n/a" if p["sign_test_p"] is None else f"{p['sign_test_p']:.4f}"
+            wp = "n/a" if p["wilcoxon_p"] is None else f"{p['wilcoxon_p']:.4f}"
+            ps = f"+{p['better']}/-{p['worse']} (sign p={sp}, wilc p={wp})"
+        lines.append(
+            f"| `{r['run_name']}` | {comp_s} | {n} | {_f(r['median_m'])} | {s200} | {s1k} | {ws} | {ps} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def cmd_components(args) -> int:
+    from monocular_osm.components import format_components_table, list_components, load_plugins
+
+    if args.plugin:
+        load_plugins(args.plugin)
+    if args.json:
+        grouped = list_components(args.task)
+        payload = {t: [s.to_record() for s in specs] for t, specs in grouped.items()}
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+    print(format_components_table(args.task))
+    return 0
+
+
+def cmd_sweep(args) -> int:
+    from monocular_osm.components import parse_component_overrides
+
+    plugins = list(args.component_plugin or [])
+    if plugins:
+        from monocular_osm.components import load_plugins
+        load_plugins(plugins)
+    fixed = parse_component_overrides(args.component)
+    swept_tasks, combos = parse_swap_matrix(args.swap, fixed=fixed, plugins=plugins)
+    variants = [
+        {"run_name": variant_run_name(args.sweep_name, combo, swept_tasks), "components": combo}
+        for combo in combos
+    ]
+
+    runs_root = Path(args.runs_dir) if args.runs_dir else ROOT / RUNS_DIR
+    if not args.aggregate_only:
+        for var in variants:
+            sub_args = argparse.Namespace(
+                run_name=var["run_name"],
+                manifest=args.manifest,
+                fleet=args.fleet,
+                clips=args.clips,
+                split=args.split,
+                repeats=args.repeats,
+                city_variant=args.city_variant,
+                cold_vpr=args.cold_vpr,
+                cold_archive=args.cold_archive,
+                timeout=args.timeout,
+                retry_failed=args.retry_failed,
+                infra_retries=args.infra_retries,
+                infra_wait=args.infra_wait,
+                min_free_commit_gb=args.min_free_commit_gb,
+                min_free_vram_gb=args.min_free_vram_gb,
+                min_free_disk_gb=args.min_free_disk_gb,
+                resource_wait=args.resource_wait,
+                overpass_wait=args.overpass_wait,
+                include_unavailable=args.include_unavailable,
+                skip_download=args.skip_download,
+                pipeline_arg=list(args.pipeline_arg or []),
+                component=[f"{k}={v}" for k, v in sorted(var["components"].items())],
+                component_plugin=plugins,
+                data_dir=args.data_dir,
+                dry_run=args.dry_run,
+            )
+            print(f"\n=== Sweep variant: {var['run_name']} ({var['components']}) ===")
+            cmd_run(sub_args)
+    if args.dry_run:
+        return 0
+
+    manifest_path = Path(args.manifest)
+    manifest = load_manifest(manifest_path if manifest_path.is_absolute()
+                             else ROOT / manifest_path)
+    summaries: dict[str, dict] = {}
+    for var in variants:
+        rdir = runs_root / var["run_name"]
+        if not rdir.is_dir():
+            continue
+        summaries[var["run_name"]] = aggregate(
+            rdir, manifest, allow_mixed=args.allow_mixed,
+            allow_network=not args.offline, n_resamples=999, root=ROOT,
+        )
+    board = build_swap_leaderboard(
+        args.sweep_name, variants, summaries,
+        metric=args.metric, method=args.method,
+        fleet=None if args.fleet == "all" else args.fleet,
+    )
+    md = render_swap_leaderboard(board)
+    print("\n" + md)
+    runs_root.mkdir(parents=True, exist_ok=True)
+    md_path = runs_root / f"{args.sweep_name}_leaderboard.md"
+    json_path = runs_root / f"{args.sweep_name}_leaderboard.json"
+    md_path.write_text(md, encoding="utf-8")
+    json_path.write_text(json.dumps(_jsonable(board), indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {md_path} and {json_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -2377,9 +2702,61 @@ def build_parser() -> argparse.ArgumentParser:
                    help="extra pipeline flag for a CONFIG ablation, e.g. "
                         "--pipeline-arg=--enable-ocr-anchor (GT-derived and "
                         "runner-owned flags are rejected); recorded in run_config")
+    r.add_argument("--component", action="append", default=[], metavar="TASK=BACKEND",
+                   help="swap a registered benchmark component (repeatable, e.g. "
+                        "--component ocr=easyocr --component trajectory=loopmap)")
+    r.add_argument("--component-plugin", action="append", default=[], metavar="MODULE_OR_PATH",
+                   help="load a custom component plugin module or .py file (repeatable)")
     r.add_argument("--data-dir", default=DEFAULT_DATA_DIR.as_posix())
     r.add_argument("--dry-run", action="store_true", help="print argv, run nothing")
     r.set_defaults(fn=cmd_run)
+
+    comp = sub.add_parser("components", help="list registered swappable benchmark tasks and backends")
+    comp.add_argument("--task", default=None, help="filter to one task (e.g. ocr, trajectory, vpr_backbone)")
+    comp.add_argument("--plugin", action="append", default=[], metavar="MODULE_OR_PATH",
+                      help="load custom plugin(s) before listing")
+    comp.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    comp.set_defaults(fn=cmd_components)
+
+    sw = sub.add_parser("sweep", help="run and rank a component-swap ablation matrix")
+    sw.add_argument("--sweep-name", required=True, type=_run_name)
+    sw.add_argument("--swap", action="append", required=True, metavar="TASK=B1,B2",
+                    help="component axis to sweep (repeatable; Cartesian product)")
+    sw.add_argument("--component", action="append", default=[], metavar="TASK=BACKEND",
+                    help="fixed component override shared across all sweep variants")
+    sw.add_argument("--component-plugin", action="append", default=[], metavar="MODULE_OR_PATH",
+                    help="custom component plugin module or .py file (repeatable)")
+    sw.add_argument("--pipeline-arg", action="append", default=[], metavar="ARG",
+                    help="shared base pipeline flag (repeatable)")
+    sw.add_argument("--manifest", default=MANIFEST_PATH.as_posix())
+    sw.add_argument("--fleet", choices=("core", "overlay", "all"), default="core")
+    sw.add_argument("--clips", nargs="+", default=None, metavar="ID")
+    sw.add_argument("--split", choices=("dev", "test", "test2", "test3", "test4", "test5", "test6", "test7", "test8", "all"), default="dev")
+    sw.add_argument("--repeats", type=int, default=1)
+    sw.add_argument("--city-variant", type=int, default=None, metavar="I")
+    sw.add_argument("--cold-vpr", action="store_true")
+    sw.add_argument("--cold-archive", choices=("metadata", "full"), default="metadata")
+    sw.add_argument("--timeout", type=float, default=3600.0)
+    sw.add_argument("--retry-failed", action="store_true")
+    sw.add_argument("--infra-retries", type=int, default=2)
+    sw.add_argument("--infra-wait", type=float, default=90.0)
+    sw.add_argument("--min-free-commit-gb", type=float, default=16.0)
+    sw.add_argument("--min-free-vram-gb", type=float, default=8.0)
+    sw.add_argument("--min-free-disk-gb", type=float, default=10.0)
+    sw.add_argument("--resource-wait", type=float, default=10800.0)
+    sw.add_argument("--overpass-wait", type=float, default=7200.0)
+    sw.add_argument("--include-unavailable", action="store_true")
+    sw.add_argument("--skip-download", action="store_true")
+    sw.add_argument("--data-dir", default=DEFAULT_DATA_DIR.as_posix())
+    sw.add_argument("--runs-dir", default=None)
+    sw.add_argument("--method", default="answer")
+    sw.add_argument("--metric", default="symmetric_mean_m")
+    sw.add_argument("--allow-mixed", action="store_true")
+    sw.add_argument("--offline", action="store_true")
+    sw.add_argument("--dry-run", action="store_true")
+    sw.add_argument("--aggregate-only", action="store_true",
+                    help="skip running variants and build the leaderboard from existing run directories")
+    sw.set_defaults(fn=cmd_sweep)
 
     a = sub.add_parser("aggregate", help="score a run directory offline")
     a.add_argument("--run-name", required=True, type=_run_name)

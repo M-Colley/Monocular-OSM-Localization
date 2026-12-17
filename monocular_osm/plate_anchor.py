@@ -167,13 +167,33 @@ def plate_district_anchor(
     geocode_fn=None,
     frames=None,
     cache_path: str | Path | None = None,
+    backend: str | None = None,
 ) -> PlateAnchor | None:
     """Read plates across the clip, vote on the registration district, and return
     a coarse region anchor (district centroid + radius). None if no confident
     district emerges.
 
-    geocode_fn(name)->(lat,lon) defaults to osmnx/Nominatim.
+    geocode_fn(name)->(lat,lon) defaults to osmnx/Nominatim. ``backend`` selects
+    a registered ``plate_reader`` component (default ``fast_alpr``; ``none``
+    disables plate reading cleanly for ablation runs).
     """
+    from . import components as _comp
+
+    eff_backend = (backend or _comp.get_active_component("plate_reader", "fast_alpr")).strip().lower()
+    if eff_backend == "none":
+        return None
+    if eff_backend != "fast_alpr":
+        spec = _comp.get_component("plate_reader", eff_backend)
+        return _comp.call_with_compatible_kwargs(
+            spec.factory,
+            video_path,
+            every_sec=every_sec,
+            max_frames=max_frames,
+            geocode_fn=geocode_fn,
+            frames=frames,
+            cache_path=cache_path,
+        )
+
     sig = _plate_cache_sig(video_path, every_sec, max_frames) if (
         cache_path is not None and frames is None
     ) else None

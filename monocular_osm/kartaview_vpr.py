@@ -40,8 +40,9 @@ from .reference_inventory import recorded_url_missing_refs, snapshot_sha256
 _MEAN = None
 _STD = None
 _MODEL = None
-_MODEL_NAME = None   # backbone actually resident in _MODEL (survives fallback)
-_MODEL_DEVICE = None  # device the resident model runs on ("cuda" | "cpu")
+_MODEL_NAME = None       # backbone actually resident in _MODEL (survives fallback)
+_MODEL_REQUESTED = None  # backbone name requested when _MODEL was loaded
+_MODEL_DEVICE = None     # device the resident model runs on ("cuda" | "cpu")
 _NORM_DEVICE_CACHE: dict[str, tuple[object, object]] = {}
 _REF_GPU_CACHE: dict[str, tuple[object, int, tuple[int, ...], object]] = {}
 _GLOBAL_EMB_LOCK = threading.Lock()
@@ -75,7 +76,16 @@ LAST_RING: dict | None = None
 def backbone_info() -> dict:
     """Which retrieval backbone is resident and where it came from."""
     hub = {"megaloc": HUB_MEGALOC, "eigenplaces": HUB_EIGENPLACES}
-    return {"name": _MODEL_NAME, "hub": hub.get(_MODEL_NAME or ""), "device": _MODEL_DEVICE}
+    info = {"name": _MODEL_NAME, "hub": hub.get(_MODEL_NAME or ""), "device": _MODEL_DEVICE}
+    if _MODEL_NAME and _MODEL_NAME not in hub:
+        from . import components as _comp
+        if _comp.has_component("vpr_backbone", _MODEL_NAME):
+            spec = _comp.get_component("vpr_backbone", _MODEL_NAME)
+            info["hub"] = spec.meta.get("hub")
+            info["version"] = spec.version
+            if spec.license:
+                info["license"] = spec.license
+    return info
 
 
 def _atomic_write_json(path: str, obj) -> None:
@@ -871,12 +881,26 @@ def has_mapillary_cache(cache_dir) -> bool:
 
 def _fetch_refs_for(source, center, radius_m, cache_dir, cap, token,
                     *, spatial_dedup_m: float | None = None):
-    """Dispatch to the requested VPR reference source."""
+    """Dispatch to the requested VPR reference source (built-in or registered plugin)."""
     kw = {"spatial_dedup_m": spatial_dedup_m} if spatial_dedup_m is not None else {}
     if source == "mapillary":
         return _fetch_refs_mapillary(center, radius_m, cache_dir, cap=cap, token=token, **kw)
     if source == "panoramax":
         return _fetch_refs_panoramax(center, radius_m, cache_dir, cap=cap, **kw)
+    if source == "kartaview":
+        return _fetch_refs(center, radius_m, cache_dir, cap=cap, **kw)
+    from . import components as _comp
+    if _comp.has_component("ref_provider", str(source)):
+        spec = _comp.get_component("ref_provider", str(source))
+        return _comp.call_with_compatible_kwargs(
+            spec.factory,
+            center,
+            radius_m,
+            cache_dir,
+            cap,
+            token,
+            spatial_dedup_m=spatial_dedup_m,
+        )
     return _fetch_refs(center, radius_m, cache_dir, cap=cap, **kw)
 
 
@@ -1756,8 +1780,8 @@ def _robust_center(latlons, sims):
 
 
 def _resolve_backbone(model_name, device):
-    """Load the retrieval backbone into the module cache ONCE, returning the
-    name of the backbone actually resident in ``_MODEL``.
+    """Load the retrieval backbone into the module cache ONCE per backbone name,
+    returning the name of the backbone actually resident in ``_MODEL``.
 
     MegaLoc (2024 SOTA retrieval) >> EigenPlaces, but its hub/weights fetch can
     fail; we fall back to EigenPlaces so the channel still works offline-ish.
@@ -1765,12 +1789,24 @@ def _resolve_backbone(model_name, device):
     never mislabelled on a later call: the embedding cache is keyed on this
     name, and keying ``"megaloc"`` onto resident EigenPlaces weights would
     silently dot two different embedding spaces and return a wrong prior with
-    no error (bug found 2026-07-05).
+    no error (bug found 2026-07-05). Custom backbones registered in
+    :mod:`monocular_osm.components` under ``vpr_backbone`` are loaded on demand
+    and switch cleanly without reusing stale embeddings.
     """
-    global _MODEL, _MODEL_NAME, _MODEL_DEVICE
+    global _MODEL, _MODEL_NAME, _MODEL_REQUESTED, _MODEL_DEVICE
     import torch
+    from . import components as _comp
+
+    model_name = (model_name or _comp.get_active_component("vpr_backbone", "megaloc")).strip().lower()
     if _MODEL is not None:
-        return _MODEL_NAME or model_name
+        if _MODEL_NAME == model_name or _MODEL_REQUESTED == model_name or (_MODEL_NAME is None and model_name == "megaloc"):
+            return _MODEL_NAME or model_name
+        # Explicit switch to a different backbone in the same process: drop old resident model.
+        _MODEL = None
+        _MODEL_NAME = None
+        _MODEL_REQUESTED = None
+        _REF_GPU_CACHE.clear()
+
     resolved = model_name
     if model_name == "megaloc":
         try:
@@ -1783,12 +1819,25 @@ def _resolve_backbone(model_name, device):
             print(f"      -> MegaLoc unavailable ({type(e).__name__}: {e}); "
                   f"falling back to EigenPlaces")
             resolved = "eigenplaces"
+    elif model_name != "eigenplaces":
+        if not _comp.has_component("vpr_backbone", model_name):
+            avail = ", ".join(s.name for s in _comp.list_components("vpr_backbone")["vpr_backbone"])
+            raise ValueError(f"unknown VPR backbone {model_name!r}; registered: {avail}")
+        spec = _comp.get_component("vpr_backbone", model_name)
+        mdl = _comp.call_with_compatible_kwargs(spec.factory, str(device))
+        if hasattr(mdl, "to"):
+            mdl = mdl.to(device)
+        if hasattr(mdl, "eval"):
+            mdl = mdl.eval()
+        _MODEL = mdl
+        resolved = spec.name
     if _MODEL is None:
         _MODEL = torch.hub.load(HUB_EIGENPLACES, "get_trained_model",
                                 backbone="ResNet50", fc_output_dim=2048,
                                 trust_repo=True,
                                 verbose=False).to(device).eval()
     _MODEL_NAME = resolved
+    _MODEL_REQUESTED = model_name
     _MODEL_DEVICE = str(device)
     return resolved
 
@@ -2102,7 +2151,7 @@ def _evidence_acquisition(identity, embedded_ids, source, cap, fetch):
 
 def kartaview_vpr_prior(frames_bgr, center, radius_m=3000.0, *,
                         cache_dir=None, n_query=40, device=None,
-                        model_name="megaloc", source="kartaview", token=None,
+                        model_name=None, source="kartaview", token=None,
                         cap=1500, query_mode="warp", query_batch_size=None, query_cache=None):
     """Return a ``(lat, lon)`` coarse prior from street-level VPR, or ``None``.
 
@@ -2115,8 +2164,10 @@ def kartaview_vpr_prior(frames_bgr, center, radius_m=3000.0, *,
         import torch  # noqa: F401 - availability guard; helper re-imports
     except Exception:
         return None
+    from . import components as _comp
     global LAST_FAILURE
     LAST_FAILURE = None
+    model_name = model_name or _comp.get_active_component("vpr_backbone", "megaloc")
     try:
         out = _prepare_refs_and_query(frames_bgr, center, radius_m, cache_dir,
                                       n_query, device, model_name, source,
@@ -2269,13 +2320,60 @@ def _viterbi_decode_torch(sims: np.ndarray, ref_latlon: np.ndarray, dt_s: float,
     return path
 
 
+def _run_sequence_decoder(
+    sims: np.ndarray,
+    ref_latlon: np.ndarray,
+    dt_s: float,
+    *,
+    decoder: str | None = None,
+    sequence_decode: bool = True,
+    device: str | None = None,
+    block_size: int = 2048,
+) -> tuple[np.ndarray, str]:
+    """Dispatch temporal sequence decoding to a built-in or registered decoder."""
+    from . import components as _comp
+
+    sims = np.asarray(sims)
+    n_q, n_r = sims.shape
+    if decoder is not None:
+        eff = str(decoder).strip().lower()
+    elif not sequence_decode:
+        eff = "argmax"
+    else:
+        eff = _comp.get_active_component("sequence_decoder", "viterbi")
+
+    if eff == "argmax" or n_q < 3:
+        return sims.argmax(axis=1).astype(np.int32), "argmax"
+    if eff == "viterbi":
+        if n_r <= _STREAM_MIN_REFS or device is None:
+            return _viterbi_decode(sims, ref_latlon, float(dt_s)), "viterbi"
+        import torch
+        use_cuda = str(device).startswith("cuda") and torch.cuda.is_available()
+        dec_dev = "cuda" if use_cuda else "cpu"
+        blk = int(block_size) if use_cuda else min(512, int(block_size))
+        return (
+            _viterbi_decode_torch(sims, ref_latlon, float(dt_s), device=dec_dev, block_size=blk),
+            f"viterbi_tiled_{dec_dev}",
+        )
+    spec = _comp.get_component("sequence_decoder", eff)
+    path = np.asarray(
+        _comp.call_with_compatible_kwargs(spec.factory, sims, ref_latlon, float(dt_s), device=device),
+        dtype=np.int32,
+    ).reshape(-1)
+    if path.shape != (n_q,) or np.any((path < 0) | (path >= n_r)):
+        raise ValueError(
+            f"sequence_decoder {eff!r} returned invalid path shape {path.shape} for ({n_q}, {n_r})"
+        )
+    return path, spec.name
+
+
 def kartaview_vpr_track(frames_bgr, center, radius_m=3000.0, *,
                         cache_dir=None, n_query=80, device=None,
-                        model_name="megaloc", source="kartaview", token=None,
+                        model_name=None, source="kartaview", token=None,
                         cap=1500, sequence_decode=True, query_dt_s=4.0,
                         outer_radius_m=None, outer_cap=None, query_mode="warp",
                         query_batch_size=None, query_cache=None, audit=None,
-                        query_timestamps=None):
+                        query_timestamps=None, decoder=None):
     """Per-frame VPR positions: a sparse, noisy 'GPS' track to fit the trajectory
     to (anchor-primary v2). Returns ``(query_indices, latlons[N,2], sims[N])`` for
     ``n_query`` frames sampled uniformly across the clip, or ``None``. Unlike the
@@ -2296,8 +2394,19 @@ def kartaview_vpr_track(frames_bgr, center, radius_m=3000.0, *,
     retrieval still returns its unchanged route.
     """
     global LAST_FAILURE, LAST_TRACK_STATS
+    from . import components as _comp
+    model_name = model_name or _comp.get_active_component("vpr_backbone", "megaloc")
+    eff_decoder = (
+        str(decoder).strip().lower()
+        if decoder is not None
+        else ("argmax" if not sequence_decode else _comp.get_active_component("sequence_decoder", "viterbi"))
+    )
     LAST_FAILURE = None
-    LAST_TRACK_STATS = {"sequence_decode_requested": bool(sequence_decode), "decoder": "unavailable"}
+    LAST_TRACK_STATS = {
+        "sequence_decode_requested": bool(sequence_decode and eff_decoder != "argmax"),
+        "decoder_requested": eff_decoder,
+        "decoder": "unavailable",
+    }
     if audit is not None:
         audit.clear()
         audit.update(schema="vpr-track-audit-v1", status="pending", issues=[])
@@ -2328,13 +2437,19 @@ def kartaview_vpr_track(frames_bgr, center, radius_m=3000.0, *,
         idx, sims, ref_xy = out
         LAST_TRACK_STATS.update(n_references=int(len(ref_xy)), n_queries=int(len(idx)), decoder="argmax")
         top1 = sims.argmax(1)
-        if sequence_decode and len(idx) >= 3:
+        if eff_decoder != "argmax" and len(idx) >= 3:
             try:
-                top1 = _viterbi_decode(sims, ref_xy, float(query_dt_s))
-                LAST_TRACK_STATS["decoder"] = "viterbi"
+                if eff_decoder == "viterbi":
+                    top1 = _viterbi_decode(sims, ref_xy, float(query_dt_s))
+                    LAST_TRACK_STATS["decoder"] = "viterbi"
+                else:
+                    top1, dec_used = _run_sequence_decoder(
+                        sims, ref_xy, float(query_dt_s), decoder=eff_decoder, device=device,
+                    )
+                    LAST_TRACK_STATS["decoder"] = dec_used
             except Exception as exc:
                 LAST_TRACK_STATS["fallback_reason"] = f"{type(exc).__name__}: {exc}"
-        elif sequence_decode:
+        elif eff_decoder != "argmax":
             LAST_TRACK_STATS["fallback_reason"] = "fewer than three query frames"
         maxsim = sims[np.arange(len(idx)), top1]
         if audit is not None:

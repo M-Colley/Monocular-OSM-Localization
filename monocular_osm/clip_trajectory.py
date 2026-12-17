@@ -59,25 +59,43 @@ def _loopmap_checkpoint() -> str | None:
 
 def resolve_backend(requested: str | None = None) -> tuple[str, str | None]:
     """``(backend, reason)``: the backend that will actually run and why not the requested one."""
-    req = (requested or os.environ.get("MONO_OSM_TRAJ_BACKEND") or "orb").strip().lower()
-    if req not in {"orb", "loopmap", "auto"}:
-        return "orb", f"unknown backend {req!r}"
+    from . import components as _comp
+
+    active = _comp._ACTIVE_COMPONENTS.get().get("trajectory")
+    req = (requested or active or os.environ.get("MONO_OSM_TRAJ_BACKEND") or "orb").strip().lower()
     if req == "orb":
         return "orb", None
-    import importlib.util
+    if req in {"loopmap", "auto"}:
+        import importlib.util
 
-    if importlib.util.find_spec("loopmap") is None:
-        return "orb", "loopmap package unavailable"
-    if _loopmap_checkpoint() is None:
-        return "orb", "loopmap checkpoint unavailable (gated facebook/loopmap not downloaded)"
-    try:
-        import torch
+        if importlib.util.find_spec("loopmap") is None:
+            return "orb", "loopmap package unavailable"
+        if _loopmap_checkpoint() is None:
+            return "orb", "loopmap checkpoint unavailable (gated facebook/loopmap not downloaded)"
+        try:
+            import torch
 
-        if not torch.cuda.is_available():
-            return "orb", "loopmap needs CUDA"
-    except Exception:
-        return "orb", "torch unavailable"
-    return "loopmap", None
+            if not torch.cuda.is_available():
+                return "orb", "loopmap needs CUDA"
+        except Exception:
+            return "orb", "torch unavailable"
+        return "loopmap", None
+    if req == "da3":
+        import importlib.util
+
+        if importlib.util.find_spec("depth_anything_3") is None:
+            return "orb", "depth_anything_3 package unavailable"
+        try:
+            import torch
+
+            if not torch.cuda.is_available():
+                return "orb", "da3 needs CUDA"
+        except Exception:
+            return "orb", "torch unavailable"
+        return "da3", None
+    if _comp.has_component("trajectory", req):
+        return req, None
+    return "orb", f"unknown backend {req!r}"
 
 
 def project_cameras_to_ground(camera_to_world: np.ndarray) -> np.ndarray:
@@ -164,6 +182,38 @@ def _loopmap_trajectory(video_path: Path, s0: float, s1: float | None, *,
     return project_cameras_to_ground(c2w), np.asarray(ts, dtype=np.float64)
 
 
+def _da3_trajectory(video_path: Path, s0: float, s1: float | None, *, max_keyframes: int = 32):
+    """Top-down ``(xz, timestamps)`` via Depth Anything 3 multi-view poses."""
+    from .da3_reconstruction import reconstruct_da3
+    from .fast_frame_extract import extract_frames_fast as extract_frames
+
+    fr = extract_frames(Path(video_path), stride=8, start_sec=s0, end_sec=s1,
+                        max_frames=None, max_width=640)
+    try:
+        n_frames = len(fr.frames)
+        if n_frames < 12:
+            return None
+        n_kf = int(np.clip(max_keyframes, 12, min(64, n_frames)))
+        idx = np.linspace(0, n_frames - 1, n_kf).astype(int)
+        kf_imgs = [fr.frames[int(i)] for i in idx]
+        ts = np.asarray([fr.timestamps[int(i)] for i in idx], dtype=np.float64)
+    finally:
+        fr.close()
+    rec = reconstruct_da3(kf_imgs, max_keyframes=len(kf_imgs))
+    extrinsics = getattr(rec, "extrinsics", None)
+    if extrinsics is None or len(extrinsics) != len(ts):
+        return None
+    w2c = np.asarray(extrinsics, dtype=np.float64)
+    c2w = np.zeros((len(w2c), 4, 4), dtype=np.float64)
+    c2w[:, 3, 3] = 1.0
+    for i in range(len(w2c)):
+        r = w2c[i, :3, :3]
+        t = w2c[i, :3, 3]
+        c2w[i, :3, :3] = r.T
+        c2w[i, :3, 3] = -r.T @ t
+    return project_cameras_to_ground(c2w), ts
+
+
 def clip_trajectory(
     video_path: Path,
     start_sec: float = 0.0,
@@ -180,14 +230,20 @@ def clip_trajectory(
     video_path = Path(video_path)
     if not video_path.is_file():
         return None
+    from . import components as _comp
     from .visual_odometry import VO_ALGO_VERSION
 
     used, reason = resolve_backend(backend)
     st = video_path.stat()
     if used == "loopmap":
         key = f"loopmap:v{_LOOPMAP_ALGO_VERSION}:{keyframe_hz}:{max_keyframes}:{speed_mult:.2f}"
-    else:
+    elif used == "da3":
+        key = f"da3:v1:{min(int(max_keyframes), 64)}"
+    elif used == "orb":
         key = f"orb:v{VO_ALGO_VERSION}:{int(stride)}:{int(max_width)}"
+    else:
+        spec = _comp.get_component("trajectory", used)
+        key = f"{used}:v{spec.version}:{int(stride)}:{int(max_width)}:{keyframe_hz}:{max_keyframes}:{speed_mult:.2f}"
     ident = f"{video_path.resolve()}|{st.st_size}|{int(st.st_mtime)}|{float(start_sec):.2f}|{end_sec}|{key}"
     tag = hashlib.sha256(ident.encode("utf-8")).hexdigest()[:20]
     root = _cache_root()
@@ -199,13 +255,30 @@ def clip_trajectory(
         except Exception:
             pass
     out = None
-    if used == "loopmap":
+    if used != "orb":
         try:
-            out = _loopmap_trajectory(video_path, float(start_sec or 0.0), end_sec,
-                                      keyframe_hz=keyframe_hz, max_keyframes=max_keyframes,
-                                      speed_mult=speed_mult)
+            if used == "loopmap":
+                out = _loopmap_trajectory(video_path, float(start_sec or 0.0), end_sec,
+                                          keyframe_hz=keyframe_hz, max_keyframes=max_keyframes,
+                                          speed_mult=speed_mult)
+            elif used == "da3":
+                out = _da3_trajectory(video_path, float(start_sec or 0.0), end_sec,
+                                      max_keyframes=max_keyframes)
+            else:
+                spec = _comp.get_component("trajectory", used)
+                out = _comp.call_with_compatible_kwargs(
+                    spec.factory,
+                    video_path,
+                    float(start_sec or 0.0),
+                    end_sec,
+                    stride=int(stride),
+                    max_width=int(max_width),
+                    speed_mult=float(speed_mult),
+                    keyframe_hz=float(keyframe_hz),
+                    max_keyframes=int(max_keyframes),
+                )
         except Exception as exc:
-            print(f"      -> [trajectory] LoopMap failed ({type(exc).__name__}: {exc}); using ORB VO")
+            print(f"      -> [trajectory] {used} failed ({type(exc).__name__}: {exc}); using ORB VO")
             out, used = None, "orb"
             key = f"orb:v{VO_ALGO_VERSION}:{int(stride)}:{int(max_width)}"
             ident = f"{video_path.resolve()}|{st.st_size}|{int(st.st_mtime)}|{float(start_sec):.2f}|{end_sec}|{key}"
@@ -213,13 +286,15 @@ def clip_trajectory(
             if path.is_file():
                 with np.load(path, allow_pickle=False) as d:
                     return np.asarray(d["xz"]), np.asarray(d["ts"]), "orb"
-    elif reason and (backend or os.environ.get("MONO_OSM_TRAJ_BACKEND", "orb")) != "orb":
+    elif reason and (backend or _comp._ACTIVE_COMPONENTS.get().get("trajectory") or os.environ.get("MONO_OSM_TRAJ_BACKEND", "orb")) != "orb":
         print(f"      -> [trajectory] {reason}; using ORB VO")
     if out is None:
         out = _orb_trajectory(video_path, float(start_sec or 0.0), end_sec, int(stride), int(max_width))
     if out is None:
         return None
     xz, ts = out
+    xz = np.asarray(xz, dtype=np.float64)
+    ts = np.asarray(ts, dtype=np.float64)
     try:
         root.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp.npz")

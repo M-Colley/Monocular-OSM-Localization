@@ -126,15 +126,19 @@ def _frame_coarse_seed(video_path, frames, city: str, *, want_vlm: bool = False,
     if _city_may_use_german_plates(city, cache_dir):
         try:                                       # 1) license-plate district
             import inspect
-            from ..plate_anchor import plate_district_anchor
-            pa_kw = {}
-            if cache_dir is not None:
-                try:
-                    if "cache_path" in inspect.signature(plate_district_anchor).parameters:
-                        pa_kw["cache_path"] = Path(cache_dir) / "plate_anchor_cache.json"
-                except Exception:
-                    pass
-            pa = plate_district_anchor(str(video_path), **pa_kw)
+            from ..components import get_active_component
+            if get_active_component("plate_reader", "fast_alpr") == "none":
+                pa = None
+            else:
+                from ..plate_anchor import plate_district_anchor
+                pa_kw = {}
+                if cache_dir is not None:
+                    try:
+                        if "cache_path" in inspect.signature(plate_district_anchor).parameters:
+                            pa_kw["cache_path"] = Path(cache_dir) / "plate_anchor_cache.json"
+                    except Exception:
+                        pass
+                pa = plate_district_anchor(str(video_path), **pa_kw)
             if pa is not None:
                 rad = max(1500.0, float(getattr(pa, "radius_m", 0.0) or 0.0))
                 if _seed_inside_city(float(pa.lat), float(pa.lon), rad, city, cache_dir):
@@ -793,7 +797,9 @@ def vpr_coarse_prior(ctx: RunContext) -> None:
     # NOT conditioned on osm_around (mega-cities pass --osm-around AND want VPR).
     if cfg.use_vpr_prior:
         _vpr_src = cfg.vpr_source
-        print(f"[4a] VPR coarse prior ({_vpr_src.capitalize()} + MegaLoc)")
+        _vpr_bb = str(getattr(cfg, "vpr_backbone", "megaloc") or "megaloc")
+        _bb_label = "MegaLoc" if _vpr_bb == "megaloc" else _vpr_bb
+        print(f"[4a] VPR coarse prior ({_vpr_src.capitalize()} + {_bb_label})")
         try:
             import os as _os
 
@@ -930,12 +936,15 @@ def vpr_coarse_prior(ctx: RunContext) -> None:
                     source=_vpr_src,
                     token=_vpr_token,
                     device=_vpr_device,
+                    model_name=str(getattr(cfg, "vpr_backbone", "megaloc") or "megaloc"),
                     query_mode=getattr(cfg, "vpr_query_mode", "warp"),
                     query_batch_size=getattr(cfg, "vpr_query_batch_size", 4),
                     query_cache=_query_cache,
                     sequence_decode=cfg.vpr_viterbi,
                     query_dt_s=_qdt,
                     auto_fallback_sources=bool(getattr(cfg, "vpr_auto_fallback_sources", True)),
+                    traj_backend=getattr(cfg, "traj_backend", None),
+                    sequence_decoder=str(getattr(cfg, "vpr_decoder", "viterbi") or "viterbi"),
                 )
                 ctx.result["metro_dense_retrieval"] = _metro_diag
                 _dec = {k: _metro_diag[k] for k in ("pass1", "pass2") if k in _metro_diag}

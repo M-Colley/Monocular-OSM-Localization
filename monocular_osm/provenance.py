@@ -162,6 +162,11 @@ def collect_provenance(cfg: Any = None, *, extra: dict | None = None) -> dict[st
         prov["cuda_available"] = None
     if cfg is not None:
         prov["config"] = config_snapshot(cfg)
+        try:
+            from .components import describe_active_components
+            prov["components"] = describe_active_components(cfg)
+        except Exception:
+            pass
     if extra:
         prov.update(_jsonable(extra))
     return prov

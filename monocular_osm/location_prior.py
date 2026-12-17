@@ -191,7 +191,7 @@ def _nominatim_jsonv2(query: str) -> list[dict] | None:
     return None
 
 
-def _default_geocode(query: str):
+def _nominatim_geocode(query: str):
     """Nominatim's first matching result with metadata, or ``None``.
 
     Uses an in-process memoization cache (including negative misses) and a
@@ -224,6 +224,19 @@ def _default_geocode(query: str):
         return hit
     _GEOCODE_MEMO[key] = None
     return None
+
+
+def _default_geocode(query: str):
+    """Dispatch to the active ``geocoder`` component (default ``nominatim``)."""
+    from . import components as _comp
+
+    backend = _comp.get_active_component("geocoder", "nominatim")
+    if backend == "nominatim":
+        return _nominatim_geocode(query)
+    if backend == "offline":
+        return None
+    spec = _comp.get_component("geocoder", backend)
+    return _comp.call_with_compatible_kwargs(spec.factory, query)
 
 
 def _latlon(hit) -> tuple[float, float] | None:

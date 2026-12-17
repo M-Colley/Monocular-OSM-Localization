@@ -255,33 +255,42 @@ def _default_reader(languages: tuple[str, ...], use_gpu: bool,
 
     ``rapidocr`` is the default — it reads the dashcam stamps measurably
     better (see :class:`RapidOcrReader`) and, unlike easyocr, needs no
-    torch. But both engines are optional extras, so a request for one
+    torch. Both built-in engines are optional extras, so a request for one
     that is not installed falls back to the other with a warning instead
     of taking down a run over a channel that is only one of several.
+    Additional engines (including ``none`` and custom plugins registered via
+    :mod:`monocular_osm.components`) are resolved from the component registry.
     """
-    if engine not in ("easyocr", "rapidocr"):
-        raise ValueError(f"unknown OCR engine {engine!r}; "
-                         f"expected 'easyocr' or 'rapidocr'")
-    order = ["rapidocr", "easyocr"] if engine == "rapidocr" else ["easyocr", "rapidocr"]
-    errors = []
-    for name in order:
-        try:
-            return (_build_rapid_reader(use_gpu) if name == "rapidocr"
-                    else _easyocr_reader(languages, use_gpu))
-        except ImportError as e:
-            errors.append(f"{name}: {e}")
-            if name == engine:
-                import warnings
-                warnings.warn(
-                    f"OCR engine {engine!r} is not installed ({e}); falling back "
-                    f"to the other backend. Install it with "
-                    f"`pip install -e \".[{'rapidocr' if engine == 'rapidocr' else 'easyocr'}]\"`.",
-                    RuntimeWarning, stacklevel=2)
-    raise ImportError(
-        "No OCR backend available. Install one:\n"
-        "    pip install -e \".[rapidocr]\"   # default, no torch\n"
-        "    pip install -e \".[easyocr]\"    # alternative\n"
-        + "\n".join(f"  tried {e}" for e in errors))
+    from . import components as _comp
+
+    if engine in ("easyocr", "rapidocr"):
+        order = ["rapidocr", "easyocr"] if engine == "rapidocr" else ["easyocr", "rapidocr"]
+        errors = []
+        for name in order:
+            try:
+                return (_build_rapid_reader(use_gpu) if name == "rapidocr"
+                        else _easyocr_reader(languages, use_gpu))
+            except ImportError as e:
+                errors.append(f"{name}: {e}")
+                if name == engine:
+                    import warnings
+                    warnings.warn(
+                        f"OCR engine {engine!r} is not installed ({e}); falling back "
+                        f"to the other backend. Install it with "
+                        f"`pip install -e \".[{'rapidocr' if engine == 'rapidocr' else 'easyocr'}]\"`.",
+                        RuntimeWarning, stacklevel=2)
+        raise ImportError(
+            "No OCR backend available. Install one:\n"
+            "    pip install -e \".[rapidocr]\"   # default, no torch\n"
+            "    pip install -e \".[easyocr]\"    # alternative\n"
+            + "\n".join(f"  tried {e}" for e in errors))
+
+    if _comp.has_component("ocr", engine):
+        spec = _comp.get_component("ocr", engine)
+        return _comp.call_with_compatible_kwargs(spec.factory, languages, use_gpu)
+
+    avail = ", ".join(repr(s.name) for s in _comp.list_components("ocr")["ocr"])
+    raise ValueError(f"unknown OCR engine {engine!r}; expected one of: {avail}")
 
 
 # Text a dashcam burns into every frame - its GPS fix and speed - is the

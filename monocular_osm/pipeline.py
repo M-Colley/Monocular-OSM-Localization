@@ -381,6 +381,15 @@ class PipelineConfig:
     # GPS-overlay stamp reader). See scene_text.RapidOcrReader for the
     # measurement behind the alternative.
     ocr_engine: str = "rapidocr"
+    # Swappable benchmark component overrides (monocular_osm/components.py).
+    # Defaults match the historical pipeline identically; custom plugins may be
+    # loaded via component_plugins or registered at runtime.
+    vpr_backbone: str = "megaloc"
+    vpr_decoder: str = "viterbi"
+    traj_backend: str | None = None
+    plate_backend: str = "fast_alpr"
+    geocoder_backend: str = "nominatim"
+    component_plugins: tuple[str, ...] = ()
     # Run VGGT (feed-forward, drift-free poses) to GATE enumeration to the
     # area its trajectory selects, then let the precise (loop-closed) VO
     # geometry pick within it (monocular_osm/vggt_trajectory.py). Needs the vggt
@@ -402,6 +411,14 @@ class PipelineConfig:
     def __post_init__(self):
         import math
         from .runtime_budget import positive
+        if self.component_plugins:
+            from .components import load_plugins
+            self.component_plugins = tuple(str(p) for p in self.component_plugins)
+            load_plugins(self.component_plugins)
+        if not self.vpr_viterbi and self.vpr_decoder == "viterbi":
+            self.vpr_decoder = "argmax"
+        elif self.vpr_decoder == "argmax":
+            self.vpr_viterbi = False
         for name in ("runtime_finalization_reserve_s", "runtime_cleanup_reserve_s"):
             positive(getattr(self, name), name)
         if self.runtime_budget_s is not None:
@@ -665,14 +682,26 @@ def run_pipeline(cfg: PipelineConfig) -> dict:
     """
     # Start before acquisition/setup; the benchmark's absolute deadline also
     # includes interpreter/CLI startup and cannot be reset by a later child.
+    from .components import active_components, load_plugins
     from .runtime_budget import RuntimeBudget
+    if cfg.component_plugins:
+        load_plugins(cfg.component_plugins)
     budget = RuntimeBudget.from_config(cfg) if cfg.answer == "assisted" else None
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
     cfg.output_dir.mkdir(parents=True, exist_ok=True)
     ctx = RunContext.create(cfg)
     ctx.runtime_budget = budget
     try:
-        return _run_pipeline_stages(ctx)
+        with active_components(
+            ocr=cfg.ocr_engine,
+            trajectory=cfg.traj_backend,
+            vpr_backbone=cfg.vpr_backbone,
+            ref_provider=cfg.vpr_source,
+            sequence_decoder=cfg.vpr_decoder,
+            plate_reader=cfg.plate_backend,
+            geocoder=cfg.geocoder_backend,
+        ):
+            return _run_pipeline_stages(ctx)
     finally:
         if ctx.frames is not None:
             ctx.frames.close()

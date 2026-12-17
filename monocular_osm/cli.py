@@ -626,17 +626,38 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="Tight second-pass disc radius (m) for "
                         "--vpr-coarse-to-fine (default 2000).")
     p.add_argument("--vpr-source",
-                   choices=["kartaview", "mapillary", "panoramax", "union"],
                    default="mapillary",
-                   help="VPR reference imagery source. 'kartaview' is open and "
-                        "tokenless. 'mapillary' is much denser (needs a free "
-                        "MLY_TOKEN env var) and gave a 3-31 m prior on every GT "
-                        "clip, including London/comma/KITTI that KartaView could "
-                        "not cover. 'panoramax' is the federated open network "
-                        "(tokenless, 105M+ images 2026, strongest in EU) — a "
-                        "coverage complement where Mapillary is thin. 'union' "
-                        "CONCATENATES all three reference pools (MegaLoc space) "
-                        "for maximum coverage where any single source is sparse.")
+                   help="VPR reference imagery source (default mapillary; built-ins: "
+                        "kartaview, mapillary, panoramax, union, or any custom "
+                        "ref_provider registered via --component-plugin).")
+    p.add_argument("--vpr-backbone", default="megaloc",
+                   help="VPR global descriptor backbone (default megaloc; built-ins: "
+                        "megaloc, eigenplaces, or any custom vpr_backbone registered "
+                        "via --component-plugin).")
+    p.add_argument("--sequence-decoder", default="viterbi",
+                   help="Temporal VPR sequence decoder (default viterbi; built-ins: "
+                        "viterbi, argmax, or any custom sequence_decoder registered "
+                        "via --component-plugin).")
+    p.add_argument("--traj-backend", default=None,
+                   help="Monocular camera trajectory backend (default None -> "
+                        "MONO_OSM_TRAJ_BACKEND or orb; built-ins: orb, loopmap, da3, "
+                        "auto, or any custom trajectory backend registered via "
+                        "--component-plugin).")
+    p.add_argument("--plate-backend", default="fast_alpr",
+                   help="License-plate district reader backend (default fast_alpr; "
+                        "built-ins: fast_alpr, none, or any custom plate_reader).")
+    p.add_argument("--geocoder-backend", default="nominatim",
+                   help="Place-name geocoder backend for title/OCR priors (default "
+                        "nominatim; built-ins: nominatim, offline, or any custom geocoder).")
+    p.add_argument("--component", action="append", default=[], metavar="TASK=BACKEND",
+                   help="Swap a registered benchmark component by task name, repeatable "
+                        "(for example --component ocr=easyocr --component trajectory=loopmap). "
+                        "Overrides the matching individual flag.")
+    p.add_argument("--component-plugin", action="append", default=[], metavar="MODULE_OR_PATH",
+                   help="Python file or importable module registering custom benchmark "
+                        "components via monocular_osm.components (repeatable).")
+    p.add_argument("--list-components", action="store_true",
+                   help="Print all registered swappable benchmark tasks and backends, then exit.")
     p.add_argument("--vpr-two-pass", action="store_true",
                    help="Match at both the VO scale and a scale pinned to the "
                         "VPR track extent, keeping whichever candidates better "
@@ -724,16 +745,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="Detect a route that returns near its start and redistribute "
                         "VO drift so the loop closes (monocular_osm/loop_closure.py). Pair with "
                         "--use-ipm-scale; closing at a wrong scale doesn't help.")
-    p.add_argument("--ocr-engine", choices=("rapidocr", "easyocr"),
+    p.add_argument("--ocr-engine",
                    default="rapidocr",
                    help="OCR backend for scene text and GPS-overlay stamps "
-                        "(default rapidocr: PP-OCRv6 on onnxruntime). Measured on "
-                        "320 overlay-fleet frames, rapidocr reads the stamps better "
-                        "than easyocr -- parse yield 92.5 to 96.6 percent, gross "
-                        "misreads 4.1 to 2.6 percent -- and needs no torch, though it "
-                        "runs about 5x slower here (onnxruntime CPU vs easyocr on GPU). "
-                        "Whichever is requested, a missing backend falls back to the "
-                        "other with a warning rather than failing the run.")
+                        "(default rapidocr: PP-OCRv6 on onnxruntime; built-ins: "
+                        "rapidocr, easyocr, none, or any custom ocr component "
+                        "registered via --component-plugin).")
     p.add_argument("--use-ground-flow-scale", action="store_true",
                    help="Replace the VO's unit-length steps with per-step lengths "
                         "measured from road-plane optical flow "
@@ -772,6 +789,48 @@ def main() -> None:
     _reconfigure_stdio()
     p = build_arg_parser()
     args = p.parse_args()
+    from .components import (
+        active_components,
+        format_components_table,
+        get_component,
+        load_plugins,
+        parse_component_overrides,
+    )
+    try:
+        loaded_plugin_specs = tuple(load_plugins(args.component_plugin))
+    except Exception as error:
+        p.error(f"failed to load --component-plugin: {error}")
+    if args.list_components:
+        print(format_components_table())
+        return
+    try:
+        comp_overrides = parse_component_overrides(args.component)
+    except ValueError as error:
+        p.error(str(error))
+
+    ocr_engine = comp_overrides.get("ocr", args.ocr_engine)
+    traj_backend = comp_overrides.get("trajectory", args.traj_backend)
+    vpr_backbone = comp_overrides.get("vpr_backbone", args.vpr_backbone)
+    vpr_source = comp_overrides.get("ref_provider", args.vpr_source)
+    vpr_decoder = comp_overrides.get(
+        "sequence_decoder",
+        "argmax" if args.no_vpr_viterbi and args.sequence_decoder == "viterbi" else args.sequence_decoder,
+    )
+    plate_backend = comp_overrides.get("plate_reader", args.plate_backend)
+    geocoder_backend = comp_overrides.get("geocoder", args.geocoder_backend)
+    try:
+        get_component("ocr", ocr_engine)
+        if traj_backend is not None:
+            get_component("trajectory", traj_backend)
+        get_component("vpr_backbone", vpr_backbone)
+        get_component("ref_provider", vpr_source)
+        get_component("sequence_decoder", vpr_decoder)
+        get_component("plate_reader", plate_backend)
+        get_component("geocoder", geocoder_backend)
+    except ValueError as error:
+        p.error(str(error))
+    vpr_viterbi = (not args.no_vpr_viterbi) and (vpr_decoder != "argmax")
+
     from .runtime_budget import RuntimeBudget
     try:
         runtime_budget = RuntimeBudget.from_config(args) if args.answer == "assisted" else None
@@ -898,11 +957,12 @@ def main() -> None:
             # runs 7.7 km off (the city centre is 350 m off).
             from .stages.length_prior import _auto_estimated_length_m
             seed_dur = duration or getattr(metadata, "duration", None)
-            prior = resolve_coarse_prior(city, effective_title,
-                                         effective_description,
-                                         min_places=2,
-                                         route_length_m=(_auto_estimated_length_m(seed_dur)
-                                                         if seed_dur else None))
+            with active_components(geocoder=geocoder_backend):
+                prior = resolve_coarse_prior(city, effective_title,
+                                             effective_description,
+                                             min_places=2,
+                                             route_length_m=(_auto_estimated_length_m(seed_dur)
+                                                             if seed_dur else None))
             if prior is not None:
                 plat, plon, prad, places = prior
                 sub_osm_around = (plat, plon, prad)
@@ -1014,9 +1074,15 @@ def main() -> None:
             coarse_from_frames=args.coarse_from_frames or args.coarse_from_vlm,
             coarse_from_vlm=args.coarse_from_vlm,
             use_vpr_prior=args.use_vpr_prior,
-            vpr_source=args.vpr_source,
+            vpr_source=vpr_source,
+            vpr_backbone=vpr_backbone,
+            vpr_decoder=vpr_decoder,
             use_vpr_sequence=args.use_vpr_sequence,
-            vpr_viterbi=not args.no_vpr_viterbi,
+            vpr_viterbi=vpr_viterbi,
+            traj_backend=traj_backend,
+            plate_backend=plate_backend,
+            geocoder_backend=geocoder_backend,
+            component_plugins=loaded_plugin_specs,
             vpr_two_pass_scale=args.vpr_two_pass,
             use_plate_anchor=args.use_plate_anchor,
             use_vlm_anchor=args.use_vlm_anchor,
@@ -1069,7 +1135,7 @@ def main() -> None:
             bev_fusion_cap=args.bev_fusion_cap,
             enable_loop_closure=args.enable_loop_closure,
             use_ground_flow_scale=args.use_ground_flow_scale,
-            ocr_engine=args.ocr_engine,
+            ocr_engine=ocr_engine,
             use_vggt_gating=args.use_vggt_gating,
             vggt_keyframes=args.vggt_keyframes,
             use_orienternet=args.use_orienternet,
