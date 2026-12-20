@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or the worldwide dashcam localization benchmark in your research, please cite it using the metadata below."
+type: software
+title: "Monocular-OSM-Localization: Worldwide GPS-Free Dashcam-to-OSM Localization via Coarse-to-Fine Street-View Retrieval and Symbolic-VO Alignment"
+version: 0.1.2
+date-released: 2026-12-20
+license: MIT
+repository-code: "https://github.com/M-Colley/Monocular-OSM-Localization"
+url: "https://github.com/M-Colley/Monocular-OSM-Localization"
+authors:
+  - family-names: Colley
+    given-names: Mark
+keywords:
+  - visual-place-recognition
+  - monocular-localization
+  - openstreetmap
+  - dashcam
+  - visual-odometry
+  - cross-view-localization
+  - benchmark

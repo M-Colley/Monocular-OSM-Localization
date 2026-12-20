@@ -25,7 +25,8 @@ Give it a **dashcam video** (local `.mp4` or YouTube URL) and the **name of the 
   - **Pooled blind replication (`test7` v3 + `test8` v4, `N = 40` unseen cities):** **25 / 40 (62.5%, Wilson 47.0–75.8%) ≤ 200 m** and **32 / 40 (80.0%) ≤ 1 km** (median **52.5 m**) vs **5 / 40 (12.5%, median 6,224.9 m)** Ordinary (**`+20 / -0`**, exact one-sided McNemar **`p = 9.54e-7`**, Wilcoxon **`p = 5.82e-8`**).
 - **Post-blind `test1`–`test7` verification (`N = 66`):** **65 / 66 (98.5%, 100.0% of all 65 observable clips) ≤ 200 m** (`mdv4_test7` **20 / 20**, max **186.5 m**, **0 regressions** vs v3 and Ordinary).
 - **Strictly leak-free evaluation:** Burned-in GPS stamps are stripped from OCR (`is_position_stamp`) and used *only* offline by [`scripts/benchmark.py`](scripts/benchmark.py) to score frozen predictions alongside provenance hashes, commit IDs, and paired baselines.
-- **Swappable component benchmark:** Plug in custom `ocr`, `trajectory` (ORB, LoopMap, DA3, or custom SfM/VO), `vpr_backbone` (MegaLoc, EigenPlaces, or custom descriptors), `ref_provider`, `sequence_decoder` (Viterbi, argmax, or custom re-rankers), `plate_reader`, and `geocoder` implementations via `--component TASK=BACKEND` / `--component-plugin`, and compare variants with paired statistical leaderboards using `scripts/benchmark.py sweep` ([`docs/BENCHMARK_COMPONENTS.md`](docs/BENCHMARK_COMPONENTS.md)).
+- **Swappable 8-task component benchmark:** Plug in custom `ocr` (`rapidocr`, `rapidocr_sharp`, `easyocr`, `paddleocr`, `qwen_vl`), `trajectory` (`orb`, `loopmap`, `da3`), `vpr_backbone` (`megaloc`, `eigenplaces`), `ref_provider` (`mapillary`, `panoramax`, `kartaview`, `union`), `sequence_decoder` (`viterbi`, `viterbi_kinematic`, `safevpr_rerank`, `argmax`), `plate_reader`, `geocoder`, and `zero_ref_fallback` (`none`, `graph_crossview`) backends via `--component TASK=BACKEND` or `--component-plugin`, and compare variants with paired statistical leaderboards using `scripts/benchmark.py sweep` ([`docs/BENCHMARK_COMPONENTS.md`](docs/BENCHMARK_COMPONENTS.md)).
+- **Post-blind `mdv5` miss-recovery ablation (strictly separated from frozen blind `test8`):** Activating `--component sequence_decoder=safevpr_rerank --component ocr=rapidocr_sharp --component zero_ref_fallback=graph_crossview` recovers `Lisbon` (`7,701 -> 193 m`) and `Lima` (`212 -> 185 m`) and cuts `Antalya` (`412 -> 350 m`, `GT->pred 651 -> 380 m`) with zero regression on spot-checked existing hits (`Brisbane` `5 m`, `Los Angeles` `18 m`), raising post-blind `test8` to **15 / 20 (75.0%)** and worldwide recovery to **80 / 86 (93.0%)** while leaving all frozen blind `test8` records unmodified ([`docs/POST_BLIND_MISS_RECOVERY_2026-12.md`](docs/POST_BLIND_MISS_RECOVERY_2026-12.md)).
 
 ---
 
@@ -192,6 +193,9 @@ Outputs are written to `output/<submission>/`: `result.json` (`answer`, coordina
 | `--vo-segment` | `0:420` | Analysis window in seconds (`start:end`) |
 | `--analyze-minutes` | none | Shorthand for `--vo-segment 0:N*60` with automatic frame stride |
 | `--vpr-source` | `mapillary` | Primary street-view provider (`mapillary`, `kartaview`, `panoramax`, `union`) |
+| `--component TASK=BACKEND` | registry defaults | Swap any of the 8 registered tasks (`ocr`, `trajectory`, `vpr_backbone`, `ref_provider`, `sequence_decoder`, `plate_reader`, `geocoder`, `zero_ref_fallback`); repeatable |
+| `--component-plugin MODULE_OR_PATH` | none | Import an external Python module or `.py` file that registers custom benchmark components |
+| `--list-components` | off | Print all registered benchmark tasks and backends and exit |
 | `--answer filter` | `track` | Experimental road-graph particle filter (`--graph-filter-only`) |
 | `--use-da3` / `--enable-ipm` / `--enable-bev-splat` | off | Optional Depth Anything 3 dense splat, IPM road-plane BEV, and BevSplat cross-view channels |
 
@@ -206,13 +210,28 @@ pytest -q
 # Verify the benchmark manifest matches all registered ground-truth files:
 python benchmarks/build_manifest.py --check
 
-# Run leak-free benchmark evaluation on any registered split (e.g. test7):
-python scripts/benchmark.py run --run-name mdv4_test7 --split test7 --repeats 1 \
-    --extra-args "--retrieval-only --vpr-metro-dense"
+# List all 8 swappable benchmark component tasks and backends:
+python scripts/benchmark.py components
 
-# Score offline against ground truth and compare runs with exact McNemar / Wilcoxon tests:
-python scripts/benchmark.py aggregate --run-name mdv4_test7 --offline
-python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
+# Run leak-free benchmark evaluation on any registered split (e.g. test8):
+python scripts/benchmark.py run --run-name mdv4_test8 --split test8 --repeats 1 \
+    --pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense
+
+# Run a post-blind component ablation with swappable backends:
+python scripts/benchmark.py run --run-name mdv5_test8 --split test8 --repeats 1 \
+    --pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense \
+    --component sequence_decoder=safevpr_rerank \
+    --component ocr=rapidocr_sharp \
+    --component zero_ref_fallback=graph_crossview
+
+# Run an automated multi-component sweep with paired McNemar / Wilcoxon leaderboards:
+python scripts/benchmark.py sweep --sweep-name decoder_ocr_sweep --split test8 \
+    --axis sequence_decoder=viterbi,viterbi_kinematic,safevpr_rerank \
+    --axis ocr=rapidocr,rapidocr_sharp
+
+# Score offline against ground truth and compare runs with exact paired tests:
+python scripts/benchmark.py aggregate --run-name mdv4_test8 --offline
+python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method answer
 ```
 
 ---
@@ -234,10 +253,15 @@ python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
 .
 ├── monocular_osm/                 # Core installable package (`osm-localize`)
 │   ├── cli.py, pipeline.py        # CLI entry point & end-to-end orchestration
-│   ├── metro_vpr.py               # Metro-Dense v4: 20 km pyramid, road-crop, burst & symbolic-VO solvers
+│   ├── components.py              # Swappable 8-task component registry & plugin loader
+│   ├── metro_vpr.py               # Metro-Dense v4/v5: 20-45 km pyramid, road-crop, burst & symbolic-VO solvers
+│   ├── sequence_decoders.py       # Motion-gated kinematic Viterbi & stationary-collapse detection
+│   ├── safevpr_rerank.py          # Mondrian Clopper-Pearson conformal & MNN patch re-ranking
+│   ├── ocr_plugins.py             # Sharp-frame CLAHE RapidOCR, PaddleOCR, and Qwen-VL plugins
+│   ├── zero_ref_fallback.py       # Abstention-triggered road-graph + compass + cross-view fallback
 │   ├── kartaview_vpr.py           # MegaLoc embeddings + Mapillary / Panoramax / KartaView fetchers
-│   ├── location_prior.py          # Title/OCR/CJK place extraction, geocoding & spatial-cluster consensus
-│   ├── clip_trajectory.py         # Pluggable cached trajectory backend (ORB VO | LoopMap | auto)
+│   ├── location_prior.py          # Title/OCR/multilingual place extraction, geocoding & metro bbox
+│   ├── clip_trajectory.py         # Pluggable cached trajectory backend (ORB VO | LoopMap | DA3)
 │   ├── visual_odometry.py         # ORB + essential-matrix monocular VO
 │   ├── city_inference.py          # Stage 0 automatic city inference
 │   ├── osm_data.py, trajectory_matching.py, fusion.py, graph_filter.py
@@ -249,8 +273,9 @@ python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
 │   └── test{2..8}_screen/         # Blind unseen-city pre-registration & screening pipelines
 ├── ground_truth/                  # Audited GPS waypoint tracks (offline scoring only)
 ├── scripts/                       # `benchmark.py`, `ablate.py`, `build_overlay_fleet.py`, diagnostics
-├── docs/                          # Paper manuscript, v4/v3/test7 reports, ablations, code map
-└── tests/                         # Offline unit & regression test suite (CI: Linux + Windows, Py 3.12/3.13)
+├── docs/                          # Paper manuscript, v4/v3/test7/test8 reports, ablations, radar, code map
+├── tests/                         # Offline unit & regression test suite (CI: Linux + Windows, Py 3.12/3.13)
+└── CITATION.cff                   # Machine-readable software & benchmark citation metadata
 ```
 
 ---
@@ -259,16 +284,19 @@ python scripts/benchmark.py compare --base mdv3_test7 --new mdv4_test7
 
 | Document | Contents |
 |---|---|
-| [`docs/PAPER_METRO_DENSE_V3.md`](docs/PAPER_METRO_DENSE_V3.md) | Full publication manuscript (method, blind `test7`, ablations, baselines, and Section 9.3 v4 + LoopMap) |
+| [`docs/PAPER_METRO_DENSE_V3.md`](docs/PAPER_METRO_DENSE_V3.md) | Full publication manuscript (method, blind `test7` & `test8`, ablations, baselines, LoopMap, and `mdv5` component benchmark) |
+| [`docs/POST_BLIND_MISS_RECOVERY_2026-12.md`](docs/POST_BLIND_MISS_RECOVERY_2026-12.md) | Post-blind `mdv5` swappable-component evaluation (`80/86 = 93.0%` worldwide, `15/20` on `test8`, zero hit regressions) |
 | [`docs/metro_dense_v4_all66_2026-12.md`](docs/metro_dense_v4_all66_2026-12.md) | Complete Metro-Dense v4 `65/66` (`98.5%`) scoreboard, `mdv4_test7` `20/20`, and 9-clip LoopMap ablation |
 | [`docs/heldout_test8_2026-12.md`](docs/heldout_test8_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv4_test8`: `13/20 <= 200 m`, `16/20 <= 1 km`, `+10/-0`, `p = 0.000977`) and pooled `N = 40` blind replication |
 | [`docs/heldout_test7_2026-12.md`](docs/heldout_test7_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv3_test7`: `12/20`, `AUROC 1.000`, `p = 0.000977`) |
 | [`docs/ablation_mdv3_all66_2026-12.md`](docs/ablation_mdv3_all66_2026-12.md) | 10-module leave-one-out ablation across all 66 clips (`0` losses) |
 | [`docs/baselines_comparison_all66_2026-12.md`](docs/baselines_comparison_all66_2026-12.md) | Head-to-head comparison against 7 external & system baselines (`N = 66`) |
-| [`docs/BENCHMARK_COMPONENTS.md`](docs/BENCHMARK_COMPONENTS.md) | Swappable benchmark architecture (`ocr`, `trajectory`, `vpr_backbone`, `ref_provider`, `sequence_decoder`, `plate_reader`, `geocoder`), 15-line plugin guide, and `benchmark.py sweep` |
-| [`docs/RESEARCH_RADAR_2026-12.md`](docs/RESEARCH_RADAR_2026-12.md) | Verified December 2026 survey of 2025-2026 repos and papers targeting remaining blind-holdout failure modes |
+| [`docs/BENCHMARK_COMPONENTS.md`](docs/BENCHMARK_COMPONENTS.md) | Swappable 8-task benchmark architecture (`ocr`, `trajectory`, `vpr_backbone`, `ref_provider`, `sequence_decoder`, `plate_reader`, `geocoder`, `zero_ref_fallback`), 15-line plugin guide, and `benchmark.py sweep` |
+| [`docs/RESEARCH_RADAR_2026-12.md`](docs/RESEARCH_RADAR_2026-12.md) | Verified December 2026 survey of 2025-2026 repos plus the ICLR 2027 OpenReview wave targeting remaining failure modes |
 | [`docs/code_knowledge.md`](docs/code_knowledge.md) | Codebase architecture map, invariants, and design notes |
-| [`docs/LEGACY_AND_OPTIONAL_CHANNELS.md`](docs/LEGACY_AND_OPTIONAL_CHANNELS.md) | Optional 3DGS / BevSplat CUDA build patches, OrienterNet / OSMLoc / VGGT-Long notes, and historical 0.1.x logs |
+| [`docs/LEGACY_AND_OPTIONAL_CHANNELS.md`](docs/LEGACY_AND_OPTIONAL_CHANNELS.md) | Optional 3DGS / BevSplat CUDA notes, OrienterNet / OSMLoc / VGGT-Long notes, and historical 0.1.x logs |
+| [`docs/AUDIT-2026-07-02.md`](docs/AUDIT-2026-07-02.md) | Archived historical 2026-07 codebase audit |
+| [`CITATION.cff`](CITATION.cff) | Machine-readable CFF 1.2.0 citation metadata |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release and milestone history |
 
 ---

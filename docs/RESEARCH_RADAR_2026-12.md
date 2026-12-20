@@ -87,3 +87,24 @@ This document catalogs verified open-source repositories and 2025-2026 papers ta
 3. **Permissive Feed-Forward Trajectory Swap (`nv-tlabs/vipe`, `yyfz/Pi3`, `MIT-SPARK/VGGT-SLAM`) in `trajectory`:** Directly benchmarks whether permutation-equivariant (`Pi3`) or `SL(4)` factor-graph (`VGGT-SLAM`) trajectories retain LoopMap's `-22%` to `-44%` highway gains without LoopMap's night/tunnel regressions.
 4. **Adaptive Multi-VPR Backbone Ensemble (`SelaVPR++` / `FoL` / `EDTformer` via `VPR-methods-evaluation`) in `vpr_backbone`:** Benchmarks whether region-filtered or adapted foundation descriptors lift recall on sparse/noisy corridors (`Antalya`, `Riyadh`, `Ankara`).
 5. **Map-Augmented VLM Coarse Seed (`Thinking-with-Map` / `GeoVista`) as Stage-0 fallback:** Fires only when Pass-1 median cosine falls below `0.155`, expanding search beyond the 20 km disc (`Mumbai`).
+
+---
+
+## ICLR 2027 OpenReview Wave (December 2026 Reviews)
+
+ICLR 2027 reviews released in late 2026 surfaced several directly applicable cross-view, test-time robust, and global-prior localization methods. Statuses below reflect live OpenReview records as of 2026-12-20; code availability and permissive licenses must be verified at camera-ready release before vendoring.
+
+| Work | Status / Venue | Core Mechanism | Target Benchmark Slot & Failure Mode |
+|---|---|---|---|
+| **GeoSync** (`OpenReview #49558`) | Active ICLR 2027 submission | Jointly learns satellite retrieval and fine-grained localization from one shared cross-view representation. | `zero_ref_fallback`: unifies coarse satellite search and fine pose alignment for zero-street-view corridors (`Bangkok`, `Mumbai`). |
+| **GeoSem-BEV** (*Geometry-Semantic Constrained BEV Representation Learning*) | Active ICLR 2027 submission | Constrains ground-to-satellite BEV matching with 3D radial depth, vertical height, and semantic supervision. | `zero_ref_fallback`: reduces residential alley and repetitive highway cross-view ambiguity (`Bangkok`, `Riyadh`). |
+| **Test-Time Denoising for Noisy Cross-View Geo-Localization** | Active ICLR 2027 submission | Training-free plug-and-play frozen pretrained denoiser prepended to existing CVGL encoders at inference time. | `vpr_backbone` / `zero_ref_fallback`: mitigates motion blur, rain, and night sensor noise (`Bangkok`, `Antalya`, `Ankara`). |
+| **RAFMa** (*Retrieval-Augmented Flow Matching*, `OpenReview #50721`) | Active ICLR 2027 submission | Iterative global coordinate refinement via flow matching conditioned on retrieved references (SOTA on OSV-5M). | Stage-0 / `geocoder` coarse prior: recovers out-of-disc drives beyond 20 km (`Mumbai`). |
+| **DIG: X Marks the Spot** (*Diffusion for Image Geolocalization*) | Active ICLR 2027 submission | Latent diffusion in Location Autoencoder representation space for database-free global geolocalization. | Stage-0 coarse prior when street-view references are absent (`Bangkok`, `Mumbai`). |
+| **Cross-View World Models (XVWM)** | Active ICLR 2027 submission | Cross-view prediction objective aligning egocentric video frames to overhead map state. | `zero_ref_fallback`: multi-frame temporal grounding directly on aerial tiles without street-level photos. |
+| **Geo-Embed / GeoMEB** | Active ICLR 2027 submission | Instruction-conditioned urban multimodal embeddings spanning 45 geospatial tasks. | `vpr_backbone` / `zero_ref_fallback`: unified street-to-satellite representation candidate. |
+| **MoRSe** (*Moving Regions, Not Moving Objects*, `OpenReview #39002`) | Active ICLR 2027 submission | Two-frame RGB encoder predicting dynamic-scene masks under ego camera motion. | `vpr_backbone` / `trajectory`: masks dense traffic and parked occlusions (`Lisbon`, `Townsville`, `Bangkok`). |
+| **GeoGuesser Bench** (UC Berkeley) | Active ICLR 2027 submission | Interactive VLM agent benchmark over offline Street View environments. | Related-work benchmark positioning for active VLM localization vs passive dashcam trajectory localization. |
+| **Loc²** ([`vita-epfl/Loc2`](https://github.com/vita-epfl/Loc2)) | Published ICLR 2026 (`AGPL-3.0`) | Depth-lifted local feature matching and scale-aware Procrustes alignment between ground and aerial images. | Reference baseline for fine 3-DoF aerial refinement (note `AGPL-3.0` license; keep external to MIT core). |
+
+*(Note: Two ICLR 2027 VPR submissions inspected during the review window, **UniPS** `#1167` and **SceneMoE-VPR**, are currently marked `Withdrawn` on OpenReview. UniPS's training-free patch self-similarity weighting remains a clean algorithmic idea compatible with our MIT `safevpr_rerank` patch matcher without importing external code.)*

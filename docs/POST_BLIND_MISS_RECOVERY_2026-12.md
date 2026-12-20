@@ -21,10 +21,10 @@ All post-blind runs executed on a single RTX 4090 with cached local videos, `--r
 python scripts/benchmark.py run --run-name mdv5_misses_v2 --split test8 --fleet all \
   --clips overlay_duiar44g2Sk overlay_MdO9WCvtEWg overlay_RJUz8uQvBLo overlay_JAlCmdL3u0U \
           overlay_uz2eh33l0XU overlay_4HIs4fWT3ZI overlay_0-2FddJzvCw \
-  --repeats 1 --skip-download --data-dir C:/Users/markc/test8-eval/data \
+  --repeats 1 --skip-download --data-dir /path/to/test8/data \
   --pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense \
   --pipeline-arg=--vpr-query-batch-size=24 \
-  --pipeline-arg=--vpr-region-cache-dir=C:/Users/markc/test8-eval/metro_dense_cache \
+  --pipeline-arg=--vpr-region-cache-dir=/path/to/metro_dense_cache \
   --component sequence_decoder=safevpr_rerank \
   --component ocr=rapidocr_sharp \
   --component zero_ref_fallback=graph_crossview

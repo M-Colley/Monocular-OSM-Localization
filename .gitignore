@@ -249,3 +249,6 @@ cache
 !/data/reverse_geocode_cache.json
 # Model weights (ultralytics downloads yolov8s.pt on first use).
 *.pt
+
+# Ad-hoc local sweep outputs (scripts/tile3d_gt_sweep.py).
+/scratchpad_sweep/
