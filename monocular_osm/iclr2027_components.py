@@ -83,13 +83,17 @@ def test_time_denoise_frame(
     *,
     dark_luma_thr: float = 75.0,
     noise_sigma_thr: float = 8.5,
+    bright_noise_sigma_thr: float = 15.5,
     blur_lap_thr: float = 55.0,
 ) -> np.ndarray:
     """Training-free adaptive query-side denoising (ICLR 2027 Test-Time Denoising).
 
     Clean, well-lit, sharp frames pass through byte-identically so daytime
-    in-distribution accuracy incurs zero regression. Dark/high-ISO frames get
-    edge-preserving bilateral denoising + gentle LAB CLAHE; motion-blurred
+    in-distribution accuracy incurs zero regression. High-frequency scene
+    texture on bright daytime footage (mean_luma >= 90) uses a stricter
+    Immerkaer threshold (``bright_noise_sigma_thr``) so crisp daytime roads and
+    foliage are never blurred by bilateral filtering. Dark/high-ISO frames get
+    pre-stretch bilateral denoising + gentle LAB gamma/CLAHE; clean blurred
     frames get controlled unsharp edge restoration.
     """
     import cv2
@@ -99,7 +103,8 @@ def test_time_denoise_frame(
         return arr
     stats = frame_degradation_stats(arr)
     is_dark = stats["mean_luma"] < float(dark_luma_thr)
-    is_noisy = stats["noise_sigma"] > float(noise_sigma_thr)
+    eff_noise_thr = float(noise_sigma_thr) if stats["mean_luma"] < 90.0 else float(bright_noise_sigma_thr)
+    is_noisy = stats["noise_sigma"] > eff_noise_thr
     is_blurry = stats["lap_var"] < float(blur_lap_thr)
 
     if not (is_dark or is_noisy or is_blurry):
@@ -367,7 +372,7 @@ def _extract_dinov2_salience_scores(
         return None
 
 
-_SEQUENCE_RELIABILITY_CACHE: dict[tuple[int, ...], tuple[np.ndarray, np.ndarray | None]] = {}
+_SEQUENCE_RELIABILITY_CACHE: dict[tuple[int, ...], tuple[np.ndarray, np.ndarray | None, bool]] = {}
 
 
 def unips_morse_rerank_decode(
@@ -386,8 +391,10 @@ def unips_morse_rerank_decode(
 
     1. Modulates query reliability weights using MoRSe static-region fractions
        (from ``query_frames``) and UniPS patch salience quality (from supplied
-       ``query_patch_tokens`` or the resident MegaLoc DINOv2 patch backbone),
-       suppressing traffic-occluded and featureless stationary frames.
+       ``query_patch_tokens`` or the resident MegaLoc DINOv2 patch backbone)
+       with regime-adaptive gating: dark/dusk or heavily dynamic clips receive
+       full MoRSe + UniPS weighting, whereas bright static daytime highways
+       retain gentle uniform weights to avoid expressway drift.
     2. When ``ref_patch_tokens`` are supplied for top-K candidates, boosts
        pairwise similarity scores by UniPS salience-weighted cross-image patch
        consistency before decoding.
@@ -415,7 +422,9 @@ def unips_morse_rerank_decode(
             if cached is None:
                 masks: list[np.ndarray] = []
                 fracs = np.ones(n_q, dtype=np.float64)
+                lumas = np.full(n_q, 128.0, dtype=np.float64)
                 for i in range(n_q):
+                    lumas[i] = float(frame_degradation_stats(query_frames[i])["mean_luma"])
                     if i == 0:
                         m, sf = compute_morse_static_mask(query_frames[0], query_frames[min(1, n_q - 1)])
                     else:
@@ -423,24 +432,31 @@ def unips_morse_rerank_decode(
                     masks.append(m)
                     fracs[i] = float(sf)
                 morse_w = np.clip(fracs, 0.30, 1.0)
+                dark_frac = float(np.mean(lumas < 75.0))
+                dyn_frac = float(np.mean(morse_w < 0.85))
+                # Regime-adaptive gate: full MoRSe + UniPS reweighting on dark/dusk
+                # or heavily dynamic clips; gentle floor on bright open highways.
+                active_regime = bool(
+                    float(np.median(lumas)) < 85.0 or dark_frac >= 0.25 or dyn_frac >= 0.25
+                )
                 dino_sal = (
                     _extract_dinov2_salience_scores(query_frames, masks)
-                    if query_patch_tokens is None
+                    if (active_regime and query_patch_tokens is None)
                     else None
                 )
                 if len(_SEQUENCE_RELIABILITY_CACHE) >= 8:
                     _SEQUENCE_RELIABILITY_CACHE.clear()
-                _SEQUENCE_RELIABILITY_CACHE[cache_key] = (morse_w, dino_sal)
+                _SEQUENCE_RELIABILITY_CACHE[cache_key] = (morse_w, dino_sal, active_regime)
             else:
-                morse_w, dino_sal = cached
-            # Combine physical motion weight with MoRSe static-scene reliability.
-            eff_weights = eff_weights * np.clip(0.5 + 0.5 * morse_w, 0.35, 1.0)
-            if dino_sal is not None and len(dino_sal) == n_q:
-                # Normalize relative UniPS salience around 1.0 so distinctive frames
-                # outweigh sky/asphalt/tunnel frames without suppressing valid locks.
-                med_s = max(float(np.median(dino_sal)), 1e-4)
-                rel_s = np.clip(0.75 + 0.25 * (dino_sal / med_s), 0.60, 1.20)
-                eff_weights = eff_weights * rel_s
+                morse_w, dino_sal, active_regime = cached
+            if active_regime:
+                eff_weights = eff_weights * np.clip(0.5 + 0.5 * morse_w, 0.35, 1.0)
+                if dino_sal is not None and len(dino_sal) == n_q:
+                    med_s = max(float(np.median(dino_sal)), 1e-4)
+                    rel_s = np.clip(0.75 + 0.25 * (dino_sal / med_s), 0.60, 1.20)
+                    eff_weights = eff_weights * rel_s
+            else:
+                eff_weights = eff_weights * np.clip(0.85 + 0.15 * morse_w, 0.80, 1.0)
         except Exception:
             pass
 

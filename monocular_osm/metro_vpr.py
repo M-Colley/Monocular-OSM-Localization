@@ -1713,6 +1713,19 @@ def _align_named_route_corridor(
         np.interp(u_q, vo_cum, vo_xz[:, 0]),
         np.interp(u_q, vo_cum, vo_xz[:, 1]),
     ])
+    # Trim leading/trailing parked VO segments before Kendall Procrustes scoring
+    # so shopping-center parking-lot jitter does not reject valid named routes.
+    q_steps = np.linalg.norm(np.diff(vo_q, axis=0), axis=1)
+    pos_steps = q_steps[q_steps > 1e-6]
+    mov_lo, mov_hi = 0, n_q
+    if len(pos_steps) >= 8:
+        step_thr = 0.20 * float(np.median(pos_steps))
+        mov_idx = np.flatnonzero(q_steps >= step_thr)
+        if len(mov_idx) >= max(10, int(0.35 * n_q)):
+            cand_lo = int(mov_idx[0])
+            cand_hi = min(n_q, int(mov_idx[-1]) + 2)
+            if (cand_hi - cand_lo) >= max(10, int(0.35 * n_q)):
+                mov_lo, mov_hi = cand_lo, cand_hi
 
     prom = None
     if sims_mat is not None and pool_xy is not None and len(pool_xy) >= 15:
@@ -1759,9 +1772,13 @@ def _align_named_route_corridor(
                     lock_med = np.median(ll[locked_q], axis=0)
                     d_lock = float(np.min(geodesic_distance_m(lock_med[0], lock_med[1], pts_ll[:, 0], pts_ll[:, 1])))
                     min_prox = min(d_cen, d_lock)
+                    prox_limit = 1600.0
                 else:
                     min_prox = d_cen
-                if min_prox > 1600.0:
+                    # When VPR never locked (< 6 frames >= 0.190), allow named title/description
+                    # origin-to-destination corridors within 6.5 km under strict VO Procrustes gating.
+                    prox_limit = 6500.0 if len(places) >= 2 else 1600.0
+                if min_prox > prox_limit:
                     continue
 
                 lf = LocalFrame(float(np.mean(pts_ll[:, 0])), float(np.mean(pts_ll[:, 1])))
@@ -1834,8 +1851,14 @@ def _align_named_route_corridor(
                             np.interp(sg, s_d, pts_xy[:, 0]),
                             np.interp(sg, s_d, pts_xy[:, 1]),
                         ])
-                        k_err = _kendall_procrustes_error(vo_q, c_xy)
-                        if k_err > 0.29:
+                        k_full = _kendall_procrustes_error(vo_q, c_xy)
+                        k_err = (
+                            min(k_full, _kendall_procrustes_error(vo_q[mov_lo:mov_hi], c_xy[mov_lo:mov_hi]))
+                            if (mov_lo > 0 or mov_hi < n_q)
+                            else k_full
+                        )
+                        k_cap = 0.25 if (len(locked_q) < 6 and min_prox > 1600.0) else 0.29
+                        if k_err > k_cap:
                             continue
                         anc_pen = 0.0
                         if len(locked_q) >= 6:
