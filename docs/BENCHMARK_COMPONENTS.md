@@ -8,12 +8,12 @@ This repository provides a modular benchmark registry in [`monocular_osm/compone
 |---|---|---|---|---|---|
 | `ocr` | `ocr_engine` | `rapidocr`, `easyocr`, `none`, `rapidocr_sharp`, `paddleocr`, `qwen_vl` | `rapidocr` | `--ocr-engine` | `factory(languages, use_gpu) -> OcrReader` with `.readtext(bgr) -> list[(poly, text, conf)]` |
 | `trajectory` | `traj`, `vo` | `orb`, `loopmap`, `da3`, `auto` | `orb` | `--traj-backend` | `fn(video_path, start_sec, end_sec, **kw) -> (xz[N,2], timestamps[N]) \| None` |
-| `vpr_backbone` | `vpr`, `backbone` | `megaloc`, `eigenplaces` | `megaloc` | `--vpr-backbone` | `factory(device) -> nn.Module` mapping `[B,3,H,W]` tensors to `[B,D]` descriptors |
+| `vpr_backbone` | `vpr`, `backbone` | `megaloc`, `megaloc_ttd`, `eigenplaces` | `megaloc` | `--vpr-backbone` | `factory(device) -> nn.Module` mapping `[B,3,H,W]` tensors to `[B,D]` descriptors |
 | `ref_provider` | `source`, `vpr_source` | `mapillary`, `kartaview`, `panoramax`, `union` | `mapillary` | `--vpr-source` | `fn(center, radius_m, cache_dir, cap, token, *, spatial_dedup_m) -> list[dict]` |
-| `sequence_decoder` | `decoder` | `viterbi`, `argmax`, `viterbi_kinematic`, `safevpr_rerank` | `viterbi` | `--sequence-decoder` | `fn(sims[Q,R], ref_latlon[R,2], dt_s) -> int32[Q]` |
+| `sequence_decoder` | `decoder` | `viterbi`, `argmax`, `viterbi_kinematic`, `safevpr_rerank`, `unips_morse_rerank` | `viterbi` | `--sequence-decoder` | `fn(sims[Q,R], ref_latlon[R,2], dt_s) -> int32[Q]` |
 | `plate_reader` | `plate` | `fast_alpr`, `none` | `fast_alpr` | `--plate-backend` | `fn(video_path, **kw) -> PlateAnchor \| None` |
 | `geocoder` | `geocode` | `nominatim`, `offline` | `nominatim` | `--geocoder-backend` | `fn(query: str) -> dict \| (lat, lon) \| None` |
-| `zero_ref_fallback` | `fallback`, `zero_ref` | `none`, `graph_crossview` | `none` | `--zero-ref-fallback` | `fn(video_path, city, city_center, data_dir, **kw) -> (latlon[Q,2], conf[Q], diag) \| None` |
+| `zero_ref_fallback` | `fallback`, `zero_ref` | `none`, `graph_crossview`, `geosem_bev` | `none` | `--zero-ref-fallback` | `fn(video_path, city, city_center, data_dir, **kw) -> (latlon[Q,2], conf[Q], diag) \| None` |
 
 Inspect live registered components from either the pipeline CLI or the benchmark CLI:
 
@@ -122,5 +122,5 @@ Add `--dry-run` to print exact leak-audited commands before running, or `--aggre
 
 1. **OCR caches** include `"engine"` inside `scene_text._cache_signature`, preventing cross-engine collisions.
 2. **Trajectory caches** key `.npz` files by `(video_stat, segment, backend_name, backend_version, sampling_params)`.
-3. **VPR embedding caches** key both per-clip stores and the global SQLite/f32 photo-ID cache (`_global_photo_emb_<model_name>`) by the resolved backbone name. Switching `vpr_backbone` in the same process flushes the resident model and GPU reference cache cleanly.
+3. **VPR embedding caches** key both per-clip stores and the global SQLite/f32 photo-ID cache (`_global_photo_emb_<model_name>`) by the resolved backbone name. Switching `vpr_backbone` in the same process flushes the resident model and GPU reference cache cleanly. Query-side test-time denoising (`megaloc_ttd`) shares the frozen `megaloc` reference embedding space while isolating query-side caches via `_MODEL_REQUESTED`.
 4. **Provenance tracking** writes the complete active component map and plugin list to `result.json["provenance"]["components"]`. `scripts/benchmark.py compare` flags any component difference across runs automatically.
