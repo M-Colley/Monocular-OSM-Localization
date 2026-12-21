@@ -528,6 +528,26 @@ def _builtin_decoder_safevpr_rerank(
     return safevpr_rerank_decode(sims, ref_latlon, float(dt_s), device=device, motion_weights=motion_weights)
 
 
+def _builtin_decoder_unips_morse_rerank(
+    sims: Any,
+    ref_latlon: Any,
+    dt_s: float,
+    *,
+    device: str | None = None,
+    motion_weights: Any = None,
+    query_frames: Any = None,
+) -> Any:
+    from .iclr2027_components import unips_morse_rerank_decode
+    return unips_morse_rerank_decode(
+        sims,
+        ref_latlon,
+        float(dt_s),
+        device=device or "cpu",
+        motion_weights=motion_weights,
+        query_frames=query_frames,
+    )
+
+
 def _builtin_zero_ref_none(*args: Any, **kwargs: Any) -> None:
     return None
 
@@ -535,6 +555,11 @@ def _builtin_zero_ref_none(*args: Any, **kwargs: Any) -> None:
 def _builtin_zero_ref_graph_crossview(*args: Any, **kwargs: Any) -> Any:
     from .zero_ref_fallback import run_zero_ref_fallback
     return run_zero_ref_fallback(*args, **kwargs)
+
+
+def _builtin_zero_ref_geosem_bev(*args: Any, **kwargs: Any) -> Any:
+    from .zero_ref_fallback import run_zero_ref_geosem_bev
+    return run_zero_ref_geosem_bev(*args, **kwargs)
 
 
 def _builtin_plate_fast_alpr(video_path: str, **kwargs: Any) -> Any:
@@ -623,6 +648,12 @@ def _ensure_builtins() -> None:
                 meta={"dim": 8448, "hub": "gmberton/MegaLoc:5fe0dd697c4a70ba3e23607f6716ab3c606b16db"},
             ),
             ComponentSpec(
+                task="vpr_backbone", name="megaloc_ttd", factory=_builtin_vpr_megaloc,
+                description="MegaLoc with ICLR 2027 adaptive query-side Test-Time Denoising (reuses MegaLoc ref caches)",
+                version="5fe0dd69+ttd1", license="MIT", default=False, builtin=True,
+                meta={"dim": 8448, "hub": "gmberton/MegaLoc:5fe0dd697c4a70ba3e23607f6716ab3c606b16db", "ref_cache_space": "megaloc"},
+            ),
+            ComponentSpec(
                 task="vpr_backbone", name="eigenplaces", factory=_builtin_vpr_eigenplaces,
                 description="EigenPlaces ResNet50 global VPR descriptor (2048-D, pinned commit)",
                 version="a2969f71", license="MIT", default=False, builtin=True,
@@ -670,6 +701,11 @@ def _ensure_builtins() -> None:
                 description="SafeVPR multi-hypothesis conformal FDR + anti-collapse sequence decoder",
                 version="1", license="MIT", default=False, builtin=True,
             ),
+            ComponentSpec(
+                task="sequence_decoder", name="unips_morse_rerank", factory=_builtin_decoder_unips_morse_rerank,
+                description="ICLR 2027 UniPS patch salience + MoRSe ego-flow dynamic masking + SafeVPR decoder",
+                version="1", license="MIT", default=False, builtin=True,
+            ),
             # License-plate district readers
             ComponentSpec(
                 task="plate_reader", name="fast_alpr", factory=_builtin_plate_fast_alpr,
@@ -701,6 +737,11 @@ def _ensure_builtins() -> None:
             ComponentSpec(
                 task="zero_ref_fallback", name="graph_crossview", factory=_builtin_zero_ref_graph_crossview,
                 description="Road-class-gated graph filter + solar compass + cross-view OSM/satellite mode scorer",
+                version="1", license="MIT", default=False, builtin=True,
+            ),
+            ComponentSpec(
+                task="zero_ref_fallback", name="geosem_bev", factory=_builtin_zero_ref_geosem_bev,
+                description="ICLR 2027 GeoSem-BEV / Loc2 IPM-to-Esri/OSM cross-view scorer + road-graph particle filter",
                 version="1", license="MIT", default=False, builtin=True,
             ),
         ]

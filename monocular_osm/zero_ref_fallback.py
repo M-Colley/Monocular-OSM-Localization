@@ -35,6 +35,7 @@ __all__ = [
     "compass_alignment_score",
     "score_modes_crossview",
     "run_zero_ref_fallback",
+    "run_zero_ref_geosem_bev",
 ]
 
 _HIGHWAY_TIER: dict[str, str] = {
@@ -233,13 +234,22 @@ def score_modes_crossview(
             except Exception:
                 cv_score = 0.0
 
-        total = (
-            0.35 * pf_weight
-            + 0.25 * rc_score
-            + 0.20 * comp_score
-            + 0.12 * ocr_score
-            + 0.08 * cv_score
-        )
+        if callable(satellite_scorer):
+            total = (
+                0.30 * pf_weight
+                + 0.22 * rc_score
+                + 0.16 * comp_score
+                + 0.12 * ocr_score
+                + 0.20 * cv_score
+            )
+        else:
+            total = (
+                0.35 * pf_weight
+                + 0.25 * rc_score
+                + 0.20 * comp_score
+                + 0.12 * ocr_score
+                + 0.08 * cv_score
+            )
         ranked.append({
             **mode,
             "mode_index": idx,
@@ -266,7 +276,9 @@ def run_zero_ref_fallback(
     ocr_engine: str = "rapidocr",
     n_particles: int = 60_000,
     top_k_modes: int = 8,
-    search_radius_m: float = 10_000.0,
+    search_radius_m: float = 6_000.0,
+    use_geosem_bev: bool = False,
+    satellite_scorer: Any = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]] | None:
     """Zero-street-view fallback returning ``(track_latlon[Q, 2], conf[Q], diagnostics)``.
 
@@ -366,16 +378,25 @@ def run_zero_ref_fallback(
     headings = np.where(steps > 1e-4, headings, np.nan)
     est_len = float(max(300.0, min(6000.0, 6.0 * max(30.0, float(vo_ts[-1] - vo_ts[0])))))
 
+    radius_attempts: list[float] = [float(search_radius_m)]
+    backoff_r = min(4500.0, 0.75 * float(search_radius_m))
+    if backoff_r < float(search_radius_m) - 250.0 and backoff_r >= 2000.0:
+        radius_attempts.append(float(backoff_r))
+
     for sc_idx, sc in enumerate(search_centers):
-        g_cache = Path(data_dir) / f"zero_ref_graph_{sc_idx}_{int(search_radius_m)}m.graphml"
-        try:
-            road = fetch_city_graph(
-                city,
-                cache_path=g_cache,
-                around=(sc[0], sc[1], float(search_radius_m)),
-            )
-        except Exception:
-            continue
+        road = None
+        for r_try in radius_attempts:
+            g_cache = Path(data_dir) / f"zero_ref_graph_{sc_idx}_{int(round(r_try))}m.graphml"
+            try:
+                road = fetch_city_graph(
+                    city,
+                    cache_path=g_cache,
+                    around=(sc[0], sc[1], float(r_try)),
+                )
+            except Exception:
+                road = None
+            if road is not None:
+                break
         if road is None:
             continue
         if primary_road is None:
@@ -445,12 +466,27 @@ def run_zero_ref_fallback(
     if not modes:
         return None
 
+    eff_sat_scorer = satellite_scorer
+    if eff_sat_scorer is None and use_geosem_bev and frames_bgr:
+        from .iclr2027_components import score_route_geosem_bev
+
+        def _geosem_scorer(route_ll: np.ndarray) -> float:
+            return score_route_geosem_bev(
+                route_ll,
+                frames_bgr,
+                road_graph=primary_road,
+                cache_dir=Path(data_dir),
+            )
+
+        eff_sat_scorer = _geosem_scorer
+
     ranked = score_modes_crossview(
         modes,
         road_profile=road_profile,
         sun_heading_deg=sun_deg,
         road_graph=primary_road,
         ocr_anchors_latlon=ocr_pts,
+        satellite_scorer=eff_sat_scorer,
     )
     best = ranked[0]
     best_route = np.asarray(best["route_latlon"], dtype=np.float64)
@@ -463,7 +499,7 @@ def run_zero_ref_fallback(
     ])
     conf = np.full(int(n_query), float(min(0.155, best["combined_score"] * 0.16)), dtype=np.float64)
     diag = {
-        "backend": "graph_crossview",
+        "backend": "geosem_bev" if use_geosem_bev else "graph_crossview",
         "traj_backend": traj_backend,
         "road_profile": road_profile,
         "sun_heading": sun_info,
@@ -473,5 +509,18 @@ def run_zero_ref_fallback(
         "best_road_class_score": best["road_class_score"],
         "best_compass_score": best["compass_score"],
         "best_ocr_score": best["ocr_poi_score"],
+        "best_crossview_score": best["crossview_score"],
     }
     return out_ll, conf, diag
+
+
+def run_zero_ref_geosem_bev(
+    video_path: Path,
+    city: str,
+    city_center: tuple[float, float],
+    data_dir: Path,
+    **kwargs: Any,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]] | None:
+    """Zero-street-view fallback augmented with ICLR 2027 GeoSem-BEV / Loc2 aerial scoring."""
+    kwargs.setdefault("use_geosem_bev", True)
+    return run_zero_ref_fallback(video_path, city, city_center, data_dir, **kwargs)

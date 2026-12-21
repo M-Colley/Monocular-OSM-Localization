@@ -29,6 +29,7 @@ import os
 from pathlib import Path
 import re
 import time
+from typing import Any
 
 import numpy as np
 
@@ -3518,14 +3519,16 @@ def _shared_metro_dir(
 
 def _decode_exact(sims: np.ndarray, ref_xy: np.ndarray, dt_s: float,
                   device: str, *, decoder: str | None = None,
-                  motion_weights: np.ndarray | None = None) -> tuple[np.ndarray, str]:
+                  motion_weights: np.ndarray | None = None,
+                  query_frames: Any = None) -> tuple[np.ndarray, str]:
     """Decode a query-reference similarity matrix using the active sequence decoder."""
     from . import components as _comp
 
     eff = str(decoder).strip().lower() if decoder is not None else _comp.get_active_component("sequence_decoder", "viterbi")
     if eff not in {"viterbi", "argmax"}:
         return kv._run_sequence_decoder(
-            sims, ref_xy, float(dt_s), decoder=eff, device=device, motion_weights=motion_weights,
+            sims, ref_xy, float(dt_s), decoder=eff, device=device,
+            motion_weights=motion_weights, query_frames=query_frames,
         )
     if eff == "argmax":
         return np.asarray(sims).argmax(axis=1).astype(np.int32), "argmax"
@@ -3900,6 +3903,14 @@ def _run_metro_dense_vpr_impl(
     )
     est_clip_len_m = _auto_estimated_length_m(est_clip_dur_s * speed_mult)
 
+    from . import components as _comp
+    _active_seq_dec = _comp.get_active_component("sequence_decoder", "viterbi")
+    q_frames_seq = (
+        [frames_bgr[int(i)] for i in q_idx]
+        if (real_video_frames and _active_seq_dec not in {"viterbi", "argmax", "viterbi_kinematic", "safevpr_rerank"})
+        else None
+    )
+
     sims_p1, sims_p1_h = _score_queries_multiview(
         frames_bgr, q_idx, p1_emb, device,
         query_mode=query_mode, batch_size=batch_sz,
@@ -3907,7 +3918,9 @@ def _run_metro_dense_vpr_impl(
         enable_multiview=real_video_frames,
     )
     if sequence_decode:
-        path_p1, dec_p1 = _decode_exact(sims_p1, p1_xy, eff_qdt_s, device, motion_weights=motion_w)
+        path_p1, dec_p1 = _decode_exact(
+            sims_p1, p1_xy, eff_qdt_s, device, motion_weights=motion_w, query_frames=q_frames_seq,
+        )
     else:
         path_p1, dec_p1 = sims_p1.argmax(axis=1).astype(np.int32), "argmax"
 
@@ -3959,7 +3972,9 @@ def _run_metro_dense_vpr_impl(
                             enable_multiview=real_video_frames,
                         )
                         if sequence_decode:
-                            path_r, dec_r = _decode_exact(sims_r, r_xy, eff_qdt_s, device, motion_weights=motion_w)
+                            path_r, dec_r = _decode_exact(
+                                sims_r, r_xy, eff_qdt_s, device, motion_weights=motion_w, query_frames=q_frames_seq,
+                            )
                         else:
                             path_r, dec_r = sims_r.argmax(axis=1).astype(np.int32), "argmax"
                         r_tr_xy = r_xy[path_r].astype(float)
@@ -4139,7 +4154,7 @@ def _run_metro_dense_vpr_impl(
                 enable_multiview=real_video_frames,
             )
             if sequence_decode:
-                pth, dec = _decode_exact(s_mat, pxy, eff_qdt_s, device)
+                pth, dec = _decode_exact(s_mat, pxy, eff_qdt_s, device, query_frames=q_frames_seq)
             else:
                 pth, dec = s_mat.argmax(axis=1).astype(np.int32), "argmax"
             tr_xy = pxy[pth].astype(float)
@@ -4149,7 +4164,7 @@ def _run_metro_dense_vpr_impl(
             # horizon similarity and adopt the horizon blend when it achieves much stronger lock.
             if s_mat_h is not None and len(tr_s) >= 8 and float(np.max(tr_s)) < 0.215:
                 if sequence_decode:
-                    pth_h, _ = _decode_exact(s_mat_h, pxy, eff_qdt_s, device)
+                    pth_h, _ = _decode_exact(s_mat_h, pxy, eff_qdt_s, device, query_frames=q_frames_seq)
                 else:
                     pth_h = s_mat_h.argmax(axis=1).astype(np.int32)
                 tr_sh = s_mat_h[np.arange(len(q_idx)), pth_h].astype(float)
@@ -4159,7 +4174,7 @@ def _run_metro_dense_vpr_impl(
                 ):
                     s_blend = 0.50 * s_mat + 0.50 * s_mat_h
                     if sequence_decode:
-                        pth, dec = _decode_exact(s_blend, pxy, eff_qdt_s, device)
+                        pth, dec = _decode_exact(s_blend, pxy, eff_qdt_s, device, query_frames=q_frames_seq)
                     else:
                         pth, dec = s_blend.argmax(axis=1).astype(np.int32), "argmax"
                     tr_xy = pxy[pth].astype(float)
@@ -4829,7 +4844,8 @@ def _run_metro_dense_vpr_impl(
                 seed_sims_h_saved = sims_seed_h
                 if sequence_decode:
                     path_seed, dec_seed = _decode_exact(
-                        sims_seed, seed_pool_xy, eff_qdt_s, device, motion_weights=motion_w
+                        sims_seed, seed_pool_xy, eff_qdt_s, device,
+                        motion_weights=motion_w, query_frames=q_frames_seq,
                     )
                 else:
                     path_seed, dec_seed = sims_seed.argmax(axis=1).astype(np.int32), "argmax"
@@ -4869,7 +4885,8 @@ def _run_metro_dense_vpr_impl(
                         )
                         if sequence_decode:
                             ext_path, ext_dec = _decode_exact(
-                                ext_sims, ext_pool_xy, eff_qdt_s, device, motion_weights=motion_w
+                                ext_sims, ext_pool_xy, eff_qdt_s, device,
+                                motion_weights=motion_w, query_frames=q_frames_seq,
                             )
                         else:
                             ext_path, ext_dec = ext_sims.argmax(axis=1).astype(np.int32), "argmax"
@@ -5047,9 +5064,28 @@ def _run_metro_dense_vpr_impl(
     # Step 4b: Named multi-place origin->destination / tunnel / forest corridor alignment.
     # Only use title/description-named places (never noisy single-frame OCR snippets) so
     # unrelated road-sign words or miniature-park hits cannot overwrite a locked VPR corridor.
+    # Preserve closer waypoints (>= 450 m apart) that Pass-1's 3.5 km region deduplication dropped.
     route_places_all: list[tuple[str, tuple[float, float]]] = [
         (lbl, rc) for lbl, rc, _ in extra_targets if lbl != "coarse_seed"
     ]
+    if video_title or video_description:
+        try:
+            fine_named = resolve_retrieval_regions(
+                city, video_title, video_description,
+                center=city_center, radius_m=900.0, max_regions=10,
+                max_km_from_city=65.0,
+            )
+            for reg in fine_named:
+                if reg.get("origin") == "video_named":
+                    lbl = str(reg.get("name", "named"))
+                    rc = tuple(map(float, reg["center"]))
+                    if all(
+                        geodesic_distance_m(rc[0], rc[1], prc[0], prc[1]) >= 450.0
+                        for _, prc in route_places_all
+                    ):
+                        route_places_all.append((lbl, rc))
+        except Exception:
+            pass
     named_route_applied = False
     if (real_video_frames
             and not coanchor_applied
@@ -5140,7 +5176,7 @@ def _run_metro_dense_vpr_impl(
 
     # Step 5b: VO-Procrustes OSM driving bridge when an outer head/tail has zero street-view
     # coverage and aligns with a corroborated title/description place upstream/downstream.
-    named_only = [(lbl, rc) for lbl, rc, _ in extra_targets if lbl != "coarse_seed"]
+    named_only = route_places_all
     bridged_endpoint = False
     if real_video_frames and not named_route_applied and not seed_poi_applied and named_only and video_path is not None:
         try:
@@ -5241,8 +5277,9 @@ def _run_metro_dense_vpr_impl(
                 diagnostics["zero_ref_fallback"] = fb_diag
                 has_ocr_ground = int(fb_diag.get("n_ocr_anchors", 0)) >= 1 and float(fb_diag.get("best_ocr_score", 0.0)) > 0.0
                 has_sun_ground = bool((fb_diag.get("sun_heading") or {}).get("available")) and float(fb_diag.get("best_compass_score", 0.0)) >= 0.70
+                has_cv_ground = float(fb_diag.get("best_crossview_score", 0.0)) >= 0.55 and p1_med_sim < 0.130
                 genuinely_unmapped = int(chosen["n_refs"]) < 150 or p1_med_sim < 0.115
-                if genuinely_unmapped or has_ocr_ground or has_sun_ground:
+                if genuinely_unmapped or has_ocr_ground or has_sun_ground or has_cv_ground:
                     final_xy = np.asarray(fb_ll, dtype=float)
                     final_sims = np.asarray(fb_conf, dtype=float)
                     p2_center = kv._robust_center(final_xy, final_sims)

@@ -95,7 +95,7 @@ def _download_graph_osm_api_v06(around: tuple[float, float, float], network_type
                     bbox = f"{lons[j]:.5f},{lats[i]:.5f},{lons[j + 1]:.5f},{lats[i + 1]:.5f}"
                     resp = sess.get(
                         f"https://api.openstreetmap.org/api/0.6/map?bbox={bbox}",
-                        timeout=25,
+                        timeout=40,
                     )
                     if resp.status_code != 200 or not resp.content:
                         continue
@@ -148,7 +148,7 @@ def _download_graph(place: str, network_type: str,
         ox.settings.overpass_url = url
         if is_mirror:
             ox.settings.overpass_rate_limit = False
-            ox.settings.requests_timeout = min(int(orig_timeout), 25)
+            ox.settings.requests_timeout = min(int(orig_timeout), 45)
             ox.settings.http_user_agent = "MonocularOSMLocalization/1.0"
         try:
             with prefer_reachable_host(url):
@@ -196,6 +196,22 @@ def fetch_city_graph(
     cache_path = Path(cache_path) if cache_path else None
 
     graph = load_cached_graphml(cache_path) if cache_path else None
+    if graph is None:
+        env_dir = os.environ.get("MONO_OSM_GRAPH_CACHE", "").strip()
+        if env_dir:
+            env_root = Path(env_dir)
+            candidates: list[Path] = []
+            if cache_path is not None:
+                candidates.append(env_root / cache_path.name)
+            city_slug = "".join(ch if ch.isalnum() else "_" for ch in place.split(",")[0].strip().lower()).strip("_")
+            if city_slug:
+                candidates.append(env_root / f"{city_slug}.graphml")
+                if around is not None:
+                    candidates.append(env_root / f"{city_slug}_{int(round(float(around[2])))}m.graphml")
+            for cand_p in candidates:
+                graph = load_cached_graphml(cand_p)
+                if graph is not None:
+                    break
     if graph is None:
         graph = _download_graph(place, network_type, around)
         graph = ox.project_graph(graph)  # UTM in meters

@@ -31,6 +31,7 @@ import time
 import weakref
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from copy import deepcopy
+from typing import Any
 
 import numpy as np
 
@@ -75,12 +76,15 @@ LAST_RING: dict | None = None
 
 def backbone_info() -> dict:
     """Which retrieval backbone is resident and where it came from."""
-    hub = {"megaloc": HUB_MEGALOC, "eigenplaces": HUB_EIGENPLACES}
-    info = {"name": _MODEL_NAME, "hub": hub.get(_MODEL_NAME or ""), "device": _MODEL_DEVICE}
-    if _MODEL_NAME and _MODEL_NAME not in hub:
+    hub = {"megaloc": HUB_MEGALOC, "megaloc_ttd": HUB_MEGALOC, "eigenplaces": HUB_EIGENPLACES}
+    reported = _MODEL_REQUESTED if _MODEL_REQUESTED == "megaloc_ttd" and _MODEL_NAME == "megaloc" else _MODEL_NAME
+    info = {"name": reported, "hub": hub.get(reported or ""), "device": _MODEL_DEVICE}
+    if reported == "megaloc_ttd":
+        info["resolved_weights"] = "megaloc"
+    if reported and reported not in hub:
         from . import components as _comp
-        if _comp.has_component("vpr_backbone", _MODEL_NAME):
-            spec = _comp.get_component("vpr_backbone", _MODEL_NAME)
+        if _comp.has_component("vpr_backbone", reported):
+            spec = _comp.get_component("vpr_backbone", reported)
             info["hub"] = spec.meta.get("hub")
             info["version"] = spec.version
             if spec.license:
@@ -1053,6 +1057,14 @@ def _horizon_query_crop(bgr, view: int):
     return out if out.size > 0 else bgr
 
 
+def _maybe_ttd(frame):
+    """Apply ICLR 2027 adaptive query-side denoising when ``megaloc_ttd`` is active."""
+    if _MODEL_REQUESTED == "megaloc_ttd":
+        from .iclr2027_components import test_time_denoise_frame
+        return test_time_denoise_frame(frame)
+    return frame
+
+
 class _QueryViews:
     """Lazy BGR views: large source frames are held only for one model batch."""
 
@@ -1066,7 +1078,7 @@ class _QueryViews:
     def __getitem__(self, index):
         if isinstance(index, slice):
             return [self[i] for i in range(*index.indices(len(self)))]
-        frame = self.frames[int(self.indices[index // self.n_views])]
+        frame = _maybe_ttd(self.frames[int(self.indices[index // self.n_views])])
         if self.mode == "crops":
             return _square_query_crop(frame, index % 3)
         if self.mode == "horizon":
@@ -1090,7 +1102,7 @@ def _query_cache_key(frames, indices, device, mode, model_name):
             resident_device = next(_MODEL.parameters()).device
         except (AttributeError, StopIteration):
             resident_device = _MODEL_DEVICE
-    model = (id(_MODEL), _MODEL_NAME, model_name, str(device), str(resident_device))
+    model = (id(_MODEL), _MODEL_NAME, _MODEL_REQUESTED, model_name, str(device), str(resident_device))
     return (id(frames), items, indices), model, mode
 
 
@@ -1195,7 +1207,7 @@ def _query_similarities(frames, indices, ref_emb, device, *, mode="warp", batch_
     q_emb = query_cache.get(key) if query_cache is not None else None
     if q_emb is None:
         if mode == "warp" and batch_size is None:
-            q_emb = _embed(device, [_prep(frames[int(i)]) for i in indices])
+            q_emb = _embed(device, [_prep(_maybe_ttd(frames[int(i)])) for i in indices])
         else:
             views = _QueryViews(frames, indices, mode)
             prep = (lambda im: _prep(im, _aspect_query_size(im))) if mode == "aspect" else _prep
@@ -1799,6 +1811,9 @@ def _resolve_backbone(model_name, device):
 
     model_name = (model_name or _comp.get_active_component("vpr_backbone", "megaloc")).strip().lower()
     if _MODEL is not None:
+        if _MODEL_NAME == "megaloc" and model_name in {"megaloc", "megaloc_ttd"}:
+            _MODEL_REQUESTED = model_name
+            return "megaloc"
         if _MODEL_NAME == model_name or _MODEL_REQUESTED == model_name or (_MODEL_NAME is None and model_name == "megaloc"):
             return _MODEL_NAME or model_name
         # Explicit switch to a different backbone in the same process: drop old resident model.
@@ -1807,8 +1822,8 @@ def _resolve_backbone(model_name, device):
         _MODEL_REQUESTED = None
         _REF_GPU_CACHE.clear()
 
-    resolved = model_name
-    if model_name == "megaloc":
+    resolved = "megaloc" if model_name == "megaloc_ttd" else model_name
+    if model_name in {"megaloc", "megaloc_ttd"}:
         try:
             _MODEL = torch.hub.load(HUB_MEGALOC, "get_trained_model",
                                     trust_repo=True,
@@ -2332,6 +2347,7 @@ def _run_sequence_decoder(
     device: str | None = None,
     block_size: int = 2048,
     motion_weights: np.ndarray | None = None,
+    query_frames: Any = None,
 ) -> tuple[np.ndarray, str]:
     """Dispatch temporal sequence decoding to a built-in or registered decoder."""
     from . import components as _comp
@@ -2362,7 +2378,7 @@ def _run_sequence_decoder(
     path = np.asarray(
         _comp.call_with_compatible_kwargs(
             spec.factory, sims, ref_latlon, float(dt_s),
-            device=device, motion_weights=motion_weights,
+            device=device, motion_weights=motion_weights, query_frames=query_frames,
         ),
         dtype=np.int32,
     ).reshape(-1)
