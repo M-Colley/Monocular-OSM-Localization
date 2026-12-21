@@ -1806,7 +1806,6 @@ def _resolve_backbone(model_name, device):
     and switch cleanly without reusing stale embeddings.
     """
     global _MODEL, _MODEL_NAME, _MODEL_REQUESTED, _MODEL_DEVICE
-    import torch
     from . import components as _comp
 
     model_name = (model_name or _comp.get_active_component("vpr_backbone", "megaloc")).strip().lower()
@@ -1824,6 +1823,7 @@ def _resolve_backbone(model_name, device):
 
     resolved = "megaloc" if model_name == "megaloc_ttd" else model_name
     if model_name in {"megaloc", "megaloc_ttd"}:
+        import torch
         try:
             _MODEL = torch.hub.load(HUB_MEGALOC, "get_trained_model",
                                     trust_repo=True,
@@ -1847,6 +1847,7 @@ def _resolve_backbone(model_name, device):
         _MODEL = mdl
         resolved = spec.name
     if _MODEL is None:
+        import torch
         _MODEL = torch.hub.load(HUB_EIGENPLACES, "get_trained_model",
                                 backbone="ResNet50", fc_output_dim=2048,
                                 trust_repo=True,
