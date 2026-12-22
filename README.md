@@ -240,7 +240,7 @@ python scripts/eval_multilingual_ocr.py --engines rapidocr_sharp easyocr --n-fra
 # Export EXIF-geotagged keyframes from permissively licensed / own-work dashcam clips for Mapillary:
 python scripts/export_mapillary_sequence.py --video drive.mp4 --gpx track.gpx --license own-work --confirm-rights --output-dir out_seq
 
-# Regenerate the 4 vector PDF paper figures from archived benchmark runs and compile paper/main.tex:
+# Regenerate the 6 vector PDF paper figures from archived benchmark runs and compile paper/main.tex:
 python scripts/generate_paper_figures.py --out-dir paper/figures
 cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 
@@ -286,7 +286,7 @@ python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method a
 ├── paper/                         # Camera-ready 8-page IEEE LaTeX manuscript & vector PDF figures
 │   ├── main.tex, refs.bib         # IEEEtran manuscript (26 verified refs, mechcheck clean)
 │   ├── mechcheck.yaml             # Manuscript verification configuration
-│   └── figures/*.pdf              # World map, error CDFs, selective calibration, ablations
+│   └── figures/*.pdf              # World map, architecture, error CDFs, calibration, ablations, qualitative routes
 ├── benchmarks/
 │   ├── manifest.json              # Registered benchmark clips, city strings, windows & GT paths
 │   ├── preregistered_rules.json   # Pre-registered hypotheses & split freeze records
@@ -304,7 +304,7 @@ python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method a
 
 | Document | Contents |
 |---|---|
-| [`paper/main.tex`](paper/main.tex) | Camera-ready 8-page IEEE LaTeX manuscript (`paper/refs.bib`, 4 vector PDF figures in `paper/figures/`, `mechcheck` clean) |
+| [`paper/main.tex`](paper/main.tex) | Camera-ready 8-page IEEE LaTeX manuscript (`paper/refs.bib`, 6 vector PDF figures in `paper/figures/`, `mechcheck` clean) |
 | [`docs/PAPER_METRO_DENSE_V3.md`](docs/PAPER_METRO_DENSE_V3.md) | Markdown companion manuscript (method, blind `test7` & `test8`, ablations, baselines, LoopMap, and `mdv5`/`mdv6` evaluations) |
 | [`docs/POST_BLIND_MISS_RECOVERY_2026-12.md`](docs/POST_BLIND_MISS_RECOVERY_2026-12.md) | Post-blind `mdv5` & complete `N = 20` `mdv6` ICLR 2027 evaluations (`15/20 = 75.0%` on `test8`, `71.8 m` median, `Bangkok 22,279 -> 5,183 m`), multilingual OCR sweep, and offline OSM/Mapillary utilities |
 | [`docs/metro_dense_v4_all66_2026-12.md`](docs/metro_dense_v4_all66_2026-12.md) | Complete Metro-Dense v4 `65/66` (`98.5%`) scoreboard, `mdv4_test7` `20/20`, and 9-clip LoopMap ablation |

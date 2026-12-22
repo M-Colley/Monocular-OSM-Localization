@@ -17,7 +17,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Polygon
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -183,7 +183,7 @@ def _collect_all86() -> list[dict[str, Any]]:
 
 def make_world_map(out_dir: Path) -> None:
     rows = _collect_all86()
-    fig, ax = plt.subplots(figsize=(7.1, 3.25))
+    fig, ax = plt.subplots(figsize=(7.1, 3.05))
     ax.set_facecolor("#F3F6FA")
     for poly in _CONTINENT_POLYGONS:
         ax.add_patch(Polygon(poly, closed=True, facecolor="#E5E7EB", edgecolor="#9CA3AF", linewidth=0.5, zorder=1))
@@ -220,7 +220,7 @@ def make_world_map(out_dir: Path) -> None:
 
     # Selected non-overlapping geographic callouts.
     callouts = [
-        ("overlay_4jV1vZLJpNM", "São Paulo (11 m)", (8, -10)),
+        ("overlay_4jV1vZLJpNM", "São Paulo (11 m)", (14, 14)),
         ("overlay_LZ1bvuAaXPM", "Boston (13 m)", (-62, 10)),
         ("overlay_vcaeVXQILcc", "Helsinki (8 m)", (6, 7)),
         ("overlay_kaQg4b_VtTo", "Durban (22 m)", (8, -6)),
@@ -237,7 +237,7 @@ def make_world_map(out_dir: Path) -> None:
             xy=(r["lon"], r["lat"]),
             xytext=offset,
             textcoords="offset points",
-            fontsize=6.8,
+            fontsize=6.5,
             color=COL_DARK,
             bbox={"boxstyle": "round,pad=0.16", "fc": "white", "ec": "#CBD5E1", "alpha": 0.90, "lw": 0.45},
             arrowprops={"arrowstyle": "-", "color": "#64748B", "lw": 0.55},
@@ -245,7 +245,7 @@ def make_world_map(out_dir: Path) -> None:
         )
 
     handles = [
-        Line2D([0], [0], marker="o", color="w", markerfacecolor=COL_GREEN, markersize=6, label="<= 50 m (52/86)"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=COL_GREEN, markersize=6, label="≤ 50 m (52/86)"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor=COL_BLUE, markersize=6, label="50 to 200 m (26/86)"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor=COL_ORANGE, markersize=6, label="> 200 m (8/86)"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor=COL_GRAY, markersize=5.5, label="test1–test6 (N=46)"),
@@ -277,24 +277,24 @@ def make_error_cdfs(out_dir: Path) -> None:
     md4_66 = np.sort([r["err"] for r in all86 if r["split"] != "test8"])
     cen_86 = np.sort([r["centroid"] for r in all86])
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.75), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.60), sharey=True)
     for ax, title, curves in [
         (
             axes[0],
             "Pooled Blind Unseen Cities (N = 40)",
             [
-                (blind_md, "Frozen Metro-Dense (62.5% <= 200 m)", COL_BLUE, "-", 2.0),
-                (blind_ord, "Ordinary Baseline (12.5% <= 200 m)", COL_ORANGE, "--", 1.5),
-                (blind_cen, "City Centroid (0.0% <= 200 m)", COL_GRAY, ":", 1.3),
+                (blind_md, "Frozen Metro-Dense (62.5% ≤ 200 m)", COL_BLUE, "-", 2.0),
+                (blind_ord, "Ordinary Baseline (12.5% ≤ 200 m)", COL_ORANGE, "--", 1.5),
+                (blind_cen, "City Centroid (0.0% ≤ 200 m)", COL_GRAY, ":", 1.3),
             ],
         ),
         (
             axes[1],
             "Worldwide Benchmark (test1–test8, N = 86)",
             [
-                (md4_66, "Metro-Dense v4, test1–7 (98.5% <= 200 m)", COL_GREEN, "--", 1.6),
-                (md4_86, "Metro-Dense v4, All 86 (90.7% <= 200 m)", COL_BLUE, "-", 2.0),
-                (cen_86, "City Centroid, All 86 (0.0% <= 200 m)", COL_GRAY, ":", 1.3),
+                (md4_66, "Metro-Dense v4, test1–7 (98.5% ≤ 200 m)", COL_GREEN, "--", 1.6),
+                (md4_86, "Metro-Dense v4, All 86 (90.7% ≤ 200 m)", COL_BLUE, "-", 2.0),
+                (cen_86, "City Centroid, All 86 (0.0% ≤ 200 m)", COL_GRAY, ":", 1.3),
             ],
         ),
     ]:
@@ -333,12 +333,12 @@ def _compute_roc(y_true: np.ndarray, scores: np.ndarray) -> tuple[np.ndarray, np
 
 
 def make_selective_and_ablation(out_dir: Path) -> None:
-    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(7.1, 2.95), gridspec_kw={"width_ratios": [1.0, 1.35]})
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(7.1, 2.75), gridspec_kw={"width_ratios": [1.06, 1.30]})
 
     # Left panel: Real ROC curves for blind test7 (<= 1 km lock) and blind test8 (<= 200 m lock).
     for rname, thr_m, lbl_prefix, col, ls in [
-        ("mdv3_test7", 1000.0, "Blind test7 (<= 1 km)", COL_BLUE, "-"),
-        ("mdv4_test8", 200.0, "Blind test8 (<= 200 m)", COL_ORANGE, "--"),
+        ("mdv3_test7", 1000.0, "test7 (≤ 1 km)", COL_BLUE, "-"),
+        ("mdv4_test8", 200.0, "test8 (≤ 200 m)", COL_ORANGE, "--"),
     ]:
         s = _load_summary(rname)
         assert s is not None
@@ -352,7 +352,7 @@ def make_selective_and_ablation(out_dir: Path) -> None:
         sims_a = np.asarray(sims, dtype=np.float64)
         ys_a = np.asarray(ys, dtype=np.int32)
         fpr, tpr, auc = _compute_roc(ys_a, sims_a)
-        ax0.step(fpr, tpr, where="post", color=col, linestyle=ls, linewidth=1.8, label=f"{lbl_prefix}: AUROC={auc:.3f}")
+        ax0.step(fpr, tpr, where="post", color=col, linestyle=ls, linewidth=1.8, label=f"{lbl_prefix}: AUC={auc:.3f}")
         # Mark pre-registered tau = 0.162 operating point.
         pred_pos = sims_a >= 0.162
         tpr_tau = float(np.sum(pred_pos & (ys_a == 1))) / max(1, int(np.sum(ys_a == 1)))
@@ -360,15 +360,24 @@ def make_selective_and_ablation(out_dir: Path) -> None:
         ax0.scatter([fpr_tau], [tpr_tau], color=col, s=42, edgecolors="white", zorder=5)
 
     ax0.plot([0, 1], [0, 1], color=COL_GRAY, linestyle=":", linewidth=1.0)
-    ax0.annotate("tau = 0.162", xy=(0.0, 1.0), xytext=(14, -14), textcoords="offset points", fontsize=7.2, color=COL_BLUE,
-                 arrowprops={"arrowstyle": "->", "color": COL_BLUE, "lw": 0.6})
-    ax0.set_xlim(-0.03, 1.03)
-    ax0.set_ylim(-0.03, 1.05)
+    ax0.annotate(
+        "τ = 0.162",
+        xy=(0.0, 1.0),
+        xytext=(18, -28),
+        textcoords="offset points",
+        fontsize=7.0,
+        color=COL_BLUE,
+        bbox={"boxstyle": "round,pad=0.14", "fc": "white", "ec": "none", "alpha": 0.88},
+        arrowprops={"arrowstyle": "->", "color": COL_BLUE, "lw": 0.65},
+        zorder=6,
+    )
+    ax0.set_xlim(-0.04, 1.03)
+    ax0.set_ylim(-0.04, 1.05)
     ax0.set_xlabel("False Positive Rate")
     ax0.set_ylabel("True Positive Rate")
     ax0.set_title("(a) Zero-Shot Selective Calibration")
     ax0.grid(True, linestyle=":", alpha=0.6)
-    ax0.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CBD5E1")
+    ax0.legend(loc="lower right", fontsize=6.7, frameon=True, facecolor="white", framealpha=0.94, edgecolor="#CBD5E1")
 
     # Right panel: Exact 10-module leave-one-out ablation (N = 66, docs/ablation_mdv3_all66_2026-12.md).
     modules = [
@@ -392,7 +401,7 @@ def make_selective_and_ablation(out_dir: Path) -> None:
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(labels)
     ax1.set_xlim(0, 23.5)
-    ax1.set_xlabel("Net Clips <= 200 m Gained (N = 66, 0 Losses)")
+    ax1.set_xlabel("Net Clips ≤ 200 m Gained (N = 66, 0 Losses)")
     ax1.set_title("(b) Leave-One-Out Module Ablation")
     ax1.grid(True, axis="x", linestyle=":", alpha=0.6)
 
@@ -402,7 +411,7 @@ def make_selective_and_ablation(out_dir: Path) -> None:
 
 
 def make_component_and_loopmap(out_dir: Path) -> None:
-    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(7.1, 2.9), gridspec_kw={"width_ratios": [1.15, 1.0]})
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(7.1, 2.72), gridspec_kw={"width_ratios": [1.12, 1.02]})
 
     # Left panel: mdv4 baseline vs post-blind mdv6 ICLR 2027 stack on key test8 misses + Bangkok.
     s_md4_8 = _load_summary("mdv4_test8")
@@ -426,7 +435,7 @@ def make_component_and_loopmap(out_dir: Path) -> None:
             base_v.append(_clip_metric(sb, cid, "answer"))
             new_v.append(_clip_metric(sn, cid, "answer"))
     if s_md6_bkk and "overlay_lc2YfKXCUv8" in (s_md6_bkk.get("clips") or {}):
-        names.append("Bangkok*")
+        names.append("Bangkok")
         base_v.append(15151.9)
         new_v.append(_clip_metric(s_md6_bkk, "overlay_lc2YfKXCUv8", "answer"))
 
@@ -472,13 +481,462 @@ def make_component_and_loopmap(out_dir: Path) -> None:
             ax1.text(pv + 3.0, yi, txt, va="center", ha="left", fontsize=6.8, color=COL_DARK)
     ax1.set_yticks(y2)
     ax1.set_yticklabels(v_labels)
-    ax1.set_xlim(-82.0, 200.0)
+    ax1.set_xlim(-104.0, 220.0)
     ax1.set_xlabel("LoopMap vs. ORB Trajectory RMS Change (%)")
     ax1.set_title("(b) LoopMap vs. ORB Regime Split")
     ax1.grid(True, axis="x", linestyle=":", alpha=0.6)
 
     fig.tight_layout()
     fig.savefig(out_dir / "fig_component_ablation.pdf")
+    plt.close(fig)
+
+
+def make_architecture_diagram(out_dir: Path) -> None:
+    """Vector pipeline architecture diagram for Metro-Dense v4/v6 and the 8-task registry."""
+    fig, ax = plt.subplots(figsize=(7.16, 2.65))
+    ax.set_xlim(0.0, 100.0)
+    ax.set_ylim(0.0, 42.0)
+    ax.axis("off")
+
+    def draw_box(
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        title: str,
+        lines: list[str],
+        *,
+        fc: str,
+        ec: str,
+        title_color: str = COL_DARK,
+        lw: float = 1.0,
+        ls: str = "-",
+    ) -> None:
+        patch = FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle="round,pad=0.32,rounding_size=1.0",
+            facecolor=fc,
+            edgecolor=ec,
+            linewidth=lw,
+            linestyle=ls,
+            zorder=2,
+        )
+        ax.add_patch(patch)
+        ax.text(
+            x + w / 2.0,
+            y + h - 1.7,
+            title,
+            ha="center",
+            va="top",
+            fontsize=6.5,
+            fontweight="bold",
+            color=title_color,
+            zorder=3,
+        )
+        if lines:
+            body = "\n".join(lines)
+            ax.text(
+                x + w / 2.0,
+                y + (h - 3.6) / 2.0,
+                body,
+                ha="center",
+                va="center",
+                fontsize=6.1,
+                color=COL_DARK,
+                linespacing=1.28,
+                zorder=3,
+            )
+
+    def draw_arrow(
+        p0: tuple[float, float],
+        p1: tuple[float, float],
+        *,
+        color: str = COL_DARK,
+        label: str | None = None,
+        label_offset: tuple[float, float] = (0.0, 1.3),
+        rad: float = 0.0,
+    ) -> None:
+        arr = FancyArrowPatch(
+            p0,
+            p1,
+            arrowstyle="-|>,head_length=3.8,head_width=2.2",
+            connectionstyle=f"arc3,rad={rad}",
+            color=color,
+            linewidth=0.95,
+            zorder=4,
+        )
+        ax.add_patch(arr)
+        if label:
+            mx = (p0[0] + p1[0]) / 2.0 + label_offset[0]
+            my = (p0[1] + p1[1]) / 2.0 + label_offset[1]
+            ax.text(mx, my, label, ha="center", va="center", fontsize=6.0, fontweight="bold", color=color, zorder=5)
+
+    # Column 1: Zero-leakage inputs
+    draw_box(
+        0.6,
+        13.5,
+        15.2,
+        21.5,
+        "Zero-Leakage Input",
+        ["Monocular RGB", "City Name C", "Upload Title / Desc", "GPS HUD Stripped", "(No GT / No EXIF)"],
+        fc="#F1F5F9",
+        ec="#475569",
+    )
+
+    # Column 2 Top: Multi-Cue Seeding
+    draw_box(
+        18.2,
+        26.5,
+        17.6,
+        13.2,
+        "Multi-Cue Seeding",
+        ["Suburb Seeds (≤60 km)", "RapidOCR / Sharp OCR", "Photon → Nominatim"],
+        fc="#E0F2FE",
+        ec=COL_BLUE,
+        title_color=COL_BLUE,
+    )
+
+    # Column 2 Bottom: Pass-1 Metro Pyramid
+    draw_box(
+        18.2,
+        10.5,
+        17.6,
+        13.2,
+        "Pass-1 Metro Pyramid",
+        ["20 km Pool (500→25 m)", "24k Budget, Multi-Prov.", "(Mapillary+Panoramax+KV)"],
+        fc="#E0F2FE",
+        ec=COL_BLUE,
+        title_color=COL_BLUE,
+    )
+
+    # Column 3: Pass-2 Multi-Hypothesis Corridor
+    draw_box(
+        38.3,
+        11.6,
+        18.0,
+        26.2,
+        "Pass-2 Corridor Lock",
+        [
+            "Horizon + Road Crops",
+            "MegaLoc / megaloc_ttd",
+            "Tiled GPU Viterbi + DAG",
+            "5-Frame Burst + Frontier",
+            "UniPS+MoRSe / SafeVPR",
+            "Moving-Frame Weights",
+        ],
+        fc="#DBEAFE",
+        ec=COL_BLUE,
+        title_color="#075985",
+    )
+
+    # Column 4: Confidence Gate
+    draw_box(
+        59.0,
+        19.6,
+        10.8,
+        11.4,
+        "Lock Gate",
+        ["cos ≥ 0.162", "& Moving Span"],
+        fc="#FEF3C7",
+        ec=COL_YELLOW,
+        title_color="#92400E",
+    )
+
+    # Column 5 Top: Canyon Clamp
+    draw_box(
+        73.0,
+        28.2,
+        14.4,
+        11.2,
+        "Canyon Clamp",
+        ["Displaced-Frame", "Boundary Trim"],
+        fc="#DCFCE7",
+        ec=COL_GREEN,
+        title_color="#065F46",
+    )
+
+    # Column 5 Bottom: Symbolic-VO + GeoSem-BEV Fallback
+    draw_box(
+        73.0,
+        10.5,
+        14.4,
+        15.0,
+        "Symbolic-VO / BEV",
+        ["OSRM Sign Spine", "Street+POI Walk", "Title / Extrap.", "GeoSem-BEV*"],
+        fc="#FFEDD5",
+        ec=COL_ORANGE,
+        title_color="#9A3412",
+    )
+
+    # Column 6: Output
+    draw_box(
+        90.0,
+        18.2,
+        9.4,
+        14.2,
+        "Output",
+        ["WGS-84", "Polyline", "Streets", "Conf."],
+        fc="#F3E8FF",
+        ec=COL_PURPLE,
+        title_color="#6B21A8",
+    )
+
+    # Bottom Swappable Registry Strip
+    draw_box(
+        0.6,
+        1.2,
+        98.8,
+        6.2,
+        "Swappable 8-Task Component Registry (--component TASK=BACKEND)",
+        ["ocr  |  trajectory (orb / loopmap / da3)  |  vpr_backbone  |  ref_provider  |  sequence_decoder  |  plate_reader  |  geocoder  |  zero_ref_fallback"],
+        fc="#F8FAFC",
+        ec="#94A3B8",
+        title_color="#334155",
+        lw=0.85,
+        ls="--",
+    )
+
+    # Connecting arrows
+    draw_arrow((16.1, 28.5), (18.0, 32.5), color=COL_DARK)
+    draw_arrow((16.1, 20.5), (18.0, 17.5), color=COL_DARK)
+    draw_arrow((27.0, 26.2), (27.0, 24.0), color=COL_BLUE)
+    draw_arrow((36.1, 32.5), (38.0, 29.0), color=COL_BLUE)
+    draw_arrow((36.1, 17.5), (38.0, 21.5), color=COL_BLUE)
+    draw_arrow((56.6, 25.3), (58.7, 25.3), color=COL_DARK)
+    draw_arrow((70.1, 28.2), (72.7, 33.2), color=COL_GREEN, label="Yes", label_offset=(-0.8, 1.9))
+    draw_arrow((70.1, 22.0), (72.7, 18.2), color=COL_ORANGE, label="No", label_offset=(-0.8, -1.9))
+    draw_arrow((87.7, 33.5), (89.8, 28.5), color=COL_GREEN)
+    draw_arrow((87.7, 18.0), (89.8, 22.5), color=COL_ORANGE)
+
+    fig.savefig(out_dir / "fig_architecture.pdf")
+    plt.close(fig)
+
+
+def _load_gt_latlon(cid: str) -> np.ndarray:
+    p = REPO_ROOT / "ground_truth" / f"{cid}.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return np.array([[float(w["lat"]), float(w["lon"])] for w in d["waypoints"]], dtype=np.float64)
+
+
+def _load_pred_latlon(run_name: str, cid: str) -> np.ndarray | None:
+    run_dir = REPO_ROOT / "output" / "benchmark_runs" / run_name / cid
+    if not run_dir.is_dir():
+        return None
+    for p in run_dir.rglob("result.json"):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            pts = (d.get("answer") or {}).get("route_latlon") or []
+            if pts:
+                return np.asarray(pts, dtype=np.float64)
+        except Exception:
+            continue
+    return None
+
+
+def _latlon_to_merc(latlon: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    lat = np.clip(latlon[:, 0], -85.0, 85.0)
+    lon = latlon[:, 1]
+    r = 6378137.0
+    x = np.radians(lon) * r
+    y = np.log(np.tan(np.pi / 4.0 + np.radians(lat) / 2.0)) * r
+    return x, y
+
+
+def make_qualitative_routes(out_dir: Path) -> None:
+    """Three-panel qualitative predicted-vs-GT route comparison on archived runs."""
+    try:
+        import contextily as cx
+    except Exception:
+        cx = None
+
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.48))
+
+    panels = [
+        {
+            "title": "(a) São Paulo (test7 Blind)",
+            "cid": "overlay_4jV1vZLJpNM",
+            "base_run": "ord_test7",
+            "base_label": "Ord (6,852 m)",
+            "new_run": "mdv3_test7",
+            "new_label": "MDv3 (11.0 m)",
+            "note": "Nominatim prior:\n2,475 km N in Pará",
+            "centroid": None,
+            "zoom_inset": True,
+        },
+        {
+            "title": "(b) Lisbon (test8 Post-Blind)",
+            "cid": "overlay_duiar44g2Sk",
+            "base_run": "mdv4_test8",
+            "base_label": "MDv4 (7,701 m)",
+            "new_run": "mdv6_test8_full",
+            "new_label": "MDv6 (193 m)",
+            "note": "Parked-lock escape\nvia UniPS+MoRSe",
+            "centroid": None,
+            "zoom_inset": True,
+        },
+        {
+            "title": "(c) Bangkok (test6 Zero-Ref)",
+            "cid": "overlay_lc2YfKXCUv8",
+            "base_run": "mdv3_test6",
+            "base_label": "MDv3 (15,152 m)",
+            "new_run": "mdv6_iclr_bangkok",
+            "new_label": "GeoSem-BEV (5,183 m)",
+            "note": "0 street-view refs\nwithin 1.5 km",
+            "centroid": (13.7525, 100.4935),
+            "zoom_inset": False,
+        },
+    ]
+
+    for ax, spec in zip(axes, panels):
+        gt = _load_gt_latlon(spec["cid"])
+        pb = _load_pred_latlon(spec["base_run"], spec["cid"])
+        pn = _load_pred_latlon(spec["new_run"], spec["cid"])
+
+        gx, gy = _latlon_to_merc(gt)
+        all_x = [gx]
+        all_y = [gy]
+        bx = by = nx = ny = None
+        if pb is not None:
+            bx, by = _latlon_to_merc(pb)
+            all_x.append(bx)
+            all_y.append(by)
+        if pn is not None:
+            nx, ny = _latlon_to_merc(pn)
+            all_x.append(nx)
+            all_y.append(ny)
+        cx_m = cy_m = None
+        if spec["centroid"] is not None:
+            c_arr = np.array([[spec["centroid"][0], spec["centroid"][1]]], dtype=np.float64)
+            cx_m, cy_m = _latlon_to_merc(c_arr)
+            all_x.append(cx_m)
+            all_y.append(cy_m)
+
+        cat_x = np.concatenate(all_x)
+        cat_y = np.concatenate(all_y)
+        mid_x = 0.5 * (float(cat_x.min()) + float(cat_x.max()))
+        mid_y = 0.5 * (float(cat_y.min()) + float(cat_y.max()))
+        half = 0.62 * max(float(cat_x.max() - cat_x.min()), float(cat_y.max() - cat_y.min()), 1800.0)
+        ax.set_xlim(mid_x - half, mid_x + half)
+        ax.set_ylim(mid_y - half, mid_y + half)
+        ax.set_aspect("equal", adjustable="box")
+
+        # Subtle tokenless Esri WorldGrayCanvas basemap; clean metric grid fallback offline.
+        if cx is not None:
+            try:
+                cx.add_basemap(
+                    ax,
+                    crs="EPSG:3857",
+                    source=cx.providers.Esri.WorldGrayCanvas,
+                    alpha=0.78,
+                    attribution=False,
+                    zoom_adjust=-1,
+                )
+            except Exception:
+                ax.set_facecolor("#F8FAFC")
+                ax.grid(True, linestyle=":", alpha=0.55)
+        else:
+            ax.set_facecolor("#F8FAFC")
+            ax.grid(True, linestyle=":", alpha=0.55)
+
+        if bx is not None and by is not None:
+            ax.plot(bx, by, color=COL_ORANGE, linewidth=2.2, linestyle="--", alpha=0.95, label=spec["base_label"], zorder=3)
+            ax.scatter([bx[0]], [by[0]], color=COL_ORANGE, s=20, marker="x", linewidths=1.4, zorder=4)
+        if cx_m is not None and cy_m is not None:
+            ax.scatter(cx_m, cy_m, color=COL_GRAY, s=36, marker="^", edgecolors="white", linewidths=0.5, label="Centroid (9,181 m)", zorder=4)
+        ax.plot(gx, gy, color=COL_DARK, linewidth=2.8, label="Ground Truth", zorder=5)
+        if nx is not None and ny is not None:
+            ax.plot(nx, ny, color=COL_BLUE, linewidth=1.9, label=spec["new_label"], zorder=6)
+            ax.scatter([nx[0]], [ny[0]], color=COL_GREEN, s=24, edgecolors="white", linewidths=0.5, zorder=7)
+            if not spec["zoom_inset"]:
+                # Visual error connectors on zero-ref Bangkok panel.
+                g_mid = (float(gx.mean()), float(gy.mean()))
+                n_mid = (float(nx.mean()), float(ny.mean()))
+                ax.plot([g_mid[0], n_mid[0]], [g_mid[1], n_mid[1]], color=COL_BLUE, linestyle=":", linewidth=1.1, alpha=0.85, zorder=4)
+                if bx is not None and by is not None:
+                    b_mid = (float(bx.mean()), float(by.mean()))
+                    ax.plot([g_mid[0], b_mid[0]], [g_mid[1], b_mid[1]], color=COL_ORANGE, linestyle=":", linewidth=1.0, alpha=0.75, zorder=3)
+
+        # Metric scale bar in bottom-left corner.
+        scale_m = 2000.0 if half < 7500.0 else 5000.0
+        cos_lat = float(np.cos(np.radians(float(gt[:, 0].mean()))))
+        bar_merc = scale_m / max(cos_lat, 0.2)
+        sb_x0 = mid_x - half + 0.06 * (2.0 * half)
+        sb_y0 = mid_y - half + 0.07 * (2.0 * half)
+        ax.plot([sb_x0, sb_x0 + bar_merc], [sb_y0, sb_y0], color=COL_DARK, linewidth=2.0, zorder=8)
+        ax.text(
+            sb_x0 + bar_merc / 2.0,
+            sb_y0 + 0.03 * (2.0 * half),
+            f"{int(scale_m // 1000)} km",
+            ha="center",
+            va="bottom",
+            fontsize=6.3,
+            fontweight="bold",
+            color=COL_DARK,
+            bbox={"boxstyle": "round,pad=0.12", "facecolor": "white", "alpha": 0.82, "edgecolor": "none"},
+            zorder=8,
+        )
+
+        # Optional zoomed inset on the GT + recovered track for sub-200 m locks.
+        if spec["zoom_inset"] and nx is not None and ny is not None:
+            ins = ax.inset_axes([0.55, 0.44, 0.42, 0.42])
+            ix_all = np.concatenate([gx, nx])
+            iy_all = np.concatenate([gy, ny])
+            imx = 0.5 * (float(ix_all.min()) + float(ix_all.max()))
+            imy = 0.5 * (float(iy_all.min()) + float(iy_all.max()))
+            ih = 0.65 * max(float(ix_all.max() - ix_all.min()), float(iy_all.max() - iy_all.min()), 600.0)
+            ins.set_xlim(imx - ih, imx + ih)
+            ins.set_ylim(imy - ih, imy + ih)
+            ins.set_facecolor("#FFFFFF")
+            ins.plot(gx, gy, color=COL_DARK, linewidth=2.0, zorder=4)
+            ins.plot(nx, ny, color=COL_BLUE, linewidth=1.3, zorder=5)
+            ins.set_xticks([])
+            ins.set_yticks([])
+            for sp in ins.spines.values():
+                sp.set_edgecolor(COL_BLUE)
+                sp.set_linewidth(0.8)
+            ins.text(
+                0.5,
+                0.05,
+                "GT + Lock Zoom",
+                transform=ins.transAxes,
+                ha="center",
+                va="bottom",
+                fontsize=5.4,
+                color=COL_BLUE,
+                fontweight="bold",
+            )
+
+        ax.text(
+            0.03,
+            0.96,
+            spec["note"],
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=5.9,
+            color=COL_DARK,
+            bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "alpha": 0.90, "edgecolor": "#CBD5E1", "linewidth": 0.5},
+            zorder=9,
+        )
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title(spec["title"], fontsize=8.4)
+        ax.legend(
+            loc="lower right",
+            fontsize=5.8,
+            frameon=True,
+            facecolor="white",
+            framealpha=0.92,
+            edgecolor="#CBD5E1",
+            handlelength=1.4,
+            borderpad=0.28,
+            labelspacing=0.22,
+        )
+
+    fig.tight_layout(w_pad=0.6)
+    fig.savefig(out_dir / "fig_qualitative_routes.pdf", dpi=180)
     plt.close(fig)
 
 
@@ -501,11 +959,13 @@ def main(argv: list[str] | None = None) -> int:
     REPO_ROOT = args.repo_root.resolve()
     args.out_dir.mkdir(parents=True, exist_ok=True)
     _setup_style()
+    make_architecture_diagram(args.out_dir)
     make_world_map(args.out_dir)
     make_error_cdfs(args.out_dir)
     make_selective_and_ablation(args.out_dir)
     make_component_and_loopmap(args.out_dir)
-    print(f"[paper-figures] wrote 4 vector PDFs to {args.out_dir}")
+    make_qualitative_routes(args.out_dir)
+    print(f"[paper-figures] wrote 6 vector PDFs to {args.out_dir}")
     return 0
 
 
