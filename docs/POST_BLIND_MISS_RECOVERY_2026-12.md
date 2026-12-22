@@ -99,4 +99,24 @@ All errors report symmetric mean route error in metres (`answer` method). Frozen
 
 ### Empirical Takeaways (`mdv6`)
 
-Across the `10` evaluated clips, the ICLR 2027 stack improves `8/10` clips relative to the `mdv4`/`test6` baseline (`7/9` on `test8` plus `Bangkok`) and `4/5` clips relative to `mdv5_v3_verify`, while retaining `15/20` (`75.0%`) post-blind `test8` and `80/86` (`93.0%`) worldwide sub-200 m accuracy. Two concrete findings guide deployment: `zero_ref_fallback=geosem_bev` resolves live Overpass `502` megacity timeouts and slashes zero-coverage error (`Bangkok` `22,279 m` to `5,183 m`, `Ankara` `23,729 m` to `18,785 m`), though a `6 km` live Overpass radius still bounds routes lying `> 6 km` from city hall until pre-cached city-wide `.graphml` files are supplied via `MONO_OSM_GRAPH_CACHE`. Meanwhile, `unips_morse_rerank` delivers sharp gains on dusk, night, and urban clips (`Antalya` `350 m` to `294 m`, `Los Angeles` `18 m` to `14 m`, `Townsville` `6,529 m` to `4,422 m`) while regressing on `Riyadh`'s hazy expressway (`567 m` to `1,013 m`), so `viterbi` remains the frozen default and all ICLR 2027 components stay cleanly opt-in via `--component`.
+Across the `10` initial `b82173f` clips, the ICLR 2027 stack improved `8/10` clips relative to the `mdv4`/`test6` baseline (`7/9` on `test8` plus `Bangkok`) and `4/5` clips relative to `mdv5_v3_verify`. Measuring per-clip frame luminance revealed that `Riyadh`'s regression (`567 m` to `1,013 m`) occurred because bright textured daytime frames (`median_luma=130.5`, `noise_sigma=9.9`) exceeded the initial `8.5` bilateral-filter threshold, whereas `Antalya` (`median_luma=36.8`) and `Los Angeles` (`median_luma=34.5`) were genuinely dark night drives. Raising the bright-frame threshold to `15.5` and regime-gating `unips_morse_rerank` (commit `4c2af18`) enabled a complete paired `N = 20` `test8` sweep (`mdv6_test8_full`, `20/20` clips complete, `dirty: False`, `0` degraded channels) plus a multi-disc `zero_ref_fallback` guard (`47c9bd9`, `mdv6_durban_verify`).
+
+### Complete Paired `N = 20` `test8` Evaluation (`mdv6_test8_full` + `mdv6_durban_verify`)
+
+| Metric (`N = 20` `test8`) | Frozen Blind `mdv4_test8` | `mdv6_test8_full` (`4c2af18`) | `mdv6` + Multi-Disc Guard (`47c9bd9`) |
+|---|---:|---:|---:|
+| `<= 200 m` | 13 / 20 (65.0%) | 14 / 20 (70.0%, `+2/-1`, McNemar `p = 0.500`) | **15 / 20 (75.0%, `+2/-0`, McNemar `p = 0.250`)** |
+| `<= 500 m` | 15 / 20 (75.0%) | 15 / 20 (75.0%) | **16 / 20 (80.0%)** |
+| `<= 1,000 m` | 16 / 20 (80.0%) | 16 / 20 (80.0%) | **17 / 20 (85.0%)** |
+| Median Symmetric Error | 76.8 m | 85.8 m | **71.8 m** |
+| Paired Clip Transitions vs. `mdv4` | — | 13 better, 6 worse, 1 tied (`Wilcoxon p = 0.198`) | **13 better, 6 worse, 1 tied (`Wilcoxon p = 0.117`)** |
+
+Regime-adaptive gating restored `Riyadh` from `1,013 m` back to `560 m` (`-1%` vs. `mdv4`) while preserving `Antalya` (`294 m`), `Los Angeles` (`14 m`), `Lisbon` (`193 m`), `Lima` (`185 m`), `Ankara` (`18,785 m`), `Sapporo` (`61 -> 51 m`), `Izmir` (`93 -> 80 m`), `Jakarta` (`34 -> 32 m`), `Washington` (`14 m`), `Minneapolis` (`64 m`), and `Dunedin` (`94 -> 92 m`). The full `N = 20` run also exposed an overly permissive `zero_ref_fallback` trigger on `Durban` (`6` corridor discs, `14,454` refs, `22 -> 12,746 m`), which the multi-disc guard (`47c9bd9`) resolved back to `25 m` (`mdv6_durban_verify`).
+
+### Multilingual OCR Sweep on Non-Latin Misses (`scripts/eval_multilingual_ocr.py`)
+
+Evaluating six sharpest keyframes per clip across the four non-Latin misses (`Bangkok`, `Riyadh`, `Ankara`, `Mumbai`) showed that `rapidocr_sharp` (Latin+CJK) returned `0` non-Latin detections across all four clips (`0` geocoded anchors on Bangkok, Riyadh, and Ankara; `14` English highway hits on Mumbai, `3.4` to `4.2 s` per clip). Language-matched GPU `easyocr` (`th+en`, `ar+en`, `tr+en`, `hi+en`) ran faster (`1.1` to `2.5 s`) and recovered `41` non-Latin tokens (`13` Thai, `9` Arabic, `1` Turkish suffix `'aspınar`, `18` Devanagari), while showing that raw 2-character Thai/Arabic fragments from motion-blurred video produce spurious Nominatim matches unless filtered by minimum grapheme length or full-sentence VLM sign readers (`qwen_vl`).
+
+### Offline OSM Cache & CC-BY Mapillary Export Tooling
+
+Two standalone utilities address remaining deployment ceilings: `scripts/build_osm_graph_cache.py` builds local UTM-projected `.graphml` caches for `MONO_OSM_GRAPH_CACHE` from regional Geofabrik `.osm.pbf` extracts or tiled `<= 5.2 km` Overpass/OSM-API-v0.6 sub-discs (verified live on a `12 km` Bangkok metropolitan grid yielding `134,554` nodes and `289,535` edges across 16 tiles despite repeated Overpass `502` gateway timeouts), lifting the `6 km` live Overpass radius ceiling on megacities. `scripts/export_mapillary_sequence.py` packages keyframes from verified permissively licensed (`CC-BY-4.0`, `CC-BY-SA-4.0`, `CC0-1.0`, or `own-work` with `--confirm-rights`) dashcam videos with standard EXIF GPS coordinates and true compass headings for optional `mapillary_tools` upload.

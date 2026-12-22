@@ -1,0 +1,41 @@
+venue: null
+disable:
+  - VEN*
+  - ACC001
+  - ACC005
+  - ACC006
+  - BIB009
+rules:
+  ABB004:
+    ignore:
+      - MIT
+      - ICLR
+      - GPS
+      - RGB
+      - GPU
+      - CPU
+      - API
+      - OSM
+      - PDF
+      - URL
+      - ORB
+      - CLAHE
+      - LAB
+      - UTM
+      - CUDA
+      - IEEE
+      - CVPR
+      - ICCV
+      - ICRA
+      - VGGT
+      - DINOv2
+      - Esri
+      - LiDAR
+      - EXIF
+      - JSON
+      - PBF
+      - NVIDIA
+      - RTX
+      - WGS
+      - BEV
+      - AI

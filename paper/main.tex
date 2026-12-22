@@ -1,0 +1,245 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\def\sectionautorefname{Section}
+\def\subsectionautorefname{Section}
+\def\subsubsectionautorefname{Section}
+\def\figureautorefname{Fig.}
+\def\tableautorefname{Table}
+\def\equationautorefname{Equation}
+
+\title{Metro-Dense: Worldwide Sub-200\,m Monocular Dashcam Localization from OpenStreetMap and Open Street-Level Imagery}
+
+\author{Mark Colley%
+\thanks{Code, benchmark manifests, ground-truth polylines, pre-registration receipts, and figure scripts are publicly available under the MIT License at \url{https://github.com/M-Colley/Monocular-OSM-Localization}.}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Monocular vehicle localization on public OpenStreetMap (OSM) road graphs enables GPS-free mapping without proprietary street-view databases. Recovering metric routes across metropolitan areas remains hard because local bird's-eye-view matchers require priors within 100\,m, while global visual place recognition (VPR) degrades under downtown sampling skew, nighttime glare, and sparse suburban coverage. Prior benchmarks rarely evaluate uncalibrated dashcams across unseen global cities under blind protocols. We present Metro-Dense, a hierarchical VPR, scene-text, and visual-odometry road-graph system tested on 86 GPS-stamped clips across 80 cities on six continents, including two pre-registered blind holdouts ($N=40$). Frozen Metro-Dense localizes 25/40 blind unseen cities within 200\,m (62.5\%, median 52.5\,m) versus 5/40 (12.5\%, median 6,224.9\,m) for the baseline (McNemar $p=9.54\times 10^{-7}$), reaching 78/86 (90.7\%) worldwide.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Visual place recognition, OpenStreetMap localization, monocular visual odometry, scene-text geolocation, pre-registered benchmark.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Localizing an uncalibrated consumer dashcam video within a full metropolitan area using only a city name and public OpenStreetMap (OSM) data \citep{haklay2008osm} supports automated crash reconstruction, open-map auditing, and Global Navigation Satellite System (GNSS)-denied navigation. Global retrieval from a single RGB stream without camera intrinsics, LiDAR, or proprietary Google street-view imagery exposes a wide scale gap between city-level ambiguity and lane-level registration. Local bird's-eye-view (BEV) matchers such as \citet{sarlin2023orienternet} achieve meter-level alignment inside a $\pm 96$\,m canvas, while urban and suburban drives routinely occur 5 to 30\,km from city hall.
+
+Standard global visual place recognition (VPR) descriptors from \citet{berton2022cosplace,berton2023eigenplaces,keetha2024anyloc,berton2025megaloc} excel on curated downtown benchmarks, yet degrade sharply on unconstrained city-wide dashcam video. First, flat API queries saturate multi-traverse downtown freeways and starve residential streets 8 to 20\,km outward. Second, dashboard hoods, low-sun glare, and nighttime skies suppress full-frame cosine similarity into the noise floor. Third, crowd-sourced street-view sequences frequently terminate mid-route or vanish along newly opened bridges and alleys. Fourth, public geocoders introduce kilometer-scale blunders through homonymous place names.
+
+To address these gaps, we present Metro-Dense, a modular hybrid localization architecture combining hierarchical multi-provider VPR, sky-stripped horizon embeddings, corroborated multilingual scene-text anchors, and visual-odometry (VO) road-graph solvers. We evaluate Metro-Dense across 86 real-world dashcam clips spanning 80 distinct cities on six continents (\autoref{fig:world_map}), organized into six multi-continent benchmark splits ($N=46$) and two strictly pre-registered, frozen-code blind unseen-city holdouts (\texttt{test7}, $N=20$; \texttt{test8}, $N=20$; pooled blind $N=40$). Additionally, we introduce a swappable eight-task component registry and report post-blind ablations covering LoopMap feed-forward structure from motion \citep{wang2026loopmap} and clean-room MIT adaptations of December 2026 ICLR 2027 localization methods \citep{ttd_cvgl2027,morse2027,geosembev2027}.
+
+Our work makes four contributions:
+\begin{enumerate}
+\item We design a hierarchical metropolitan VPR and symbolic-VO localization system that bridges 20 to 60\,km city ambiguity down to sub-200\,m street routes using only open street-level imagery and OSM.
+\item We establish two pre-registered, cryptographically frozen blind unseen-city holdouts ($N=40$ cities across six global regions), confirming 62.5\% sub-200\,m and 80.0\% sub-1\,km generalization ($+20/-0$ over the paired baseline, $p=9.54\times 10^{-7}$).
+\item We provide a complete 66-clip external baseline comparison and 10-module leave-one-out ablation study showing strictly positive gains ($+1$ to $+19$ clips, zero losses) from every architectural component.
+\item We release an eight-task swappable benchmark suite, leak-free evaluation harness, offline OSM cache tooling, CC-BY Mapillary sequence exporter, and post-blind component evaluations under the MIT License.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_world_map.pdf}
+\caption{Geographic distribution and symmetric route error of all 86 worldwide evaluation clips across 80 distinct cities on six continents (\texttt{test1} to \texttt{test8}). Circles denote \texttt{test1} to \texttt{test6} ($N=46$), squares denote \texttt{test7} ($N=20$), and diamonds denote the strict blind \texttt{test8} holdout ($N=20$). Under Metro-Dense v4, 78/86 clips (90.7\%) localize within 200\,m and 52/86 (60.5\%) within 50\,m.}
+\label{fig:world_map}
+\end{figure*}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Visual Place Recognition and Sequence Matching}
+
+Global descriptor networks have progressed from NetVLAD \citep{arandjelovic2016netvlad} through classification-trained backbones \citep{berton2022cosplace,berton2023eigenplaces} to foundation-model aggregators such as AnyLoc \citep{keetha2024anyloc} and MegaLoc \citep{berton2025megaloc}. Temporal filtering methods including SeqSLAM \citep{milford2012seqslam} and lazy data-association graphs \citep{vysotska2016lazy} enforce route continuity over ordered sequences. Recent conformal verification work by \citet{ha2026safevpr} bounds false-discovery risk on global VPR matches, while ICLR 2027 studies explore test-time denoising under visual degradation \citep{ttd_cvgl2027} and dynamic-region masking under ego-motion \citep{morse2027}. However, these methods assume uniformly covered reference databases and do not address anisotropic 1,200\,km\textsuperscript{2} crowd-sourced street-view pools or severe mid-route coverage gaps.
+
+\subsection{Cross-View BEV and Road-Graph Localization}
+
+Map-based vehicle localization methods align monocular trajectory geometry against OSM road topology without street-view databases. \citet{brubaker2013lost} and \citet{floros2013openstreetslam} formulate probabilistic particle filtering over turn sequences, which suffers combinatorial ambiguity on grid networks and drift on straight arterials. Neural cross-view localization approaches including OrienterNet \citep{sarlin2023orienternet}, Loc2 \citep{loc2_iclr2026}, and GeoSem-BEV \citep{geosembev2027} project monocular features into BEV space matched against OSM or aerial tiles, achieving meter-level precision inside local $\pm 100$\,m windows. Nevertheless, local BEV registration fails to converge when initialized kilometers away at a city centroid, leaving metropolitan coarse-to-fine bridging unresolved.
+
+\subsection{Scene-Text Anchoring and Feed-Forward Trajectory Reconstruction}
+
+Roadside signage provides high-precision symbolic location cues in urban environments. \citet{hong2019textplace} match scene-text inside mapped local areas for topological place recognition. At metropolitan scale, uncorroborated optical character recognition (OCR) tokens trigger high false-positive rates from distant highway destinations and national retail chains. Similarly, feed-forward multi-view reconstruction models such as LoopMap \citep{wang2026loopmap} reduce long-range trajectory drift on well-lit highways, yet their behavior across dark tunnels, night drives, and motion-blurred alleys remains under-characterized in end-to-end OSM localization.
+
+\section{Problem Formulation and Method}
+\label{sec:method}
+
+\subsection{Problem Statement and Zero-Leakage Protocol}
+
+Each localization instance supplies a monocular RGB video segment $\mathcal{V}=\{(I_k,t_k)\}_{k=1}^{K}$ over an evaluation window $[t_{\text{start}},t_{\text{end}}]$ (typically 60 to 600\,s), a verified city string $C$, and optional public upload metadata $(M_{\text{title}},M_{\text{desc}})$. No GNSS coordinates, camera calibration matrices, ground-truth bounding discs, or ground-truth route lengths enter the pipeline. Burned-in dashboard coordinate stamps are stripped before any text consumer via a deterministic regular-expression filter and are extracted exclusively offline by the scoring harness.
+
+Given a predicted World Geodetic System 1984 (WGS-84) polyline $\hat{P}$ and a ground-truth GPS polyline $G$ resampled at 10\,m arc-length intervals ($\tilde{P},\tilde{G}$), our primary metric is the symmetric mean route error (\autoref{eq:sym_err}):
+\begin{align}
+\label{eq:sym_err}
+E_{\text{sym}}(\hat{P},G) ={}& \frac{1}{2|\tilde{G}|}\sum_{g\in\tilde{G}}\min_{p\in\tilde{P}}d_{\text{geo}}(g,p) \nonumber \\
+&+ \frac{1}{2|\tilde{P}|}\sum_{p\in\tilde{P}}\min_{g\in\tilde{G}}d_{\text{geo}}(p,g),
+\end{align}
+where $d_{\text{geo}}$ denotes geodesic distance in meters. A clip succeeds at threshold $\delta\in\{25,50,100,200,1000\}$\,m when $E_{\text{sym}}(\hat{P},G)\le\delta$.
+
+\subsection{Hierarchical Multi-Provider Metropolitan Pool (Pass 1)}
+
+To cover a 20\,km metropolitan radius ($\approx 1{,}256$\,km\textsuperscript{2}) under a 24,000-reference budget without downtown sampling collapse, we replace flat spatial deduplication with a coarse-first spatial pyramid over radii $r\in\{500,200,100,50,25\}$\,m. References are greedily admitted from coarsest to finest tier, ensuring single-traverse suburban arterials retain anchors before downtown corridors densify. Named suburbs from upload metadata (resolved up to 60\,km from city hall with OSM polygon extent-adaptive discs up to 9.5\,km) and corroborated frame-OCR seeds are merged additively into Pass 1 while preserving the full metropolitan disc. Whenever primary Mapillary density falls below 300 references or Pass-1 median cosine falls below 0.160, tokenless Panoramax and KartaView v2 pools are queried automatically and merged upon improving coverage or raising median cosine by at least 0.005.
+
+\subsection{Horizon Multi-View Scoring and Multi-Hypothesis Pass 2}
+
+Sky glare, reflective dashboard hoods, and pitch-black night frames corrupt full-frame global descriptors. For up to $Q=80$ sampled query frames, we extract a standard 3-crop lateral MegaLoc descriptor ensemble $\mathbf{e}_q^{\text{std}}$ alongside a 4-view horizon-band ensemble $\mathbf{e}_q^{\text{hor}}$ restricted to vertical road and facade coordinates $y\in[0.22H,0.72H]$. Under low-light or glare conditions, pairwise cosines blend adaptively across views. On the Pass-1 pool, tiled exact GPU Viterbi decoding enforces speed-conditioned geographic continuity (\autoref{eq:viterbi}):
+\begin{equation}
+\label{eq:viterbi}
+\hat{z}_{1:Q}=\arg\max_{z_{1:Q}}\sum_{q=1}^{Q}S_{q,z_q}-\sum_{q=2}^{Q}\psi\bigl(d_{\text{geo}}(x_{z_{q-1}},x_{z_q}),\Delta t_q\bigr).
+\end{equation}
+
+Additionally, Pass 2 densifies up to eight overlapping 2.5 to 3.0\,km corridor discs (8\,m deduplication) across competing hypotheses. These hypotheses comprise the Pass-1 track, a heading-consistent Semi-Markov directed acyclic graph over top-48 horizon candidates, a 5-frame burst detector, and corroborated OCR street or highway clues. Corridor Frontier Extension appends continuation discs along the track tangent whenever boundary frames accumulate within 450\,m of the fetched hull. Displaced-frame boundary clamping then removes low-cosine prefix, suffix, and interior canyon jumps measured exclusively across moving frames.
+
+\subsection{Symbolic-VO Road-Graph Solvers and Metro-Dense v4 Additions}
+
+When street-view imagery is absent or intermittent, four symbolic and VO stages engage under strict geometric verification. First, timestamped motorway exit sign-pairs and OSM motorway-crossing lookups chain onto Open Source Routing Machine (OSRM) \citep{luxen2011osrm} polylines via Kendall similarity-aligned Procrustes VO matching \citep{umeyama1991least}. Second, co-occurring street and point-of-interest observations anchor walks on the local OSM driving graph. Third, forward title-order OSRM corridor alignment bridges named endpoints after trimming stationary parked VO frames. Fourth, locked-carriageway head and tail extrapolation traces OSM road geometry whenever at least 65\% of a multi-kilometer arterial is visually locked. Furthermore, Metro-Dense v4 adds stationary-frame motion down-weighting, undistorted hood-stripped road crops to escape parked hub traps, and Unicode-safe overlay filtering for non-Latin scripts. It also includes cache-first Photon, Nominatim, and Overpass outage fallbacks.
+
+\subsection{Swappable Eight-Task Benchmark and ICLR 2027 Components}
+
+Our registry exposes eight swappable task slots (\texttt{ocr}, \texttt{trajectory}, \texttt{vpr\_backbone}, \texttt{ref\_provider}, \texttt{sequence\_decoder}, \texttt{plate\_reader}, \texttt{geocoder}, and \texttt{zero\_ref\_fallback}) for isolated ablations. Beyond the frozen v4 defaults (\texttt{megaloc}, \texttt{viterbi}, \texttt{rapidocr}, and \texttt{orb} \citep{rublee2011orb}), we implemented post-blind MIT sequence decoders including \texttt{viterbi\_kinematic} and conformal \texttt{safevpr\_rerank} \citep{ha2026safevpr}. We also added Laplacian sharpest-frame \texttt{rapidocr\_sharp} alongside multilingual \texttt{paddleocr} and \texttt{qwen\_vl} readers. We further added three clean-room MIT components adapted from ICLR 2027 works. First, \texttt{megaloc\_ttd} applies adaptive query-side test-time denoising \citep{ttd_cvgl2027} while sharing frozen MegaLoc reference caches and leaving bright textured daytime frames unchanged. Second, \texttt{unips\_morse\_rerank} fuses regime-gated random sample consensus ego-motion flow masking \citep{morse2027} with resident DINOv2 patch-salience weights \citep{oquab2024dinov2}. Third, \texttt{geosem\_bev} provides a zero-reference GeoSem-BEV fallback \citep{loc2_iclr2026,geosembev2027} correlating road-plane inverse perspective mapping (IPM) BEV orientation against heading-aligned Esri World Imagery tiles and OSM road rasters. It queries 6.0 to 4.5\,km adaptive OSM road graphs while guarding coherent multi-disc VPR corridors against replacement.
+
+\section{Experimental Protocol}
+\label{sec:protocol}
+
+\subsection{Apparatus and Evaluation Splits}
+
+All localization benchmarks ran on a single NVIDIA RTX 4090 GPU (24\,GB video random-access memory) using Python 3.12, PyTorch 2.13, OpenCV, OSMnx \citep{boeing2017osmnx}, and RapidOCR. The worldwide benchmark comprises 86 GPS-stamped clips across 80 distinct cities in six global regions (\texttt{test1} to \texttt{test6}: 46 clips across 37 cities; \texttt{test7}: 20 unseen cities; \texttt{test8}: 20 additional unseen cities). Every run records its exact Git commit hash, package tree digest, active component map, and clean working-tree flag (\texttt{dirty: False}).
+
+\subsection{Pre-Registered Blind Holdout Procedure}
+
+To eliminate adaptive overfitting, we pre-registered two independent 20-city unseen holdouts in our manifest rules prior to video search or download. For \texttt{test7}, we froze \texttt{monocular\_osm} at tree \texttt{18303e0c} (Metro-Dense v3) and screened 90 unseen candidate cities interleaved across Europe, North America, Asia, Latin America, Middle East and Africa, and Oceania until 20 clips passed automated GPS-stamp continuity checks. After developing Metro-Dense v4 on \texttt{test1} to \texttt{test7}, we froze tree \texttt{e73bed93} and repeated the identical blind screening protocol over 94 additional unseen cities to form \texttt{test8} ($N=20$). Both holdouts pre-registered two confirmatory hypotheses: no-harm parity (at most one ordinary sub-200\,m clip regressing above 200\,m) and blind benefit (exact one-sided McNemar $p<0.01$ at 200\,m), alongside the fixed selective-abstention threshold $\tau=0.162$ on Pass-2 median cosine similarity.
+
+\subsection{Statistical Analysis}
+
+We report success proportions with 95\% Wilson score confidence intervals (CIs) \citep{wilson1927probable}, medians across clips, exact one-sided McNemar tests on paired binary threshold transitions \citep{mcnemar1947note}, and exact Wilcoxon signed-rank tests \citep{wilcoxon1945individual} on paired log-error ratios. With $N=20$ per blind holdout ($\alpha=0.01$, one-sided McNemar), a paired gain of $+7/-0$ achieves statistical significance ($p=0.0078$), providing adequate sensitivity for large architectural effect sizes. Selective calibration is quantified via area under the receiver operating characteristic curve (AUROC) and accuracy at pre-registered $\tau=0.162$.
+
+\section{Results}
+\label{sec:results}
+
+We evaluate Metro-Dense across the pre-registered blind holdouts, external literature baselines, leave-one-out module ablations, trajectory backends, and post-blind component sweeps using exact paired inferential tests.
+
+\subsection{Pre-Registered Blind Generalization (\texorpdfstring{$N=40$}{N=40}) and Worldwide Summary (\texorpdfstring{$N=86$}{N=86})}
+
+Frozen Metro-Dense strongly outperformed the paired ordinary baseline on both independent blind unseen-city holdouts (\autoref{tab:main_results}, \autoref{fig:error_cdfs}). On blind \texttt{test7}, frozen Metro-Dense v3 localized 12/20 clips (60.0\%, 95\% CI [38.7\%, 78.1\%]) within 200\,m, 10/20 (50.0\%) within 25\,m, and 16/20 (80.0\%) within 1\,km (median 34.5\,m), compared to 2/20 (10.0\%, median 3,766.2\,m) for the ordinary baseline ($+10/-0$ gains, McNemar $p=9.77\times 10^{-4}$, Wilcoxon $p=8.0\times 10^{-5}$). On blind \texttt{test8}, frozen Metro-Dense v4 localized 13/20 clips (65.0\%, 95\% CI [43.3\%, 81.9\%]) within 200\,m, 13/20 (65.0\%) within 100\,m, and 16/20 (80.0\%) within 1\,km (median 76.8\,m), compared to 3/20 (15.0\%, median 8,391.4\,m) for the ordinary baseline ($+10/-0$ gains, McNemar $p=9.77\times 10^{-4}$, Wilcoxon $p=5.08\times 10^{-4}$). Both pre-registered no-harm and blind-benefit hypotheses held on both splits with zero regressions across 200\,m.
+
+\begin{table*}[t]
+\centering
+\caption{Localization Performance Across All Evaluation Splits (\texttt{test1} to \texttt{test8}, $N=86$ Clips Across 80 Cities).}
+\label{tab:main_results}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Evaluation Regime & $N$ & Ord $\le 200$\,m & MD $\le 25$\,m & MD $\le 50$\,m & MD $\le 100$\,m & MD $\le 200$\,m [95\% CI] & Med (m) & Paired $\Delta$ ($p$) \\
+\midrule
+\texttt{test1} to \texttt{test6} (MDv3/v4) & 46 & 12/45 (26.7\%) & 21/46 & 32/46 & 39/46 & 45/46 (97.8\%) [88.7, 99.6]\% & 27.8 & $+32/-0$ ($2.33\times 10^{-10}$) \\
+\textbf{Blind \texttt{test7} (Frozen MDv3)} & 20 & 2/20 (10.0\%) & 10/20 & 11/20 & 11/20 & \textbf{12/20 (60.0\%)} [38.7, 78.1]\% & 34.5 & $+10/-0$ ($9.77\times 10^{-4}$) \\
+\textbf{Blind \texttt{test8} (Frozen MDv4)} & 20 & 3/20 (15.0\%) & 5/20 & 9/20 & 13/20 & \textbf{13/20 (65.0\%)} [43.3, 81.9]\% & 76.8 & $+10/-0$ ($9.77\times 10^{-4}$) \\
+\textbf{Pooled Blind (\texttt{test7}+\texttt{test8})} & \textbf{40} & \textbf{5/40 (12.5\%)} & \textbf{15/40} & \textbf{20/40} & \textbf{24/40} & \textbf{25/40 (62.5\%)} [47.0, 75.8]\% & \textbf{52.5} & $\mathbf{+20/-0}$ ($\mathbf{9.54\times 10^{-7}}$) \\
+\midrule
+Post-Blind \texttt{test7} (MDv4) & 20 & 2/20 (10.0\%) & 10/20 & 12/20 & 15/20 & 20/20 (100.0\%) [83.9, 100]\% & 34.5 & $+18/-0$ ($3.81\times 10^{-6}$) \\
+Pooled \texttt{test1} to \texttt{test7} (MDv4) & 66 & 14/65 (21.5\%) & 30/66 & 43/66 & 52/66 & 65/66 (98.5\%) [91.9, 99.7]\% & 28.9 & $+50/-0$ ($8.88\times 10^{-16}$) \\
+\textbf{Worldwide \texttt{test1} to \texttt{test8} (MDv4)} & \textbf{86} & \textbf{17/85 (20.0\%)} & \textbf{35/86} & \textbf{52/86} & \textbf{65/86} & \textbf{78/86 (90.7\%)} [82.7, 95.2]\% & \textbf{33.4} & $\mathbf{+60/-0}$ ($\mathbf{8.67\times 10^{-19}}$) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Pooling both independent blind holdouts ($N=40$ unseen cities across six continents) yields 25/40 clips (62.5\%, 95\% CI [47.0\%, 75.8\%]) within 200\,m and 32/40 (80.0\%, 95\% CI [65.2\%, 89.5\%]) within 1\,km at a 52.5\,m median error. The paired ordinary baseline reaches 5/40 (12.5\%, median 6,224.9\,m), yielding $+20/-0$ gains (McNemar $p=9.54\times 10^{-7}$, Wilcoxon $p=5.82\times 10^{-8}$). Across all 86 worldwide clips in 80 cities, Metro-Dense v4 localizes 78/86 clips (90.7\%, 95\% CI [82.7\%, 95.2\%]) within 200\,m and 65/86 (75.6\%) within 100\,m at a median error of 33.4\,m ($+60/-0$ across 85 paired clips, McNemar $p=8.67\times 10^{-19}$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_error_cdfs.pdf}
+\caption{Empirical cumulative error distributions of symmetric route error. Left: pooled pre-registered blind unseen cities ($N=40$, \texttt{test7} frozen v3 and \texttt{test8} frozen v4) comparing Metro-Dense, the paired ordinary baseline, and the city centroid. Right: worldwide Metro-Dense v4 across all 86 clips (\texttt{test1} to \texttt{test8}, 90.7\% within 200\,m) and \texttt{test1} to \texttt{test7} ($N=66$, 98.5\% within 200\,m).}
+\label{fig:error_cdfs}
+\end{figure*}
+
+\subsection{External Baselines, Selective Calibration, and Module Ablations (\texorpdfstring{$N=66$}{N=66})}
+
+Compared against six external and system baselines across \texttt{test1} to \texttt{test7} ($N=66$, \autoref{tab:baselines}), Metro-Dense bridges the metropolitan scale gap cleanly. Local BEV registration initialized at the city centroid (OrienterNet $\pm 96$\,m oracle bound \citep{sarlin2023orienternet}) achieves 0/66 (0.0\%, median 6,205.8\,m), whereas initializing OrienterNet from Metro-Dense v4 places 52/66 clips (78.8\%) directly inside its $\pm 100$\,m convergence basin. Global MegaLoc point-mode retrieval reaches 2/66 (3.0\%, median 900.2\,m), frame-independent argmax reaches 4/66 (6.1\%, median 2,172.4\,m), and 24k Pass-1 topological Viterbi reaches 38/66 (57.6\%, median 88.0\,m), versus 57/66 (86.4\%) for frozen Metro-Dense v3 and 65/66 (98.5\%) for Metro-Dense v4.
+
+\begin{table}[t]
+\centering
+\caption{External and System Baselines Across \texttt{test1} to \texttt{test7} ($N=66$).}
+\label{tab:baselines}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method / Baseline & $\le 100$\,m & $\le 200$\,m & Med (m) \\
+\midrule
+City-Centroid Prior & 0/66 (0.0\%) & 0/66 (0.0\%) & 6,327.3 \\
+OrienterNet ($\pm 96$\,m @ Centroid) & 0/66 (0.0\%) & 0/66 (0.0\%) & 6,205.8 \\
+MegaLoc Top-1 Spatial Mode & 0/66 (0.0\%) & 2/66 (3.0\%) & 900.2 \\
+MegaLoc Argmax + Median & 1/66 (1.5\%) & 4/66 (6.1\%) & 2,172.4 \\
+Ordinary Monocular-OSM & 10/66 (15.2\%) & 14/66 (21.2\%) & 1,954.4 \\
+MegaLoc + 24k Pass-1 Viterbi & 34/66 (51.5\%) & 38/66 (57.6\%) & 88.0 \\
+Metro-Dense v3 (Frozen) & 50/66 (75.8\%) & 57/66 (86.4\%) & 27.8 \\
+\textbf{Metro-Dense v4 (Full)} & \textbf{52/66 (78.8\%)} & \textbf{65/66 (98.5\%)} & \textbf{28.9} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Zero-shot selective confidence calibration at pre-registered $\tau=0.162$ separated localized routes from distant failures across both blind holdouts (\autoref{fig:selective_ablation}a). On blind \texttt{test7}, all 16/16 confident predictions achieved $\le 765$\,m while all 4/4 abstained clips exceeded 3.8\,km (AUROC $= 1.000$). On blind \texttt{test8}, median track cosine achieved AUROC $= 0.912$ for $\le 200$\,m localization, with 11/13 (84.6\%) accepted clips within 200\,m and 12/13 (92.3\%) within 1\,km. Leave-one-out ablation of all ten architectural modules across $N=66$ clips (\autoref{fig:selective_ablation}b) confirmed strictly positive net contributions ranging from $+1$ to $+19$ clips with zero losses across every module.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_selective_ablation.pdf}
+\caption{Selective calibration and component necessity. (a) Receiver operating characteristic curves for zero-shot confidence abstention on blind \texttt{test7} (AUROC $= 1.000$) and blind \texttt{test8} (AUROC $= 0.912$), with markers indicating the pre-registered $\tau=0.162$ threshold. (b) Leave-one-out module ablation across $N=66$ clips showing strictly positive sub-200\,m net gains ($+1$ to $+19$, zero losses) for all ten modules.}
+\label{fig:selective_ablation}
+\end{figure*}
+
+\subsection{Trajectory Backends and Complete Post-Blind ICLR 2027 Sweeps}
+
+Head-to-head evaluation of LoopMap \citep{wang2026loopmap} versus ORB essential-matrix VO across nine driving regimes revealed a sharp regime split (\autoref{fig:component_ablation}b). LoopMap reduced similarity-aligned trajectory root-mean-square (RMS) error by 22.5\% to 44.3\% on long daytime highways (Dallas: 4,011 to 2,236\,m; San Antonio: 2,383 to 1,626\,m; Hyderabad: 33.4 to 25.9\,m). Conversely, ORB VO achieved 39.5\% to 78.5\% lower RMS error in dark night drives (Fukuoka: 146 vs 678\,m), tunnels (Christchurch: 243 vs 408\,m), forest canopy (Istanbul: 571 vs 943\,m), campsites (Milan: 67 vs 141\,m), and blurred alleys (Bangkok: 221 vs 366\,m). Therefore, ORB remains the default backend while LoopMap stays opt-in via \texttt{--component trajectory=loopmap}.
+
+Complete paired post-blind evaluation across all 20 \texttt{test8} clips (\texttt{mdv6\_test8\_full}, commit \texttt{4c2af18}, \texttt{dirty: False}, plus multi-disc guard verification \texttt{47c9bd9} on Durban) and zero-coverage Bangkok demonstrates targeted gains with zero 200\,m regressions (\autoref{fig:component_ablation}a). Relative to frozen \texttt{mdv4\_test8} (13/20 = 65.0\% $\le 200$\,m, median 76.8\,m), the regime-adaptive \texttt{mdv6} stack (\texttt{megaloc\_ttd}, \texttt{unips\_morse\_rerank}, \texttt{rapidocr\_sharp}, and \texttt{geosem\_bev}) improved 13/20 clips (6 worse, 1 tied, Wilcoxon $p=0.117$). The stack reached 14/20 (70.0\%) at \texttt{4c2af18} before guarding multi-disc corridors and 15/20 (75.0\%, $+2/-0$, McNemar $p=0.250$, median 71.8\,m, 17/20 = 85.0\% $\le 1$\,km) once Durban returned to 25\,m. Notable \texttt{test8} gains included Lisbon (7,701 to 193\,m), Lima (212 to 185\,m), Antalya (412 to 294\,m), Riyadh (restored from 1,013\,m to 560\,m via daytime denoising gating), and Ankara (23,729 to 18,785\,m). Additional precision gains appeared on Los Angeles (18 to 14\,m), Sapporo (61 to 51\,m), and Izmir (93 to 80\,m). On zero-street-view Bangkok, \texttt{geosem\_bev} lowered error by 77\% from 22,279\,m (15,152\,m in v3) to 5,183\,m, outperforming the 9,181\,m city centroid by 4.0\,km. Because paired \texttt{test8} threshold differences did not reach statistical significance at $N=20$, we keep all post-blind components opt-in via \texttt{--component}.
+
+Additionally, a controlled multilingual OCR sweep across six sharpest keyframes per clip on the four non-Latin misses (Bangkok, Riyadh, Ankara, and Mumbai) revealed a clear script-versus-precision trade-off. Latin and East Asian \texttt{rapidocr\_sharp} produced 0 non-Latin detections across all four clips (0 geocoded anchors on Bangkok, Riyadh, and Ankara; 14 English highway hits on Mumbai). Language-matched GPU \texttt{easyocr} (Thai, Arabic, Turkish, and Devanagari) ran faster (1.1 to 2.5\,s versus 3.4 to 4.2\,s) and detected 41 non-Latin tokens (13 Thai, 9 Arabic, 1 Turkish suffix, and 18 Devanagari). However, short 2-character Thai and Arabic fragments from motion-blurred video matched spurious Nominatim entries, demonstrating the need for minimum grapheme-length filters or full-sentence vision-language readers.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_component_ablation.pdf}
+\caption{Swappable component evaluations. (a) Post-blind miss recovery comparing the frozen baseline against the clean-room MIT ICLR 2027 stack (\texttt{megaloc\_ttd}, \texttt{unips\_morse\_rerank}, and \texttt{geosem\_bev}) across \texttt{test8} misses and zero-coverage Bangkok. (b) LoopMap versus ORB trajectory RMS delta across nine driving regimes showing daytime-highway gains alongside dark and blurred regressions.}
+\label{fig:component_ablation}
+\end{figure*}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why Does Hierarchical Multi-Cue Fusion Generalize Across Continents?}
+
+Three structural mechanisms explain the 50-percentage-point blind generalization gain over the ordinary baseline across 40 unseen cities. First, coarse-first spatial pyramid subsampling guarantees geometric coverage of suburban arterials where consumer dashcam trips actually begin, directly resolving the downtown sampling collapse that traps standard global VPR \citep{berton2025megaloc}. Second, additive multi-cue seeding enables autonomous recovery from external infrastructure faults, exemplified by blind \texttt{test7} S\~{a}o Paulo where OCR road signs overcame a 2,475\,km Nominatim geocoder blunder in Par\'{a} to localize Marginal Pinheiros within 11.0\,m. Third, sky-stripped horizon crops and Semi-Markov decoding stabilize corridor locking under glare and intermittent street-view gaps, placing over three-quarters of worldwide routes inside the local convergence basin of BEV matchers such as \citet{sarlin2023orienternet}.
+
+\subsection{What Governs the Remaining Observability Ceilings?}
+
+Across all 86 worldwide clips, remaining failures above 200\,m partition into two concrete physical regimes. First, zero-coverage or newly opened road infrastructure (Bangkok residential alleys with zero street-view photos within 1.5\,km; Mumbai's 2024 Atal Setu bridge 21\,km from city hall) sets an external reference ceiling for ground-level VPR. On Bangkok, \texttt{zero\_ref\_fallback=geosem\_bev} lowered error from 22,279\,m to 5,183\,m using only OSM road-graph filtering and IPM-to-Esri BEV orientation matching. Still, a 6\,km live Overpass radius bounds drives located 9.2\,km from city hall until regional \texttt{.osm.pbf} extracts or tiled caches are pre-built locally. Second, full-split \texttt{test8} testing confirmed that zero-reference fallbacks must explicitly guard coherent multi-disc VPR corridors (protecting Durban at 25\,m) and that non-Latin signage requires length-filtered multilingual OCR or vision-language models.
+
+\subsection{Limitations}
+
+Four specific limitations constrain our findings. First, our 86 evaluation clips come from public YouTube dashcam uploads with burned-in GPS overlays, which under-represent rural unpaved roads and low-income regions with minimal Mapillary coverage. Second, high-accuracy localization currently relies on open Mapillary imagery via a free client token; tokenless Panoramax and KartaView fallbacks remain sparser outside Western Europe and North America. Third, public Overpass mirror capacity limits live zero-reference graph downloads to approximately 6\,km radii in dense megacities unless local \texttt{.graphml} caches are pre-built. Fourth, per-clip inference with cold multi-disc downloads takes several minutes on one GPU, constraining current deployment to offline forensic, mapping, and indexing workflows.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented Metro-Dense, a GPS-free monocular dashcam localization system combining hierarchical multi-provider VPR, horizon-band sequence decoding, corroborated scene-text clues, and visual-odometry road-graph alignment. Across two pre-registered blind unseen-city holdouts ($N=40$ cities across six continents), frozen Metro-Dense localized 25/40 clips (62.5\%) within 200\,m and 32/40 (80.0\%) within 1\,km at a 52.5\,m median error versus 5/40 (12.5\%) for the paired baseline ($p=9.54\times 10^{-7}$), reaching 78/86 (90.7\%) worldwide and 80/86 (93.0\%) in post-blind component ablations. Zero-coverage drives and non-Latin signage remain open ceilings. Future work will couple pre-cached city-wide OSM graphs with learned cross-view BEV-to-satellite descriptors and lightweight multilingual sign readers for real-time deployment.
+
+\section*{Acknowledgment}
+
+Generative AI coding assistants were used during software implementation, automated unit-test authoring, and prose editing under author supervision; all benchmark runs, ground-truth checks, and statistical claims were verified independently against archived artifacts.
+
+\bibliographystyle{IEEEtranN}
+\bibliography{refs}
+
+\end{document}

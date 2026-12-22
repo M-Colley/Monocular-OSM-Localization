@@ -80,11 +80,12 @@ def evaluate_engine_on_clip(
     city: str,
     city_center: tuple[float, float],
     *,
+    languages: tuple[str, ...] = ("en",),
     use_gpu: bool = True,
     geocode: bool = True,
 ) -> dict[str, Any]:
     spec = comp.get_component("ocr", engine_name)
-    reader = comp.call_with_compatible_kwargs(spec.factory, ("en",), bool(use_gpu))
+    reader = comp.call_with_compatible_kwargs(spec.factory, tuple(languages), bool(use_gpu))
     t0 = time.perf_counter()
     raw_texts: list[str] = []
     non_latin_texts: list[str] = []
@@ -132,18 +133,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     targets = [
-        ("Bangkok", "overlay_lc2YfKXCUv8", "Bangkok, Thailand", (13.7525, 100.4935),
+        ("Bangkok", "overlay_lc2YfKXCUv8", "Bangkok, Thailand", (13.7525, 100.4935), ("th", "en"),
          Path("E:/claude-scoring/test6/data/lc2yfkxcuv8-dash-cam-one-day-with-traffic-in-bangkok/input_0-600.mp4"), 233.0, 323.0),
-        ("Riyadh", "overlay_JAlCmdL3u0U", "Riyadh, Saudi Arabia", (24.6389, 46.7160),
+        ("Riyadh", "overlay_JAlCmdL3u0U", "Riyadh, Saudi Arabia", (24.6389, 46.7160), ("ar", "en"),
          Path("C:/Users/markc/test8-eval/data/jalcmdl3u0u-daily-back-to-home-trip-hd-riyadh-saudi-arabia-70mai-dash-cam/input_0-600.mp4"), 19.0, 597.0),
-        ("Ankara", "overlay_0-2FddJzvCw", "Ankara, Turkey", (39.9208, 32.8541),
+        ("Ankara", "overlay_0-2FddJzvCw", "Ankara, Turkey", (39.9208, 32.8541), ("tr", "en"),
          Path("C:/Users/markc/test8-eval/data/0-2fddjzvcw-driving-in-ankara-turkey-dashcam-footage/input_0-600.mp4"), 0.0, 305.0),
-        ("Mumbai", "overlay_4HIs4fWT3ZI", "Mumbai, India", (19.0760, 72.8777),
+        ("Mumbai", "overlay_4HIs4fWT3ZI", "Mumbai, India", (19.0760, 72.8777), ("hi", "en"),
          Path("C:/Users/markc/test8-eval/data/4his4fwt3zi-atal-setu-mumbai-trans-harbour-link-mthl-dashcam/input_0-600.mp4"), 10.0, 120.0),
     ]
     # Resolve glob fallback if exact slug differs on disk.
     results: list[dict[str, Any]] = []
-    for label, cid, city, cen, vpath, t0, t1 in targets:
+    for label, cid, city, cen, langs, vpath, t0, t1 in targets:
         if not vpath.is_file():
             vid = cid.replace("overlay_", "").lower()
             matches = list(vpath.parent.parent.glob(f"{vid}*/input_0-600.mp4"))
@@ -153,10 +154,12 @@ def main(argv: list[str] | None = None) -> int:
             results.append({"label": label, "clip": cid, "status": "video_missing", "path": str(vpath)})
             continue
         frames = sample_sharpest_frames(vpath, t0, t1, n_keep=int(args.n_frames))
-        row: dict[str, Any] = {"label": label, "clip": cid, "city": city, "engines": {}}
+        row: dict[str, Any] = {"label": label, "clip": cid, "city": city, "languages": list(langs), "engines": {}}
         for eng in args.engines:
             try:
-                res = evaluate_engine_on_clip(eng, frames, city, cen, geocode=not args.no_geocode)
+                res = evaluate_engine_on_clip(
+                    eng, frames, city, cen, languages=langs, geocode=not args.no_geocode
+                )
                 row["engines"][eng] = res
                 print(
                     f"[{label:8s} | {eng:14s}] raw={res['n_raw_detections']:3d} "
