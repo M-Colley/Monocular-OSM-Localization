@@ -8,7 +8,7 @@
 [![CI Tests](https://github.com/M-Colley/Monocular-OSM-Localization/actions/workflows/tests.yml/badge.svg)](https://github.com/M-Colley/Monocular-OSM-Localization/actions/workflows/tests.yml)
 [![Worldwide Benchmark](https://img.shields.io/badge/Worldwide%20%E2%89%A4200m-78%2F86%20(90.7%25)-10b981.svg)](docs/heldout_test8_2026-12.md)
 [![Blind N=40](https://img.shields.io/badge/Blind%20Unseen%20N%3D40-25%2F40%20(62.5%25)%20%E2%89%A4200m-0ea5e9.svg)](docs/heldout_test8_2026-12.md)
-[![Manuscript](https://img.shields.io/badge/Paper-Metro--Dense%20v3%2Fv4-8b5cf6.svg)](docs/PAPER_METRO_DENSE_V3.md)
+[![Manuscript](https://img.shields.io/badge/Paper-IEEE%20LaTeX%20(8pp)-8b5cf6.svg)](paper/main.tex)
 
 Give it a **dashcam video** (local `.mp4` or YouTube URL) and the **name of the city** it was filmed in (or infer the city directly from the video via `--infer-city-from-video`). Without using GPS, EXIF, or ground-truth priors, the pipeline recovers the exact driven route on OpenStreetMap, outputting WGS84 start/end coordinates, street names, map links, and route overlays.
 
@@ -218,17 +218,31 @@ python scripts/benchmark.py components
 python scripts/benchmark.py run --run-name mdv4_test8 --split test8 --repeats 1 \
     --pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense
 
-# Run a post-blind component ablation with swappable backends:
-python scripts/benchmark.py run --run-name mdv5_test8 --split test8 --repeats 1 \
+# Run a post-blind component ablation with the regime-adaptive mdv6 ICLR 2027 stack:
+python scripts/benchmark.py run --run-name mdv6_test8 --split test8 --repeats 1 \
     --pipeline-arg=--retrieval-only --pipeline-arg=--vpr-metro-dense \
-    --component sequence_decoder=safevpr_rerank \
+    --component vpr_backbone=megaloc_ttd \
+    --component sequence_decoder=unips_morse_rerank \
     --component ocr=rapidocr_sharp \
-    --component zero_ref_fallback=graph_crossview
+    --component zero_ref_fallback=geosem_bev
 
 # Run an automated multi-component sweep with paired McNemar / Wilcoxon leaderboards:
 python scripts/benchmark.py sweep --sweep-name decoder_ocr_sweep --split test8 \
-    --axis sequence_decoder=viterbi,viterbi_kinematic,safevpr_rerank \
+    --axis sequence_decoder=viterbi,viterbi_kinematic,safevpr_rerank,unips_morse_rerank \
     --axis ocr=rapidocr,rapidocr_sharp
+
+# Pre-build a local UTM .graphml road-graph cache for MONO_OSM_GRAPH_CACHE:
+python scripts/build_osm_graph_cache.py --city "Bangkok, Thailand" --lat 13.7525 --lon 100.4935 --radius-m 12000
+
+# Benchmark multilingual OCR engines on non-Latin misses (Thai, Arabic, Turkish, Devanagari):
+python scripts/eval_multilingual_ocr.py --engines rapidocr_sharp easyocr --n-frames 6
+
+# Export EXIF-geotagged keyframes from permissively licensed / own-work dashcam clips for Mapillary:
+python scripts/export_mapillary_sequence.py --video drive.mp4 --gpx track.gpx --license own-work --confirm-rights --output-dir out_seq
+
+# Regenerate the 4 vector PDF paper figures from archived benchmark runs and compile paper/main.tex:
+python scripts/generate_paper_figures.py --out-dir paper/figures
+cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 
 # Score offline against ground truth and compare runs with exact paired tests:
 python scripts/benchmark.py aggregate --run-name mdv4_test8 --offline
@@ -255,7 +269,8 @@ python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method a
 ├── monocular_osm/                 # Core installable package (`osm-localize`)
 │   ├── cli.py, pipeline.py        # CLI entry point & end-to-end orchestration
 │   ├── components.py              # Swappable 8-task component registry & plugin loader
-│   ├── metro_vpr.py               # Metro-Dense v4/v5: 20-45 km pyramid, road-crop, burst & symbolic-VO solvers
+│   ├── metro_vpr.py               # Metro-Dense v4/v5/v6: 20-45 km pyramid, road-crop, burst & symbolic-VO solvers
+│   ├── iclr2027_components.py     # Clean-room MIT megaloc_ttd, unips_morse_rerank, and geosem_bev backends
 │   ├── sequence_decoders.py       # Motion-gated kinematic Viterbi & stationary-collapse detection
 │   ├── safevpr_rerank.py          # Mondrian Clopper-Pearson conformal & MNN patch re-ranking
 │   ├── ocr_plugins.py             # Sharp-frame CLAHE RapidOCR, PaddleOCR, and Qwen-VL plugins
@@ -268,13 +283,17 @@ python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method a
 │   ├── osm_data.py, trajectory_matching.py, fusion.py, graph_filter.py
 │   ├── gps_overlay.py, metrics.py, baselines.py, provenance.py
 │   └── da3_reconstruction.py, bev_splat_match.py, orienternet_localizer.py, ipm.py, splat.py
+├── paper/                         # Camera-ready 8-page IEEE LaTeX manuscript & vector PDF figures
+│   ├── main.tex, refs.bib         # IEEEtran manuscript (26 verified refs, mechcheck clean)
+│   ├── mechcheck.yaml             # Manuscript verification configuration
+│   └── figures/*.pdf              # World map, error CDFs, selective calibration, ablations
 ├── benchmarks/
 │   ├── manifest.json              # Registered benchmark clips, city strings, windows & GT paths
 │   ├── preregistered_rules.json   # Pre-registered hypotheses & split freeze records
 │   └── test{2..8}_screen/         # Blind unseen-city pre-registration & screening pipelines
 ├── ground_truth/                  # Audited GPS waypoint tracks (offline scoring only)
-├── scripts/                       # `benchmark.py`, `ablate.py`, `build_overlay_fleet.py`, diagnostics
-├── docs/                          # Paper manuscript, v4/v3/test7/test8 reports, ablations, radar, code map
+├── scripts/                       # `benchmark.py`, `generate_paper_figures.py`, `build_osm_graph_cache.py`, `eval_multilingual_ocr.py`, `export_mapillary_sequence.py`
+├── docs/                          # Markdown manuscript mirror, v4/v3/test7/test8 reports, ablations, radar, code map
 ├── tests/                         # Offline unit & regression test suite (CI: Linux + Windows, Py 3.12/3.13)
 └── CITATION.cff                   # Machine-readable software & benchmark citation metadata
 ```
@@ -285,8 +304,9 @@ python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method a
 
 | Document | Contents |
 |---|---|
-| [`docs/PAPER_METRO_DENSE_V3.md`](docs/PAPER_METRO_DENSE_V3.md) | Full publication manuscript (method, blind `test7` & `test8`, ablations, baselines, LoopMap, and `mdv5` component benchmark) |
-| [`docs/POST_BLIND_MISS_RECOVERY_2026-12.md`](docs/POST_BLIND_MISS_RECOVERY_2026-12.md) | Post-blind `mdv5` swappable-component evaluation (`80/86 = 93.0%` worldwide, `15/20` on `test8`, zero hit regressions) |
+| [`paper/main.tex`](paper/main.tex) | Camera-ready 8-page IEEE LaTeX manuscript (`paper/refs.bib`, 4 vector PDF figures in `paper/figures/`, `mechcheck` clean) |
+| [`docs/PAPER_METRO_DENSE_V3.md`](docs/PAPER_METRO_DENSE_V3.md) | Markdown companion manuscript (method, blind `test7` & `test8`, ablations, baselines, LoopMap, and `mdv5`/`mdv6` evaluations) |
+| [`docs/POST_BLIND_MISS_RECOVERY_2026-12.md`](docs/POST_BLIND_MISS_RECOVERY_2026-12.md) | Post-blind `mdv5` & complete `N = 20` `mdv6` ICLR 2027 evaluations (`15/20 = 75.0%` on `test8`, `71.8 m` median, `Bangkok 22,279 -> 5,183 m`), multilingual OCR sweep, and offline OSM/Mapillary utilities |
 | [`docs/metro_dense_v4_all66_2026-12.md`](docs/metro_dense_v4_all66_2026-12.md) | Complete Metro-Dense v4 `65/66` (`98.5%`) scoreboard, `mdv4_test7` `20/20`, and 9-clip LoopMap ablation |
 | [`docs/heldout_test8_2026-12.md`](docs/heldout_test8_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv4_test8`: `13/20 <= 200 m`, `16/20 <= 1 km`, `+10/-0`, `p = 0.000977`) and pooled `N = 40` blind replication |
 | [`docs/heldout_test7_2026-12.md`](docs/heldout_test7_2026-12.md) | Pre-registered blind 20-unseen-city holdout (`mdv3_test7`: `12/20`, `AUROC 1.000`, `p = 0.000977`) |
