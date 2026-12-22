@@ -5271,12 +5271,14 @@ def _run_metro_dense_vpr_impl(
         or "+carriageway-extrapolation" in kept_label
         or "+highway-sign-vo-spine" in kept_label
     )
+    has_multi_disc_corridor = len(chosen["centres"]) >= 4 and float(chosen.get("span_m", 0.0)) >= 3500.0
     if (
         real_video_frames
         and zero_ref_fallback
         and zero_ref_fallback != "none"
         and video_path is not None
         and not already_locked
+        and not has_multi_disc_corridor
         and final_med_sim < 0.145
         and final_p95_sim < 0.21
     ):
@@ -5300,8 +5302,8 @@ def _run_metro_dense_vpr_impl(
                 diagnostics["zero_ref_fallback"] = fb_diag
                 has_ocr_ground = int(fb_diag.get("n_ocr_anchors", 0)) >= 1 and float(fb_diag.get("best_ocr_score", 0.0)) > 0.0
                 has_sun_ground = bool((fb_diag.get("sun_heading") or {}).get("available")) and float(fb_diag.get("best_compass_score", 0.0)) >= 0.70
-                has_cv_ground = float(fb_diag.get("best_crossview_score", 0.0)) >= 0.55 and p1_med_sim < 0.130
-                genuinely_unmapped = int(chosen["n_refs"]) < 150 or p1_med_sim < 0.115
+                has_cv_ground = float(fb_diag.get("best_crossview_score", 0.0)) >= 0.55 and p1_med_sim < 0.112
+                genuinely_unmapped = int(chosen["n_refs"]) < 150 or p1_med_sim < 0.112
                 if genuinely_unmapped or has_ocr_ground or has_sun_ground or has_cv_ground:
                     final_xy = np.asarray(fb_ll, dtype=float)
                     final_sims = np.asarray(fb_conf, dtype=float)

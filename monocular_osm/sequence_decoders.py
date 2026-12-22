@@ -83,6 +83,10 @@ def detect_stationary_collapse(
     collapsed below ``min_span_m`` despite active visual motion.
     """
     ll = np.asarray(track_latlon, dtype=np.float64)
+    if ll.ndim != 2 or ll.shape[1] < 2:
+        return {"collapsed": False, "span_m": 0.0, "zero_step_frac": 0.0, "moving_frac": 1.0}
+    finite = np.all(np.isfinite(ll[:, :2]), axis=1)
+    ll = ll[finite, :2]
     n = len(ll)
     if n < 6:
         return {"collapsed": False, "span_m": 0.0, "zero_step_frac": 0.0, "moving_frac": 1.0}
@@ -90,8 +94,8 @@ def detect_stationary_collapse(
     xy = np.column_stack(frame.to_xy(ll[:, 0], ll[:, 1]))
     steps = np.linalg.norm(np.diff(xy, axis=0), axis=1)
     span_m = float(np.max(np.linalg.norm(xy - xy[0], axis=1)))
-    if motion_weights is not None and len(motion_weights) == n:
-        mw = np.asarray(motion_weights, dtype=np.float64)
+    if motion_weights is not None and len(motion_weights) == len(finite):
+        mw = np.asarray(motion_weights, dtype=np.float64)[finite]
         mov = mw >= 0.65
         moving_frac = float(np.mean(mov))
         step_mov = mov[:-1] & mov[1:]
