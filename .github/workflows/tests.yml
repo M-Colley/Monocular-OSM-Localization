@@ -47,15 +47,16 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
           python -m pip check
-      - name: Check installed CLI entry points
+      - name: Check installed CLI entry points and benchmark manifest
         run: |
           osm-localize --help
           osm-localize-doctor --help
+          python benchmarks/build_manifest.py --check
       - name: Run offline unit tests
         run: python -m pytest -q --junitxml=test-results.xml
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tests-${{ matrix.os }}-python-${{ matrix.python }}
           path: test-results.xml
