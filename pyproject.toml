@@ -28,6 +28,8 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: GIS",
     "Topic :: Scientific/Engineering :: Image Recognition",
@@ -41,7 +43,8 @@ dependencies = [
     "opencv-python>=4.13.0",
     "numpy>=2.5.0",
     "scipy>=1.17.1",
-    "scikit-image>=0.21.0",
+    "scikit-image>=0.21.0; python_version < '3.15'",
+    "scikit-image>=0.27.0rc1; python_version >= '3.15'",
     "osmnx>=1.9.0",
     "networkx>=3.6.1",
     "shapely>=2.1.2",
@@ -49,7 +52,7 @@ dependencies = [
     "pyproj>=3.6.0",
     "geopandas>=1.1.4",
     "contextily>=1.6.0",
-    "open3d>=0.19.0",
+    "open3d>=0.19.0; python_version < '3.15'",
     "plotly>=6.8.0",
     "tqdm>=4.68.2",
     "pysolar>=0.11",
@@ -63,6 +66,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4.0", "statsmodels>=0.14", "filterpy>=1.4.5"]
+"3d" = ["open3d>=0.19.0"]
 graph-filter = ["filterpy>=1.4.5"]
 # MegaLoc's pinned hub entrypoint needs these imports even on CPU.
 vpr = ["torch>=2.2", "torchvision>=0.17", "huggingface-hub>=0.20",

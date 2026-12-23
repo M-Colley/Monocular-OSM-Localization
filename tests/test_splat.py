@@ -117,7 +117,7 @@ def test_render_topdown_splat_handles_empty_input() -> None:
 def test_save_ply_roundtrips_via_open3d(tmp_path: Path) -> None:
     """Round-trip points through Open3D's PLY writer/reader to confirm
     we're producing a file the standard library can load."""
-    import open3d as o3d
+    o3d = pytest.importorskip("open3d")
 
     pts = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [-1.0, 0.0, 1.5]])
     cols = np.array([[10, 20, 30], [255, 0, 0], [128, 128, 128]], dtype=np.uint8)
@@ -132,6 +132,33 @@ def test_save_ply_roundtrips_via_open3d(tmp_path: Path) -> None:
     # Colors come back as floats in [0, 1]; check ratios match input.
     expected_f = cols.astype(float) / 255.0
     assert np.allclose(loaded_cols_f, expected_f, atol=1.5 / 255)
+
+
+def test_save_ply_numpy_fallback_is_valid_binary_ply(tmp_path: Path) -> None:
+    """The NumPy PLY fallback must emit standard binary little-endian PLY."""
+    from monocular_osm.splat import _write_binary_ply_numpy
+
+    pts = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [-1.0, 0.0, 1.5]])
+    cols = np.array([[10, 20, 30], [255, 0, 0], [128, 128, 128]], dtype=np.uint8)
+    out = tmp_path / "fallback.ply"
+    _write_binary_ply_numpy(pts, cols, out)
+
+    raw = out.read_bytes()
+    header_end = raw.index(b"end_header\n") + len(b"end_header\n")
+    header = raw[:header_end].decode("ascii")
+    assert "format binary_little_endian 1.0" in header
+    assert "element vertex 3" in header
+    body = raw[header_end:]
+    assert len(body) == 3 * (3 * 8 + 3)
+
+    # When Open3D is available, confirm it reads the fallback file accurately.
+    try:
+        import open3d as o3d
+    except ModuleNotFoundError:
+        return
+    pcd = o3d.io.read_point_cloud(str(out))
+    assert np.allclose(np.asarray(pcd.points), pts)
+    assert np.allclose(np.asarray(pcd.colors), cols.astype(float) / 255.0, atol=1.5 / 255)
 
 
 def test_save_ply_writes_binary_little_endian(tmp_path: Path) -> None:

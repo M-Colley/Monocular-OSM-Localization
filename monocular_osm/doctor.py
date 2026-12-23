@@ -23,12 +23,13 @@ DEPENDENCIES = {
     "core": {"numpy": "numpy", "cv2": "opencv-python", "scipy": "scipy",
              "skimage": "scikit-image", "osmnx": "osmnx", "networkx": "networkx",
              "shapely": "shapely", "pyproj": "pyproj", "matplotlib": "matplotlib",
-             "geopandas": "geopandas", "contextily": "contextily", "open3d": "open3d",
+             "geopandas": "geopandas", "contextily": "contextily",
              "plotly": "plotly", "yt_dlp": "yt-dlp", "yt_dlp_ejs": "yt-dlp-ejs",
              "requests": "requests",
              "tenacity": "tenacity", "rapidfuzz": "rapidfuzz", "tqdm": "tqdm",
              "mercantile": "mercantile", "google.protobuf": "protobuf",
              "pysolar": "pysolar", "timezonefinder": "timezonefinder"},
+    "3d": {"open3d": "open3d"},
     "vpr": {"torch": "torch", "torchvision": "torchvision",
             "huggingface_hub": "huggingface-hub", "safetensors": "safetensors",
             "PIL": "pillow", "requests": "requests"},
@@ -60,7 +61,7 @@ def collect_diagnostics(*, required: Sequence[str] = ("core", "vpr"),
     requested = set(required)
     if "recommended" in requested:
         requested.remove("recommended")
-        requested.update(DEPENDENCIES)
+        requested.update(k for k in DEPENDENCIES if k != "3d")
     unknown = requested.difference(DEPENDENCIES)
     if unknown:
         raise ValueError(f"unknown capabilities: {', '.join(sorted(unknown))}")

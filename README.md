@@ -2,9 +2,9 @@
 
 **GPS-free monocular dashcam video → OpenStreetMap street localization across any city worldwide.**
 
-[![Version](https://img.shields.io/badge/version-0.1.2-2563eb.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-2563eb.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-eab308.svg)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%20%7C%203.13-3b82f6.svg)](pyproject.toml)
+[![Python 3.12–3.15](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-3b82f6.svg)](pyproject.toml)
 [![CI Tests](https://github.com/M-Colley/Monocular-OSM-Localization/actions/workflows/tests.yml/badge.svg)](https://github.com/M-Colley/Monocular-OSM-Localization/actions/workflows/tests.yml)
 [![Worldwide Benchmark](https://img.shields.io/badge/Worldwide%20%E2%89%A4200m-78%2F86%20(90.7%25)-10b981.svg)](docs/heldout_test8_2026-12.md)
 [![Blind N=40](https://img.shields.io/badge/Blind%20Unseen%20N%3D40-25%2F40%20(62.5%25)%20%E2%89%A4200m-0ea5e9.svg)](docs/heldout_test8_2026-12.md)
@@ -294,7 +294,7 @@ python scripts/benchmark.py compare --base ord_test8 --new mdv4_test8 --method a
 ├── ground_truth/                  # Audited GPS waypoint tracks (offline scoring only)
 ├── scripts/                       # `benchmark.py`, `generate_paper_figures.py`, `build_osm_graph_cache.py`, `eval_multilingual_ocr.py`, `export_mapillary_sequence.py`
 ├── docs/                          # Markdown manuscript mirror, v4/v3/test7/test8 reports, ablations, radar, code map
-├── tests/                         # Offline unit & regression test suite (CI: Linux + Windows, Py 3.12/3.13)
+├── tests/                         # Offline unit & regression test suite (CI: Linux + Windows, Py 3.12–3.15)
 └── CITATION.cff                   # Machine-readable software & benchmark citation metadata
 ```
 

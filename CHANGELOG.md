@@ -6,6 +6,13 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-23
+
+### Python 3.14 / 3.15 Support, Camera-Ready 8-Page Paper, & CI Hardening (December 2026)
+
+- **Python 3.14 & 3.15 compatibility (`pyproject.toml`, `requirements.txt`, `monocular_osm/splat.py`, `monocular_osm/doctor.py`, `.github/workflows/tests.yml`):** Made `open3d` a lazy import in `monocular_osm/splat.py` with a byte-compatible binary little-endian NumPy PLY fallback (and optional `[3d]` extra / `python_version < '3.15'` marker until Open3D ships `cp315` wheels), added PEP 440 `scikit-image>=0.27.0rc1` resolution on Python 3.15+, upgraded `actions/upload-artifact` to `v7.0.2` (Node 24), added `benchmarks/build_manifest.py --check` to CI, and expanded the GitHub Actions matrix to Python `3.12`, `3.13`, `3.14`, and `3.15` across Linux and Windows.
+- **Verified bibliography and 6-figure camera-ready IEEE manuscript (`paper/main.tex`, `paper/refs.bib`, `scripts/generate_paper_figures.py`):** Verified all 26 citations online via Crossref, OpenAlex, and DBLP (`mechcheck 0.3.1 --profile camera-ready`: `0` errors, `0` warnings, `0` notes), added the vector architecture diagram (`fig_architecture.pdf`) and 3-panel qualitative predicted-vs-GT route figure (`fig_qualitative_routes.pdf`), and balanced the final 8-page IEEE layout.
+
 ### Blind `test8` Certification, Swappable 8-Task Component Benchmark, Post-Blind `mdv5` Components, & Paper Artifact Cleanup (December 2026)
 
 - **Strict blind `test8` holdout (`mdv4_test8` vs `ord_test8`, commit `d2157fe`, `dirty: False`):** Frozen Metro-Dense v4 (`monocular_osm` tree `e73bed934d86`) achieved **13/20 (`65.0%`, Wilson 95% CI `43.3–81.9%`) `<= 200 m`** (`13/20 <= 100 m`, `15/20 <= 500 m`, `16/20 <= 1 km`, median `76.8 m`) vs `3/20` (`15.0%`, median `8,391.4 m`) Ordinary (`+10 / -0`, exact one-sided McNemar `p = 0.000977`, Wilcoxon `p = 0.000508`, selective `AUROC = 0.912`). Pooled blind replication (`test7` v3 + `test8` v4, `N = 40` unseen cities across 6 continents) reaches **25/40 (`62.5%`) `<= 200 m`** and **32/40 (`80.0%`) `<= 1 km`** (`+20 / -0` vs Ordinary, `p = 9.54e-7`); pooled `test1`–`test8` (`N = 86`, 80 cities) reaches **78/86 (`90.7%`) `<= 200 m`** (`+60 / -0`, `p = 8.67e-19`). See `docs/heldout_test8_2026-12.md`.

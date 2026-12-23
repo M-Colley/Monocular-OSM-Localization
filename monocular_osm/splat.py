@@ -35,7 +35,6 @@ from typing import Sequence
 
 import cv2
 import numpy as np
-import open3d as o3d
 
 from .visual_odometry import Trajectory
 
@@ -162,21 +161,65 @@ def build_splat_points(
     return np.vstack(all_pts), np.vstack(all_colors).astype(np.uint8)
 
 
+def _write_binary_ply_numpy(
+    points: np.ndarray, colors: np.ndarray, path: Path
+) -> None:
+    """Write a standard binary little-endian PLY without Open3D."""
+    pts = np.asarray(points, dtype=np.float64).reshape(-1, 3)
+    cols = np.asarray(colors)
+    if cols.dtype != np.uint8:
+        cols = np.round(np.clip(cols, 0.0, 1.0) * 255.0).astype(np.uint8)
+    cols = cols.reshape(-1, 3)
+    header = (
+        "ply\n"
+        "format binary_little_endian 1.0\n"
+        f"element vertex {len(pts)}\n"
+        "property double x\n"
+        "property double y\n"
+        "property double z\n"
+        "property uchar red\n"
+        "property uchar green\n"
+        "property uchar blue\n"
+        "end_header\n"
+    ).encode("ascii")
+    dtype = np.dtype([
+        ("x", "<f8"),
+        ("y", "<f8"),
+        ("z", "<f8"),
+        ("red", "u1"),
+        ("green", "u1"),
+        ("blue", "u1"),
+    ])
+    records = np.empty(len(pts), dtype=dtype)
+    if len(pts):
+        records["x"] = pts[:, 0]
+        records["y"] = pts[:, 1]
+        records["z"] = pts[:, 2]
+        records["red"] = cols[:, 0]
+        records["green"] = cols[:, 1]
+        records["blue"] = cols[:, 2]
+    with path.open("wb") as fh:
+        fh.write(header)
+        fh.write(records.tobytes())
+
+
 def save_ply(points: np.ndarray, colors: np.ndarray, path: Path) -> None:
     """Write a PLY file viewable in MeshLab / CloudCompare / online viewers.
 
-    Delegates to Open3D, the standard library for point-cloud I/O —
-    it produces a compatible binary PLY and handles all the annoying
-    details (header sizing, color packing, endianness) the way every
-    PLY consumer expects. Binary little-endian (the Open3D default) is
-    ~5-10x smaller than ASCII on dense DA3 clouds and equally supported
-    by MeshLab / CloudCompare / online viewers.
+    Delegates to Open3D when installed and falls back to a byte-compatible
+    binary little-endian NumPy writer on environments where Open3D wheels are
+    unavailable (such as Python 3.15).
     """
     path = Path(path)
     if len(points) != len(colors):
         raise ValueError("points and colors must be the same length")
-    pcd = build_open3d_point_cloud(points, colors)
     path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        import open3d as o3d
+    except ModuleNotFoundError:
+        _write_binary_ply_numpy(points, colors, path)
+        return
+    pcd = build_open3d_point_cloud(points, colors)
     ok = o3d.io.write_point_cloud(str(path), pcd, write_ascii=False)
     if not ok:
         raise OSError(f"open3d failed to write {path}")
@@ -184,12 +227,14 @@ def save_ply(points: np.ndarray, colors: np.ndarray, path: Path) -> None:
 
 def build_open3d_point_cloud(
     points: np.ndarray, colors: np.ndarray
-) -> o3d.geometry.PointCloud:
+):
     """Wrap (Nx3 points, Nx3 colors) as an Open3D PointCloud.
 
     Open3D wants colors in [0, 1] floats; we accept either uint8 or
     float input.
     """
+    import open3d as o3d
+
     pcd = o3d.geometry.PointCloud()
     pcd.points = o3d.utility.Vector3dVector(np.asarray(points, dtype=np.float64))
     if colors.dtype == np.uint8:
