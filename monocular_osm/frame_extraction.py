@@ -288,21 +288,36 @@ def extract_frames(
     decode_failed = False
     dense_count = 0
     decoded_until = None
+    real_cv_cap = isinstance(cv2.VideoCapture, type) and isinstance(cap, cv2.VideoCapture)
     try:
         while (end_frame is None or idx < end_frame) and (
                 keep_set is not None or max_frames is None or dense_count < max_frames):
-            ok, frame = cap.read()
+            in_stride = (
+                (idx - start_frame) % stride == 0
+                and (max_frames is None or dense_count < max_frames)
+            )
+            need_frame = in_stride and (keep_set is None or dense_count in keep_set)
+            if real_cv_cap and not need_frame:
+                ok = cap.grab()
+                frame = None
+            elif real_cv_cap:
+                ok = cap.grab()
+                if ok:
+                    ok, frame = cap.retrieve()
+                else:
+                    frame = None
+            else:
+                ok, frame = cap.read()
             if not ok:
                 decode_failed = True
                 break
-            # Media time of the frame just decoded (POS_MSEC after read()
+            # Media time of the frame just decoded (POS_MSEC after grab/read
             # reports its PTS) — exact on variable-frame-rate sources
             # where idx/fps drifts.
             pos_ms = cap.get(cv2.CAP_PROP_POS_MSEC)
             decoded_until = pos_ms / 1000.0 if pos_ms is not None and pos_ms > 0 else idx / fps
-            if ((idx - start_frame) % stride == 0
-                    and (max_frames is None or dense_count < max_frames)):
-                if keep_set is None or dense_count in keep_set:
+            if in_stride:
+                if need_frame:
                     if max_width is not None and frame.shape[1] > max_width:
                         height = max(1, round(frame.shape[0] * max_width / frame.shape[1]))
                         frame = cv2.resize(frame, (max_width, height), interpolation=cv2.INTER_AREA)

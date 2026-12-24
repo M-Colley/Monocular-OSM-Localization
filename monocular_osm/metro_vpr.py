@@ -736,11 +736,13 @@ def _semimarkov_horizon_hypothesis(
                 dp[q2, imp] = best_val[imp]
                 prev_q[q2, imp] = q1
                 prev_k[q2, imp] = best_k1[imp]
-                for k2 in np.flatnonzero(imp):
-                    k1 = int(best_k1[k2])
-                    in_dir[q2, k2] = (
-                        unit_step[k1, k2] if dist[k1, k2] >= min_step_m else in_dir[q1, k1]
-                    )
+                imp_idx = np.flatnonzero(imp)
+                k1_idx = best_k1[imp_idx]
+                in_dir[q2, imp_idx] = np.where(
+                    (dist[k1_idx, imp_idx] >= min_step_m)[:, None],
+                    unit_step[k1_idx, imp_idx],
+                    in_dir[q1, k1_idx],
+                )
 
     bq, bk = divmod(int(np.argmax(dp)), m)
     bscore = float(dp[bq, bk])
@@ -826,11 +828,13 @@ def _semimarkov_interpolated_track(
                 dp[q2, imp] = best_val[imp]
                 prev_q[q2, imp] = q1
                 prev_k[q2, imp] = best_k1[imp]
-                for k2 in np.flatnonzero(imp):
-                    k1 = int(best_k1[k2])
-                    in_dir[q2, k2] = (
-                        unit_step[k1, k2] if dist[k1, k2] >= min_step_m else in_dir[q1, k1]
-                    )
+                imp_idx = np.flatnonzero(imp)
+                k1_idx = best_k1[imp_idx]
+                in_dir[q2, imp_idx] = np.where(
+                    (dist[k1_idx, imp_idx] >= min_step_m)[:, None],
+                    unit_step[k1_idx, imp_idx],
+                    in_dir[q1, k1_idx],
+                )
 
     tail_start = max(0, n_q - max(6, n_q // 5))
     sub_dp = dp[tail_start:]
@@ -2428,15 +2432,16 @@ def _localize_seed_poi_chain_vo(
     if not pois:
         return None
 
+    poi_by_norm: dict[str, list[tuple[float, float, str]]] = {}
+    for la, lo, names in pois:
+        for nm in names:
+            norm = nm.casefold().replace(" ", "").replace(".", "").replace("・", "")
+            poi_by_norm.setdefault(norm, []).append((la, lo, nm))
+
     exact_lms: list[tuple[float, str, tuple[float, float]]] = []
     for t_s, txt in sorted(cand_ocr):
         tok_cf = txt.strip().casefold().replace(" ", "").replace(".", "").replace("・", "")
-        ex = [
-            (la, lo, nm)
-            for la, lo, names in pois
-            for nm in names
-            if nm.casefold().replace(" ", "").replace(".", "").replace("・", "") == tok_cf
-        ]
+        ex = poi_by_norm.get(tok_cf) or []
         cl: list[tuple[float, float, str]] = []
         for la, lo, nm in ex:
             if all(geodesic_distance_m(la, lo, c[0], c[1]) > 250.0 for c in cl):

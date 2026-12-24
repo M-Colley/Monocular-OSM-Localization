@@ -84,10 +84,20 @@ def _alpr():
     global _ALPR_SINGLETON
     if _ALPR_SINGLETON is None:
         from fast_alpr import ALPR
-        _ALPR_SINGLETON = ALPR(
-            detector_model="yolo-v9-t-384-license-plate-end2end",
-            ocr_model="global-plates-mobile-vit-v2-model",
-        )
+        alpr_kw: dict = {
+            "detector_model": "yolo-v9-t-384-license-plate-end2end",
+            "ocr_model": "global-plates-mobile-vit-v2-model",
+        }
+        try:
+            import onnxruntime as ort
+            avail = list(ort.get_available_providers())
+            providers = [p for p in avail if p != "AzureExecutionProvider"] or ["CPUExecutionProvider"]
+            alpr_kw["detector_providers"] = providers
+            alpr_kw["ocr_providers"] = providers
+            alpr_kw["ocr_device"] = "cuda" if "CUDAExecutionProvider" in providers else "cpu"
+        except Exception:
+            pass
+        _ALPR_SINGLETON = ALPR(**alpr_kw)
     return _ALPR_SINGLETON
 
 

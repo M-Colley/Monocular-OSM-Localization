@@ -22,6 +22,7 @@ import base64
 import datetime as dt
 import hashlib
 import heapq
+import io
 import json
 import os
 import queue
@@ -29,6 +30,7 @@ import sqlite3
 import threading
 import time
 import weakref
+import zipfile
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from copy import deepcopy
 from typing import Any
@@ -440,14 +442,9 @@ def _fetch_refs_mapillary(center, radius_m, cache_dir, cap=1500, token=None,
             for npz in _legacy_img_paths(cache_dir, fp):
                 if not os.path.exists(npz):
                     continue
-                try:
-                    with np.load(npz, allow_pickle=True) as d:
-                        if ("fingerprint" in d.files
-                                and str(d["fingerprint"]) == fp):
-                            _restore_mapillary_fetch_stats(blob, refs_m)
-                            return refs_m
-                except Exception:
-                    pass
+                if _npz_read_scalar_str(npz, "fingerprint") == fp:
+                    _restore_mapillary_fetch_stats(blob, refs_m)
+                    return refs_m
             # Streamed descriptor cache (ref_emb_stream_<model>_<fp[:10]>.npz):
             # large sets (> _STREAM_MIN_REFS) and metro-dense caches store
             # descriptors directly under request_fingerprint == fp without a
@@ -456,14 +453,11 @@ def _fetch_refs_mapillary(center, radius_m, cache_dir, cap=1500, token=None,
                 suffix = f"_{fp[:10]}.npz"
                 for fname in os.listdir(cache_dir):
                     if fname.startswith("ref_emb_stream_") and fname.endswith(suffix):
-                        try:
-                            with np.load(os.path.join(cache_dir, fname), allow_pickle=True) as d:
-                                if ("request_fingerprint" in d.files
-                                        and str(d["request_fingerprint"]) == fp):
-                                    _restore_mapillary_fetch_stats(blob, refs_m)
-                                    return refs_m
-                        except Exception:
-                            pass
+                        if _npz_read_scalar_str(
+                            os.path.join(cache_dir, fname), "request_fingerprint"
+                        ) == fp:
+                            _restore_mapillary_fetch_stats(blob, refs_m)
+                            return refs_m
             # not enough pixels anywhere -> fall through to the token fetch
         except Exception:
             pass
@@ -1001,6 +995,10 @@ def _embed(device, imgs, *, batch_size=24, prepare=None):
         if fast_u8:
             t_u8 = torch.from_numpy(np.ascontiguousarray(chunk))
             if use_amp:
+                try:
+                    t_u8 = t_u8.pin_memory()
+                except Exception:
+                    pass
                 t_u8 = t_u8.to(device, non_blocking=True)
             else:
                 t_u8 = t_u8.to(device)
@@ -1477,6 +1475,25 @@ def _fetch_ref_pixels(sess, ref):
     return None
 
 
+def _npz_read_scalar_str(npz_path: str, member: str) -> str | None:
+    """Read a single scalar string array from an ``.npz`` without opening via ``np.load``.
+
+    Inspects only ``<member>.npy`` from the ZIP central directory (~448 bytes
+    for a SHA-1 fingerprint) instead of touching multi-hundred-MB descriptor
+    members on warm cache probes.
+    """
+    entry = member if member.endswith(".npy") else f"{member}.npy"
+    try:
+        with zipfile.ZipFile(npz_path, "r") as zf:
+            if entry not in zf.namelist():
+                return None
+            raw = zf.read(entry)
+        arr = np.lib.format.read_array(io.BytesIO(raw), allow_pickle=True)
+        return str(arr)
+    except Exception:
+        return None
+
+
 def _global_emb_lookup(global_emb_dir: str, keys: list[str]) -> dict[str, np.ndarray]:
     """Read cached float32 embeddings by photo key from the shared append-only store."""
     db_path = os.path.join(global_emb_dir, "index.sqlite")
@@ -1500,15 +1517,36 @@ def _global_emb_lookup(global_emb_dir: str, keys: list[str]) -> dict[str, np.nda
                 return {}
             rows.sort(key=lambda r: r[1])
             fsize = os.path.getsize(vec_path)
+            valid: list[tuple[str, int, int, int]] = []
+            for key, offset, dim in rows:
+                nbytes = int(dim) * 4
+                if offset >= 0 and dim > 0 and offset + nbytes <= fsize:
+                    valid.append((key, int(offset), int(dim), nbytes))
+            if not valid:
+                return {}
+            max_span_bytes = 64 * 1024 * 1024
             with open(vec_path, "rb") as fh:
-                for key, offset, dim in rows:
-                    nbytes = int(dim) * 4
-                    if offset < 0 or dim <= 0 or offset + nbytes > fsize:
-                        continue
-                    fh.seek(offset)
-                    buf = fh.read(nbytes)
-                    if len(buf) == nbytes:
-                        found[key] = np.frombuffer(buf, dtype=np.float32).copy()
+                i = 0
+                n_valid = len(valid)
+                while i < n_valid:
+                    span_start = valid[i][1]
+                    span_end = span_start + valid[i][3]
+                    j = i + 1
+                    while j < n_valid:
+                        _, nxt_off, _, nxt_nb = valid[j]
+                        if nxt_off == span_end and (span_end + nxt_nb - span_start) <= max_span_bytes:
+                            span_end += nxt_nb
+                            j += 1
+                        else:
+                            break
+                    fh.seek(span_start)
+                    nfloats = (span_end - span_start) // 4
+                    slab = np.fromfile(fh, dtype=np.float32, count=nfloats)
+                    if slab.size == nfloats:
+                        for key, off, dim, _ in valid[i:j]:
+                            rel = (off - span_start) // 4
+                            found[key] = slab[rel:rel + dim]
+                    i = j
         except Exception:
             return {}
         finally:

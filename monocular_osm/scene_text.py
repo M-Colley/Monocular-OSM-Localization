@@ -479,6 +479,22 @@ def _sample_frames(
         idx, selected = start, 0
         step = max(1, int(interval_sec * fps))
         half_win = max(1, int(sharp_window_frames) // 2)
+        real_cv_cap = isinstance(cv2.VideoCapture, type) and isinstance(cap, cv2.VideoCapture)
+        cur_pos = -1
+
+        def _position_capture(target_idx: int) -> bool:
+            nonlocal cur_pos
+            if real_cv_cap and cur_pos >= 0 and target_idx >= cur_pos and (target_idx - cur_pos) <= 180:
+                for _ in range(target_idx - cur_pos):
+                    if not cap.grab():
+                        cur_pos = -1
+                        return False
+                cur_pos = target_idx
+                return True
+            cap.set(cv2.CAP_PROP_POS_FRAMES, target_idx)
+            cur_pos = target_idx
+            return True
+
         while True:
             if indices is not None:
                 if selected >= len(indices):
@@ -488,7 +504,8 @@ def _sample_frames(
                 break
             if select_sharpest and sample_count is None:
                 win_start = max(start, idx - half_win)
-                cap.set(cv2.CAP_PROP_POS_FRAMES, win_start)
+                if not _position_capture(win_start):
+                    break
                 best_frame = None
                 best_idx = idx
                 best_var = -1.0
@@ -498,7 +515,9 @@ def _sample_frames(
                         break
                     ok, cand = cap.read()
                     if not ok:
+                        cur_pos = -1
                         break
+                    cur_pos = fi + 1
                     var = _frame_sharpness(cand)
                     if var > best_var:
                         best_var = var
@@ -508,12 +527,17 @@ def _sample_frames(
                     break
                 yield float(best_idx / fps), best_frame
             else:
-                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
-                ok, frame = cap.read()
-                if not ok:
+                if not _position_capture(idx):
                     if sample_count is not None:
                         raise RuntimeError(f"cannot decode fixed OCR frame {idx}")
                     break
+                ok, frame = cap.read()
+                if not ok:
+                    cur_pos = -1
+                    if sample_count is not None:
+                        raise RuntimeError(f"cannot decode fixed OCR frame {idx}")
+                    break
+                cur_pos = idx + 1
                 timestamp = idx / fps
                 if sample_count is not None:
                     pos_ms = cap.get(cv2.CAP_PROP_POS_MSEC)

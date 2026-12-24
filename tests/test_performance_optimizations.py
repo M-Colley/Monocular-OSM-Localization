@@ -17,6 +17,7 @@ from monocular_osm import mvt
 from monocular_osm import plate_anchor as pa
 from monocular_osm.fast_frame_extract import extract_frames_fast
 from monocular_osm.frame_extraction import extract_frames
+from monocular_osm.scene_text import _sample_frames as _sample_ocr_frames
 from monocular_osm.stages import prior as prior_stage
 
 
@@ -263,3 +264,83 @@ def test_frame_extraction_grab_matches_stride_sample_count(tmp_path: Path) -> No
     finally:
         out_fast.close()
         out_ref.close()
+
+
+def _write_synthetic_clip(
+    path: Path, n_frames: int = 90, size: tuple[int, int] = (160, 120), fps: float = 30.0
+) -> None:
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, size)
+    if not writer.isOpened():
+        pytest.skip("OpenCV cannot write mp4v on this platform")
+    for i in range(n_frames):
+        img = np.zeros((size[1], size[0], 3), dtype=np.uint8)
+        img[:, :, 0] = (i * 3) % 256
+        img[:, :, 1] = (i * 5 + 40) % 256
+        img[:, :, 2] = (i * 7 + 80) % 256
+        cv2.putText(img, str(i), (12, 60), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
+        writer.write(img)
+    writer.release()
+
+
+def test_extract_frames_grab_retrieve_matches_dense_read(tmp_path: Path) -> None:
+    vid = tmp_path / "clip.mp4"
+    _write_synthetic_clip(vid, n_frames=90, fps=30.0)
+
+    out_sparse = extract_frames(vid, stride=3, start_sec=0.0, end_sec=3.0, sample_count=8)
+    out_dense = extract_frames(vid, stride=3, start_sec=0.0, end_sec=3.0, sample_count=None)
+    try:
+        assert len(out_sparse.frames) == 8
+        assert len(out_dense.frames) == 30
+        keep = np.linspace(0, len(out_dense.frames) - 1, 8).astype(int)
+        for k_out, k_ref in enumerate(keep):
+            assert np.array_equal(out_sparse.frames[k_out], out_dense.frames[int(k_ref)])
+            assert abs(out_sparse.timestamps[k_out] - out_dense.timestamps[int(k_ref)]) < 1e-6
+    finally:
+        out_sparse.close()
+        out_dense.close()
+
+
+def test_scene_text_sample_frames_monotonic_grab_matches_seek(tmp_path: Path) -> None:
+    vid = tmp_path / "ocr_clip.mp4"
+    _write_synthetic_clip(vid, n_frames=90, fps=30.0)
+
+    sampled = list(_sample_ocr_frames(vid, start_sec=0.0, end_sec=3.0, interval_sec=0.5))
+    assert len(sampled) == 6
+
+    cap = cv2.VideoCapture(str(vid))
+    try:
+        for i, (ts, frame) in enumerate(sampled):
+            expected_idx = i * 15
+            cap.set(cv2.CAP_PROP_POS_FRAMES, expected_idx)
+            ok, ref_frame = cap.read()
+            assert ok
+            assert abs(ts - expected_idx / 30.0) < 1e-6
+            assert np.array_equal(frame, ref_frame)
+    finally:
+        cap.release()
+
+
+def test_npz_read_scalar_str_reads_fingerprint_and_handles_missing(tmp_path: Path) -> None:
+    npz_path = tmp_path / "cache.npz"
+    np.savez(
+        npz_path,
+        request_fingerprint=np.array("deadbeef0123456789"),
+        emb=np.zeros((4, 8), dtype=np.float32),
+    )
+    assert kv._npz_read_scalar_str(str(npz_path), "request_fingerprint") == "deadbeef0123456789"
+    assert kv._npz_read_scalar_str(str(npz_path), "missing_key") is None
+    assert kv._npz_read_scalar_str(str(tmp_path / "nonexistent.npz"), "request_fingerprint") is None
+
+
+def test_global_emb_lookup_coalesced_contiguous_and_gapped_reads(tmp_path: Path) -> None:
+    store_dir = str(tmp_path / "global_emb")
+    rng = np.random.default_rng(42)
+    items = [(f"mly:{i}", rng.standard_normal(64).astype(np.float32)) for i in range(40)]
+    kv._global_emb_store(store_dir, items)
+
+    subset_ids = [f"mly:{i}" for i in [*range(12), *range(18, 25), 35, 39]] + ["mly:missing"]
+    found = kv._global_emb_lookup(store_dir, subset_ids)
+    expected = {k: v for k, v in items if k in subset_ids}
+    assert set(found.keys()) == set(expected.keys())
+    for k, arr in expected.items():
+        assert np.array_equal(found[k], arr)
