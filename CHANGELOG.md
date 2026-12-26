@@ -6,6 +6,21 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-26
+
+### Accuracy-Invariant Pipeline Speedups, Batched ALPR Support, & Manuscript Submission Tooling
+
+- **Accuracy-invariant pipeline speedups (`4d1f216`, `frame_extraction.py`, `scene_text.py`, `kartaview_vpr.py`, `metro_vpr.py`, `plate_anchor.py`):**
+  - Switched `extract_frames()` to `cv2.VideoCapture.grab()` on skipped frames and `grab()+retrieve()` on kept frames (`3.25x` faster on 600-frame 720p sparse extraction, pixel-exact).
+  - Switched `scene_text._sample_frames()` to monotonic `cap.grab()` advancement for gaps `<= 180` frames (`1.46x` faster, pixel-exact).
+  - Replaced `np.load()` warm fingerprint probes with direct `zipfile` scalar reads in `_npz_read_scalar_str()` (`3.19x` faster on 135 MB `.npz` archives).
+  - Coalesced contiguous spans in `_global_emb_lookup()` into zero-copy `np.fromfile()` float32 slabs (`1.91x` faster on 4000 x 8448 embeddings) and added `.pin_memory()` before non-blocking CUDA transfers on uint8 batches in `_embed()`.
+  - Vectorized `in_dir` updates in `_semimarkov_horizon_hypothesis()` and `_semimarkov_interpolated_track()` and pre-indexed `pois` by normalized token in `_localize_seed_poi_chain_vo()` (`57.2x` faster on 5,000 POIs x 200 OCR clues).
+  - Filtered `AzureExecutionProvider` and selected `CUDAExecutionProvider` when available in `plate_anchor._alpr()`.
+- **Forward-compatible batched ALPR support (`monocular_osm/plate_anchor.py`):** Added runtime feature detection in `_alpr()` and `_read_prefixes()` so `plate_district_anchor()` passes `detector_batch_size=8` and calls `alpr.predict_batch()` in bounded chunks when supported (e.g., `ankandrew/fast-alpr#53`), while preserving single-frame compatibility with `fast-alpr 0.4.0`.
+- **Manuscript submission packaging and Zenodo archival metadata (`scripts/package_paper_submission.py`, `.zenodo.json`, `CITATION.cff`):** Added a deterministic arXiv and double-blind LaTeX source packaging script with standalone `pdflatex` archive verification and added `.zenodo.json` aligned with `CITATION.cff` for one-click GitHub-to-Zenodo DOI archival.
+- **Additional upstream OSS contributions:** Merged Python 3.15 wheel support in `colmap/colmap#5441`; submitted Python 3.15 / 3.14 and batched inference PRs in `isl-org/Open3D#7656`, `ankandrew/fast-alpr#53`, and `ankandrew/fast-plate-ocr#110`.
+
 ## [0.2.0] — 2026-12-23
 
 ### Python 3.14 / 3.15 Support, Camera-Ready 8-Page Paper, & CI Hardening (December 2026)

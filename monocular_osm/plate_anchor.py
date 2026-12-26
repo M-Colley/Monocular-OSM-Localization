@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -97,31 +98,61 @@ def _alpr():
             alpr_kw["ocr_device"] = "cuda" if "CUDAExecutionProvider" in providers else "cpu"
         except Exception:
             pass
+        try:
+            if "detector_batch_size" in inspect.signature(ALPR.__init__).parameters:
+                alpr_kw["detector_batch_size"] = 8
+        except Exception:
+            pass
         _ALPR_SINGLETON = ALPR(**alpr_kw)
     return _ALPR_SINGLETON
 
 
-def _read_prefixes(frames, alpr, min_conf: float = 0.55):
-    """Yield (district_prefix, plate_hash) for confident plate reads."""
+def _iter_frame_prefixes(results, min_conf: float):
+    """Yield (district_prefix, plate_hash) for confident reads in one frame."""
+    for r in results:
+        o = getattr(r, "ocr", None)
+        if o is None or not o.text:
+            continue
+        conf = getattr(o, "confidence", None)
+        try:
+            conf = float(np.mean(conf)) if conf is not None else 0.0
+        except Exception:
+            conf = float(conf or 0.0)
+        t = re.sub(r"[^A-ZÄÖÜ0-9]", "", o.text.upper())
+        if conf < min_conf or len(t) < 5:
+            continue
+        codes = _candidate_codes(o.text)
+        # Ambiguous splits (BAB123 = B-AB or BA-B) must not vote: the old
+        # greedy prefix credited Bamberg for every Berlin two-serial plate.
+        if len(codes) != 1:
+            continue
+        yield codes[0], hashlib.md5(t.encode()).hexdigest()[:8]
+
+
+def _read_prefixes(frames, alpr, min_conf: float = 0.55, batch_size: int = 16):
+    """Yield (district_prefix, plate_hash) for confident plate reads.
+
+    Uses ``alpr.predict_batch`` in bounded chunks when the installed ``fast-alpr``
+    version supports batched inference, and falls back to single-frame
+    ``alpr.predict`` otherwise.
+    """
+    predict_batch = getattr(alpr, "predict_batch", None)
+    if callable(predict_batch):
+        step = max(1, int(batch_size))
+        chunk: list = []
+        for img in frames:
+            chunk.append(img)
+            if len(chunk) >= step:
+                for frame_results in predict_batch(chunk):
+                    yield from _iter_frame_prefixes(frame_results, min_conf)
+                chunk = []
+        if chunk:
+            for frame_results in predict_batch(chunk):
+                yield from _iter_frame_prefixes(frame_results, min_conf)
+        return
+
     for img in frames:
-        for r in alpr.predict(img):
-            o = getattr(r, "ocr", None)
-            if o is None or not o.text:
-                continue
-            conf = getattr(o, "confidence", None)
-            try:
-                conf = float(np.mean(conf)) if conf is not None else 0.0
-            except Exception:
-                conf = float(conf or 0.0)
-            t = re.sub(r"[^A-ZÄÖÜ0-9]", "", o.text.upper())
-            if conf < min_conf or len(t) < 5:
-                continue
-            codes = _candidate_codes(o.text)
-            # Ambiguous splits (BAB123 = B-AB or BA-B) must not vote: the old
-            # greedy prefix credited Bamberg for every Berlin two-serial plate.
-            if len(codes) != 1:
-                continue
-            yield codes[0], hashlib.md5(t.encode()).hexdigest()[:8]
+        yield from _iter_frame_prefixes(alpr.predict(img), min_conf)
 
 
 def _sample_frames(video_path: str, every_sec: float, max_frames: int):

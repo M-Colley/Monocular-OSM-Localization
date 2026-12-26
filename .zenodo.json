@@ -1,0 +1,28 @@
+{
+  "title": "Monocular-OSM-Localization: Worldwide GPS-Free Dashcam-to-OSM Localization via Coarse-to-Fine Street-View Retrieval and Symbolic-VO Alignment",
+  "description": "GPS-free monocular dashcam video to OpenStreetMap street localization benchmark and Metro-Dense solver evaluated across 86 real-world dashcam clips spanning 80 cities on six continents, including two pre-registered blind unseen-city holdouts (N = 40).",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Colley, Mark"
+    }
+  ],
+  "keywords": [
+    "visual-place-recognition",
+    "monocular-localization",
+    "openstreetmap",
+    "dashcam",
+    "visual-odometry",
+    "cross-view-localization",
+    "benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/M-Colley/Monocular-OSM-Localization",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

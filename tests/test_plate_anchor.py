@@ -107,3 +107,62 @@ def test_margin_gate_rejects_close_ballot(monkeypatch) -> None:
 def test_same_plate_seen_twice_votes_once(monkeypatch) -> None:
     # One tracked car must not stuff the ballot (still below the 2-vote bar).
     assert _anchor(monkeypatch, [["UL-AB 123"], ["UL-AB 123"]]) is None
+
+
+def test_read_prefixes_uses_predict_batch_and_matches_single_frame() -> None:
+    per_frame = [
+        ["UL-AB 123"],
+        ["BAB123"],
+        ["UL-CD 456", "M-XY 789"],
+        [],
+        ["UL-EF 12"],
+    ]
+    frames = list(range(len(per_frame)))
+
+    class _BatchedAlpr:
+        def __init__(self) -> None:
+            self.batch_sizes: list[int] = []
+
+        def predict(self, img):
+            raise AssertionError("predict() must not be called when predict_batch() exists")
+
+        def predict_batch(self, batch):
+            self.batch_sizes.append(len(batch))
+            return [
+                [SimpleNamespace(ocr=SimpleNamespace(text=t, confidence=0.9)) for t in per_frame[i]]
+                for i in batch
+            ]
+
+    single_out = list(pa._read_prefixes(frames, _FakeAlpr(per_frame)))
+    batched_alpr = _BatchedAlpr()
+    batched_out = list(pa._read_prefixes(frames, batched_alpr, batch_size=2))
+    assert batched_out == single_out
+    assert batched_alpr.batch_sizes == [2, 2, 1]
+
+
+def test_alpr_passes_detector_batch_size_only_when_supported(monkeypatch) -> None:
+    import sys
+    import types
+
+    recorded: list[dict] = []
+
+    class _NewALPR:
+        def __init__(self, *, detector_model, ocr_model, detector_batch_size=1, **kwargs):
+            recorded.append({"detector_batch_size": detector_batch_size, **kwargs})
+
+    class _OldALPR:
+        def __init__(self, *, detector_model, ocr_model, **kwargs):
+            recorded.append(kwargs)
+
+    fake_mod = types.ModuleType("fast_alpr")
+    monkeypatch.setitem(sys.modules, "fast_alpr", fake_mod)
+
+    fake_mod.ALPR = _NewALPR
+    monkeypatch.setattr(pa, "_ALPR_SINGLETON", None)
+    pa._alpr()
+    assert recorded[-1]["detector_batch_size"] == 8
+
+    fake_mod.ALPR = _OldALPR
+    monkeypatch.setattr(pa, "_ALPR_SINGLETON", None)
+    pa._alpr()
+    assert "detector_batch_size" not in recorded[-1]
